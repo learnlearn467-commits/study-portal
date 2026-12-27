@@ -166,7 +166,7 @@
     { id: 'bonbon',  name: 'ぼんぼんでてくる英単語', short: 'ぼんぼん', icon: '🎈', color: '#db2777', status: 'planned', route: '#/soon/bonbon', desc: '研伸館 英単語（素材が届き次第追加）', group: 'english' },
     { id: 'kobun',   name: '古文単語300・常識・文学史', short: '古文', icon: '📜', color: '#b45309', status: 'active', route: '#/kobun', desc: '古文単語300＋古文常識78＋文学史109｜マジ講義・クイズ・カード', group: 'japanese' },
     { id: 'komin',   name: '公共・倫理',       short: '公共倫理', icon: '⚖️', color: '#2563eb', status: 'planned', route: '#/soon/komin', desc: '近日追加予定', group: 'social' },
-    { id: 'worldhist', name: '世界史',         short: '世界史', icon: '🌍', color: '#0891b2', status: 'planned', route: '#/soon/worldhist', desc: '近日追加予定', group: 'social' },
+    { id: 'world',   name: '世界史・歴史総合', short: '世界史', icon: '🌍', color: '#0891b2', status: 'active',  route: '#/world',   desc: 'マジ講義4章・1,775語句・609問＋カード・一覧', group: 'social' },
     { id: 'physics', name: '物理基礎',         short: '物理基礎', icon: '🧲', color: '#dc2626', status: 'planned', route: '#/soon/physics', desc: '近日追加予定', group: 'science' },
     { id: 'chemistry', name: '化学基礎',       short: '化学基礎', icon: '⚗️', color: '#16a34a', status: 'planned', route: '#/soon/chemistry', desc: '近日追加予定', group: 'science' }
   ];

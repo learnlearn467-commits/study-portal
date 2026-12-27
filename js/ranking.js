@@ -15,6 +15,9 @@
 
   const KEY = 'esp_ranking_v1';
   const EMOJIS = ['🐣', '🦉', '🐱', '🐶', '🐼', '🦊', '🐙', '🌟', '🍙', '📚'];
+  /* Firestore の subjects マップは既存5教科のみ許可されている（firestore.rules）。
+     world（世界史・歴史総合）などの新教科は total / correct / streak / accuracy には APP 側で自動合算されるが、
+     ここに追加すると permission-denied でランキング同期が壊れるので追加しないこと。 */
   const SUBJECTS = [
     { id: 'idioms', label: 'イディオム', icon: '📘' },
     { id: 'grammar', label: '文法', icon: '🧩' },

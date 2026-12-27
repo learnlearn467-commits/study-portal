@@ -57,6 +57,7 @@
     else if (seg === 'leap') { renderTabbar('leap'); renderLeap(main, query); }
     else if (seg === 'syntax') { renderTabbar('syntax'); renderSyntax(main, query); }
     else if (seg === 'kobun') { renderTabbar('kobun'); renderKobun(main, query); }
+    else if (seg === 'world') { renderTabbar('world'); renderWorld(main, query); }
     else if (seg === 'checklist') { renderTabbar('checklist'); renderChecklist(main); }
     else if (seg === 'ranking') { renderTabbar('home'); if (typeof renderRanking === 'function') renderRanking(main, query); active = 'ranking'; }
     else if (seg === 'data') { renderTabbar('data'); renderData(main); }

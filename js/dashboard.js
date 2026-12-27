@@ -30,6 +30,11 @@
       lecture: ['#/kobun?tab=lecture', '📖 マジ講義'],
       quiz: ['#/kobun?tab=quiz', '⚡ クイズ'],
       subs: [['#/kobun?tab=card', '🃏 単語カード'], ['#/kobun?tab=list', '🔍 一覧・検索']]
+    },
+    world: {
+      lecture: ['#/world?tab=lecture', '📖 マジ講義'],
+      quiz: ['#/world?tab=quiz', '⚡ クイズ'],
+      subs: [['#/world?tab=card', '🃏 単語カード'], ['#/world?tab=list', '🔍 一覧・検索']]
     }
   };
 
@@ -69,6 +74,13 @@
         else if (id.startsWith('j-')) { const p = window.KOBUN_JOSHIKI && window.KOBUN_JOSHIKI.quizPairs.find(x => 'j-' + x.id === id); label = p ? p.question.slice(0, 16) : id; }
         else if (id.startsWith('b-')) { const k = window.KOBUN_BUNGAKUSHI && window.KOBUN_BUNGAKUSHI.find(x => 'b-' + x.id === id); label = k ? k.title : id; }
         else label = id;
+      } else if (subjectId === 'world') {
+        const wd = window.SEKAISHI_DATA;
+        if (wd) {
+          const t = wd.TERM_BY_KEY[id];
+          if (t) label = t.term;
+          else { const q = wd.QUIZ_BY_KEY[id]; label = q ? q.question.slice(0, 16) : id; }
+        } else label = id;
       } else label = id;
       out.push(label);
     }
