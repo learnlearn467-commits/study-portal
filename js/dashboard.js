@@ -25,6 +25,11 @@
       quiz: ['#/leap?tab=quiz', '⚡ クイズ'],
       card: ['#/leap?tab=card', '🃏 単語カード'],
       subs: [['#/leap?tab=list', '🔍 一覧・検索']]
+    },
+    kobun: {
+      lecture: ['#/kobun?tab=lecture', '📖 マジ講義'],
+      quiz: ['#/kobun?tab=quiz', '⚡ クイズ'],
+      subs: [['#/kobun?tab=card', '🃏 単語カード'], ['#/kobun?tab=list', '🔍 一覧・検索']]
     }
   };
 
@@ -46,9 +51,9 @@
     const list = APP.wrongList(subjectId).sort((a, b) => b.miss - a.miss || b.key.localeCompare(a.key));
     const out = [];
     for (const it of list.slice(0, n)) {
+      const id = it.key;
       let label = '';
       if (subjectId === 'idioms') {
-        const id = it.key;
         const itm = window.IDIOM_DATA && (window.IDIOM_DATA.items.find(x => String(x.id) === id) || window.IDIOM_DATA.handwritten.find(x => String(x.id) === id));
         label = itm ? `${itm.en}` : id;
       } else if (subjectId === 'leap') {
@@ -59,6 +64,11 @@
         label = ex ? (typeof ex.no === 'number' ? `#${ex.no} ` : '') + ex.key : id;
       } else if (subjectId === 'syntax') {
         label = id.replace(/^syntax-/, 'Q').replace(/^syntax-q-/, 'Q');
+      } else if (subjectId === 'kobun') {
+        if (id.startsWith('w-')) { const w = window.KOBUN_WORDS && window.KOBUN_WORDS.find(x => 'w-' + x.id === id); label = w ? w.word : id; }
+        else if (id.startsWith('j-')) { const p = window.KOBUN_JOSHIKI && window.KOBUN_JOSHIKI.quizPairs.find(x => 'j-' + x.id === id); label = p ? p.question.slice(0, 16) : id; }
+        else if (id.startsWith('b-')) { const k = window.KOBUN_BUNGAKUSHI && window.KOBUN_BUNGAKUSHI.find(x => 'b-' + x.id === id); label = k ? k.title : id; }
+        else label = id;
       } else label = id;
       out.push(label);
     }

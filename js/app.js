@@ -56,6 +56,7 @@
     else if (seg === 'grammar') { renderTabbar('grammar'); renderGrammar(main, query); }
     else if (seg === 'leap') { renderTabbar('leap'); renderLeap(main, query); }
     else if (seg === 'syntax') { renderTabbar('syntax'); renderSyntax(main, query); }
+    else if (seg === 'kobun') { renderTabbar('kobun'); renderKobun(main, query); }
     else if (seg === 'checklist') { renderTabbar('checklist'); renderChecklist(main); }
     else if (seg === 'data') { renderTabbar('data'); renderData(main); }
     else if (seg === 'soon') { const id = parts[1] || ''; renderTabbar(id); renderSoon(main, id); }

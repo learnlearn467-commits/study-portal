@@ -79,6 +79,7 @@
           ・英文法 マジ講義：章ガイド ${window.GRAMMAR_GUIDES ? Object.keys(window.GRAMMAR_GUIDES.chapters).length : 0} 章<br>
           ・LEAP英単語：${window.LEAP_DATA ? window.LEAP_DATA.length : 0} 語<br>
           ・統語論ラボ：樹形図 ${window.SYNTAX_DATA ? window.SYNTAX_DATA.trees.length : 0} セット ／概念ミニ講義 ${window.SYNTAX_DATA ? window.SYNTAX_DATA.cards.length : 0} ／クイズ ${window.SYNTAX_DATA ? window.SYNTAX_DATA.quiz.length : 0} 問 ／用語集 ${window.SYNTAX_GUIDES ? window.SYNTAX_GUIDES.glossary.length : 0} 語<br>
+          ・古文単語300：${window.KOBUN_WORDS ? window.KOBUN_WORDS.length : 0} 語 ／古文常識：${window.KOBUN_JOSHIKI ? window.KOBUN_JOSHIKI.sections.reduce((n, s) => n + s.items.length, 0) : 0} 項目・一問一答 ${window.KOBUN_JOSHIKI ? window.KOBUN_JOSHIKI.quizPairs.length : 0} ペア ／日本文学史：${window.KOBUN_BUNGAKUSHI ? window.KOBUN_BUNGAKUSHI.length : 0} 作品<br>
           ・スキップ：第10章「接続詞」（p.294–325・例文424–472）
         </div>
       </div>`;

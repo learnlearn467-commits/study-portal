@@ -164,7 +164,7 @@
     { id: 'leap',    name: 'LEAP英単語 2,300', short: 'LEAP',  icon: '🔤', color: '#7c3aed', status: 'active',  route: '#/leap',    desc: 'Part1〜4＋α・例文3,850', group: 'english' },
     { id: 'syntax',  name: '統語論・生成文法ラボ', short: 'ラボ', icon: '🌳', color: '#d97706', status: 'active', route: '#/syntax', desc: '超入門ミニ講義・用語集・樹形図・クイズ', group: 'english' },
     { id: 'bonbon',  name: 'ぼんぼんでてくる英単語', short: 'ぼんぼん', icon: '🎈', color: '#db2777', status: 'planned', route: '#/soon/bonbon', desc: '研伸館 英単語（素材が届き次第追加）', group: 'english' },
-    { id: 'kobun',   name: '古文単語',         short: '古文',  icon: '📜', color: '#b45309', status: 'planned', route: '#/soon/kobun', desc: '素材が届き次第追加', group: 'japanese' },
+    { id: 'kobun',   name: '古文単語300・常識・文学史', short: '古文', icon: '📜', color: '#b45309', status: 'active', route: '#/kobun', desc: '古文単語300＋古文常識78＋文学史109｜マジ講義・クイズ・カード', group: 'japanese' },
     { id: 'komin',   name: '公共・倫理',       short: '公共倫理', icon: '⚖️', color: '#2563eb', status: 'planned', route: '#/soon/komin', desc: '近日追加予定', group: 'social' },
     { id: 'worldhist', name: '世界史',         short: '世界史', icon: '🌍', color: '#0891b2', status: 'planned', route: '#/soon/worldhist', desc: '近日追加予定', group: 'social' },
     { id: 'physics', name: '物理基礎',         short: '物理基礎', icon: '🧲', color: '#dc2626', status: 'planned', route: '#/soon/physics', desc: '近日追加予定', group: 'science' },
