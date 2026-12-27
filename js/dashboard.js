@@ -35,6 +35,11 @@
       lecture: ['#/world?tab=lecture', '📖 マジ講義'],
       quiz: ['#/world?tab=quiz', '⚡ クイズ'],
       subs: [['#/world?tab=card', '🃏 単語カード'], ['#/world?tab=list', '🔍 一覧・検索']]
+    },
+    physics: {
+      lecture: ['#/physics?tab=lecture', '📖 マジ講義'],
+      quiz: ['#/physics?tab=quiz', '⚡ クイズ'],
+      subs: [['#/physics?tab=card', '🃏 公式カード'], ['#/physics?tab=list', '🔍 演習・公式検索']]
     }
   };
 
@@ -80,6 +85,17 @@
           const t = wd.TERM_BY_KEY[id];
           if (t) label = t.term;
           else { const q = wd.QUIZ_BY_KEY[id]; label = q ? q.question.slice(0, 16) : id; }
+        } else label = id;
+      } else if (subjectId === 'physics') {
+        const pd = window.BUTSURI_DATA;
+        if (pd) {
+          const q = pd.QUIZ_BY_KEY[id];
+          const f = pd.FORMULA_BY_KEY[id];
+          const p = pd.PROBLEM_BY_KEY[id];
+          if (q) label = q.question.slice(0, 18);
+          else if (f) label = '📐 ' + f.name;
+          else if (p) label = p.label + (p.title ? ' ' + p.title : '');
+          else label = id;
         } else label = id;
       } else label = id;
       out.push(label);
