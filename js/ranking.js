@@ -430,7 +430,7 @@
         (R.rooms.length > 1
           ? '<div class="chips">' + R.rooms.map(r => '<button type="button" class="chip rk-room-chip' + (r.id === room.id ? ' active' : '') + '" data-room="' + r.id + '">' + (r.id === room.id ? '✅ ' : '') + '「' + UI.esc(r.code) + '」</button>').join('') + '</div>'
           : '<p class="small muted">参加中のルームはこの1つだけです。</p>') +
-        '<label class="field" style="margin-top:10px">別の合い言葉で参加' +
+        '<label class="field" style="margin-top:var(--sp-3)">別の合い言葉で参加' +
         '<input type="text" id="rkNewCode" maxlength="24" placeholder="合い言葉を入力" value="' + UI.esc(view.nCode) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
         '</label>' +
         '<div class="btn-row mt8"><button class="btn primary small" id="rkAddRoomBtn" type="button">この合い言葉に参加</button>' +

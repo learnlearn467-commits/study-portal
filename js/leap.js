@@ -29,7 +29,7 @@
         const others = UI.sample(full.filter(x => primaryMeaning(x) !== ans), 3).map(primaryMeaning);
         const choices = UI.shuffle([ans, ...others]);
         return {
-          key: r.id, prompt: `${UI.esc(r.word)}<span class="quiz-sub" style="margin-left:10px">${UI.esc(r.ipa || '')}</span>`,
+          key: r.id, prompt: `${UI.esc(r.word)}<span class="quiz-sub" style="margin-left:var(--sp-3)">${UI.esc(r.ipa || '')}</span>`,
           sub: `${UI.esc(r.part)} ・ ${UI.esc(r.cat)} — 意味は？`, choices: choices.map(UI.esc), answer: choices.indexOf(ans),
           explain: `<b>${UI.esc(r.word)}</b>：${UI.esc(meaningText(r))}${r.core ? `<br>コアイメージ：${UI.esc(r.core)}` : ''}`
         };
@@ -72,7 +72,7 @@
         <select id="lSec"><option value="all">すべて</option>${secs.map(s => `<option value="${UI.esc(s)}" ${state.sec === s ? 'selected' : ''}>${UI.esc(s)}</option>`).join('')}</select>
       </label>` : ''}
       <label class="field" style="justify-content:flex-end">
-        <span style="display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink)"><input type="checkbox" id="lReview" ${state.review ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--brand)"> 苦手のみ</span>
+        <span style="display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sub);font-weight:700;color:var(--ink)"><input type="checkbox" id="lReview" ${state.review ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--brand)"> 苦手のみ</span>
       </label>
     </div>`;
   }

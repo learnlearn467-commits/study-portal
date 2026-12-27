@@ -110,7 +110,7 @@
       <details class="prep-idioms">
         <summary>この語を含む熟語（${all.length}件）を見る</summary>
         <div class="idiom-mini-list">${featured.map(x => idiomMini(x)).join('')}</div>
-        ${all.length > featured.length ? `<div class="small muted" style="margin:10px 0 4px">ほか ${all.length - featured.length} 件（データ内のすべて）</div>
+        ${all.length > featured.length ? `<div class="small muted" style="margin:var(--sp-3) 0 var(--sp-1)">ほか ${all.length - featured.length} 件（データ内のすべて）</div>
         <div class="idiom-mini-list">${all.filter(x => !p.ids.map(String).includes(String(x.id))).map(x => idiomMini(x)).join('')}</div>` : ''}
       </details>
     </article>`;
@@ -328,7 +328,7 @@
       if (!list.length) { UI.toast('この範囲に項目がありません'); return; }
       const cards = list.map(it => ({
         key: it.id, front: esc(it.en), hint: label(it),
-        back: `<div class="answer">${esc(it.ja)}</div>${it.eq ? `<div class="small muted">${esc(it.eq)}</div>` : ''}${it.note ? `<div class="small muted" style="margin-top:6px">${esc(it.note)}</div>` : ''}${guideHint(it.en) ? `<div style="margin-top:10px">${guideHint(it.en)}</div>` : ''}<div class="small muted" style="margin-top:8px">${label(it)} ・ ${esc(it.en)}</div>`
+        back: `<div class="answer">${esc(it.ja)}</div>${it.eq ? `<div class="small muted">${esc(it.eq)}</div>` : ''}${it.note ? `<div class="small muted" style="margin-top:var(--sp-2)">${esc(it.note)}</div>` : ''}${guideHint(it.en) ? `<div style="margin-top:var(--sp-3)">${guideHint(it.en)}</div>` : ''}<div class="small muted" style="margin-top:8px">${label(it)} ・ ${esc(it.en)}</div>`
       }));
       main.classList.add('in-quiz'); setup.classList.add('hidden'); try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
       UI.runDeck(stage, { subject: 'idioms', title: '厳選イディオム カード', cards, onExit: () => { main.classList.remove('in-quiz'); setup.classList.remove('hidden'); stage.innerHTML = ''; } });
@@ -364,7 +364,7 @@
               <div class="ja">${UI.hl(x.ja, q)}</div>
               ${x.eq ? `<div class="eq">${UI.hl(x.eq, q)}</div>` : ''}
               ${x.note ? `<div class="eq">📝 ${UI.hl(x.note, q)}</div>` : ''}
-              <div class="chips" style="margin-top:6px">${prepsIn(x.en).map(p => `<button class="chip" style="padding:3px 10px;font-size:11.5px" type="button" data-openprep="${p}">🧭 ${p} のイメージ</button>`).join('')}${verbIn(x.en) ? `<button class="chip" style="padding:3px 10px;font-size:11.5px" type="button" data-openverb="${verbIn(x.en)}">🏃 ${verbIn(x.en)} のイメージ</button>` : ''}</div>
+              <div class="chips" style="margin-top:var(--sp-2)">${prepsIn(x.en).map(p => `<button class="chip" style="padding:0 var(--sp-3);font-size:var(--fs-caption)" type="button" data-openprep="${p}">🧭 ${p} のイメージ</button>`).join('')}${verbIn(x.en) ? `<button class="chip" style="padding:0 var(--sp-3);font-size:var(--fs-caption)" type="button" data-openverb="${verbIn(x.en)}">🏃 ${verbIn(x.en)} のイメージ</button>` : ''}</div>
             </div>
             <div class="acts">${starButton(x)}</div>
           </div>`).join('') || '<div class="empty">見つかりませんでした</div>'}

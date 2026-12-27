@@ -141,7 +141,7 @@
       <div class="hero-goal">
         <div class="row"><span>🎯 今日の学習目標（${goal}問）</span><span><b class="num">${today}</b> / ${goal} 問</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
-        <div class="row" style="margin-top:6px">${today >= goal ? '<span>✅ 今日の目標クリア！</span>' : `<span>あと ${goal - today} 問でクリア</span>`}<span>${pct}%</span></div>
+        <div class="row" style="margin-top:var(--sp-2)">${today >= goal ? '<span>✅ 今日の目標クリア！</span>' : `<span>あと ${goal - today} 問でクリア</span>`}<span>${pct}%</span></div>
       </div>
     </section>
 
@@ -181,8 +181,8 @@
       ${APP.activeSubjects().map(s => {
         const pv = wrongPreview(s.id, 4);
         if (!pv.total) return `<div class="balance-row"><span class="name">${s.icon} ${UI.esc(s.short)}</span><span class="soft small">苦手キューは空です</span><span></span></div>`;
-        return `<div style="padding:10px 0;border-bottom:1px dashed var(--line)">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        return `<div style="padding:var(--sp-3) 0;border-bottom:1px dashed var(--line)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);flex-wrap:wrap">
             <span class="name" style="font-weight:700">${s.icon} ${UI.esc(s.name)} <span class="badge bad">${pv.total}件</span></span>
             <a class="btn small primary" href="${s.route}?mode=review">苦手を復習する</a>
           </div>

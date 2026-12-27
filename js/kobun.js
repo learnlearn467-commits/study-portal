@@ -217,7 +217,7 @@
             ${CHAPTERS.map(c => `<button class="chapter-chip ${state.wChapter === String(c) ? 'active' : ''}" type="button" data-wch="${c}">${esc(CH_CHIP[c])} <b>${W.filter(w => w.chapter === c).length}</b></button>`).join('')}
           </div>
         </div>
-        <div class="setup-block" style="margin-bottom:14px">
+        <div class="setup-block" style="margin-bottom:var(--sp-4)">
           <div class="setup-label">📑 節</div>
           <div class="chips">
             <button class="chip ${state.wSection === 'all' ? 'active' : ''}" type="button" data-wsec="all">すべて</button>
@@ -844,11 +844,11 @@
         ${shown.map(e => `<div class="row-item">
           <span class="idx">${esc(e.mark)}</span>
           <div class="body">
-            <div class="en"><span class="badge" style="font-size:10px;margin-right:5px">${e.kind === 'word' ? '単語' : e.kind === 'joshiki' ? '常識' : '文学史'}</span>${UI.hl(e.title, q)}${e.titleSub ? ` <span class="small muted" style="font-weight:600">${UI.hl(e.titleSub, q)}</span>` : ''}</div>
+            <div class="en"><span class="badge" style="font-size:var(--fs-caption);margin-right:var(--sp-1)">${e.kind === 'word' ? '単語' : e.kind === 'joshiki' ? '常識' : '文学史'}</span>${UI.hl(e.title, q)}${e.titleSub ? ` <span class="small muted" style="font-weight:600">${UI.hl(e.titleSub, q)}</span>` : ''}</div>
             <div class="ja">${UI.hl(e.sub, q)}</div>
             ${e.extra ? `<div class="eq">${UI.hl(e.extra, q)}</div>` : ''}
             <div class="eq">${UI.hl(e.meta, q)}</div>
-            <div class="chips" style="margin-top:6px"><button class="kb-list-open" type="button" data-open="${esc(e.open)}">📖 講義で見る</button></div>
+            <div class="chips" style="margin-top:var(--sp-2)"><button class="kb-list-open" type="button" data-open="${esc(e.open)}">📖 講義で見る</button></div>
           </div>
           <div class="acts">${starBtn(e.star)}</div>
         </div>`).join('') || '<div class="empty">見つかりませんでした。別の言葉で検索してみてください。</div>'}

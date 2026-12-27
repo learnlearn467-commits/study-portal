@@ -102,7 +102,7 @@
             </div>
           </div>`).join('')}
         </div>
-        <div class="cl-block" style="margin-top:10px">
+        <div class="cl-block" style="margin-top:var(--sp-3)">
           <div class="cb-t">📌 テキストの代表例</div>
           <div class="cb-b"><b>${UI.esc(c.ex_en)}</b><br>${UI.esc(c.ex_ja)}<br><span class="muted">💡 直感：${UI.esc(c.intuition)}</span></div>
         </div>
@@ -115,7 +115,7 @@
           ${!(g.structure && g.structure.length) ? `<div class="cl-block"><div class="cb-b">${UI.esc(c.idea)}</div></div>` : ''}
         </div>
         ${(SG.glossary || []).filter(x => (x.see || []).includes(c.id)).length ? `<div class="term-links">
-          <span class="small muted" style="width:100%;margin-top:10px">📚 この講義の重要用語（押すと用語集へ）</span>
+          <span class="small muted" style="width:100%;margin-top:var(--sp-3)">📚 この講義の重要用語（押すと用語集へ）</span>
           ${(SG.glossary || []).filter(x => (x.see || []).includes(c.id)).map(x => `<button class="chip" type="button" data-gloss="${UI.esc(x.term)}">${UI.esc(x.term)}</button>`).join('')}
         </div>` : ''}
       </div>
@@ -184,7 +184,7 @@
     host.innerHTML = `
       <div class="chips mb12" id="treeChips">${D.trees.map((t, i) => `<button class="chip ${i === state.treeIdx ? 'active' : ''}" data-ti="${i}" type="button">${UI.esc(t.title.split('（')[0])}</button>`).join('')}</div>
       <div class="card">
-        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+        <div style="display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap;align-items:flex-start">
           <div>
             <h2 style="font-size:19px">${UI.esc(tr.title)}</h2>
             <p class="soft mt8" style="font-size:15.5px"><b>${UI.esc(cur.sentence || tr.sentence)}</b></p>
@@ -245,7 +245,7 @@
       return ((it.term || '') + ' ' + (it.yomi || '') + ' ' + (it.en || '') + ' ' + (it.body || '')).toLowerCase().includes(q);
     });
     host.innerHTML = `<div class="lecture">
-      <div class="guide-hero" style="padding:18px 22px">
+      <div class="guide-hero" style="padding:var(--sp-4) var(--sp-5)">
         <div class="gh-kicker">📚 用語集 GLOSSARY</div>
         <h2 style="font-size:20px">分からない言葉に出会ったらここへ</h2>
         <p class="tagline" style="font-size:14px">${(SG.glossary || []).length}語。読み方（よみ）と短い説明つき。検索して、関連するミニ講義へ飛べます。</p>

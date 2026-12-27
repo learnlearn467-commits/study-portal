@@ -174,7 +174,7 @@
       const es = EX.filter(e => (String(e.no) + ' ' + e.en + ' ' + e.ja + ' ' + e.key + ' ' + e.pt).toLowerCase().includes(ql));
       return `<div class="small muted mb12">全章から検索：「${UI.esc(q)}」— ルール <b>${rs.length}</b> 件 ／ 例文 <b>${es.length}</b> 件</div>
         ${rs.map(r => ruleNoteHtml(r, q)).join('') || '<div class="empty">該当するルールがありません。</div>'}
-        ${es.length ? `<h3 style="font-size:16px;margin:22px 0 10px">📝 ヒットした例文（${es.length}件・先頭20件）</h3>
+        ${es.length ? `<h3 style="font-size:var(--fs-headline);margin:var(--sp-5) 0 var(--sp-3)">📝 ヒットした例文（${es.length}件・先頭20件）</h3>
           <div class="list">${es.slice(0, 20).map(e => `<div class="ref-ex">
             <span class="no">#${UI.esc(noLabel(e))}</span>
             <div><div class="en" style="font-weight:700">${highlightKey(e.en, e.key)}</div><div class="ja" style="font-size:13.5px;color:var(--ink-soft)">${UI.esc(e.ja)}</div><div class="pt" style="font-size:12.5px;color:var(--ink-mute)">💡 ${UI.esc(e.pt)}（第${e.ch}章 p.${e.page}）</div></div>
@@ -216,7 +216,7 @@
       <section class="lecture-block">
         <h3>🗺 ${UI.esc(c.map.title || '全体マップ')}</h3>
         <div class="step-list">${c.map.steps.map((s, i) => `<div class="step-card"><span class="step-no">${i + 1}</span><div><div class="step-t">${UI.esc(s.t)}</div><div class="step-b">${UI.esc(s.body)}</div></div></div>`).join('')}</div>
-        ${c.map.table ? `<h4 style="font-size:15.5px;margin:18px 0 8px">📊 ${UI.esc(c.map.table.title)}</h4>
+        ${c.map.table ? `<h4 style="font-size:var(--fs-headline);margin:var(--sp-4) 0 var(--sp-2)">📊 ${UI.esc(c.map.table.title)}</h4>
         <div class="table-wrap"><table class="compare-table">
           <thead><tr>${c.map.table.head.map(h => `<th>${UI.esc(h)}</th>`).join('')}</tr></thead>
           <tbody>${c.map.table.rows.map(row => `<tr>${row.map(cell => `<td>${UI.esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -421,7 +421,7 @@
   function renderRefTab(host) {
     const chs = [['all', 'すべて'], ...CH.map(c => [String(c.id), `第${c.id}章 ${c.title}`])];
     host.innerHTML = `
-      <div class="lecture-block" style="margin-bottom:18px">
+      <div class="lecture-block" style="margin-bottom:var(--sp-5)">
         <div class="chips mb12">${chs.map(([k, l]) => `<button class="chip ${state.refCh === k ? 'active' : ''}" data-rch="${k}" type="button">${UI.esc(l)}</button>`).join('')}</div>
         <input type="search" id="refQ" placeholder="キーワード検索（例：the、関係代名詞、as、仮定…）" value="${UI.esc(state.refQ)}" aria-label="ルールと例文を検索">
       </div>

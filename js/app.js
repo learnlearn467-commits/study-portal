@@ -29,7 +29,7 @@
     const s = APP.getSubject(id) || { name: id, icon: '🧩', desc: '準備中' };
     main.innerHTML = `
       <div class="page-head"><div><div class="kicker">COMING SOON</div><h1>${s.icon || '🧩'} ${UI.esc(s.name)}</h1><p>${UI.esc(s.desc || '素材が届き次第追加します')}</p></div></div>
-      <div class="card center" style="padding:34px 20px">
+      <div class="card center" style="padding:var(--sp-8) var(--sp-5)">
         <div style="font-size:44px">${s.icon || '🧩'}</div>
         <h2 class="mt8">準備中です</h2>
         <p class="soft mt8">この教科の素材（用語データ・問題）が届いたら、ここに演習とリファレンスが入ります。<br>ダミー問題は入れていません。</p>
