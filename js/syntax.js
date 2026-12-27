@@ -1,20 +1,20 @@
 /* ============================================================
-   syntax.js — 統語論・生成文法ラボ
+   syntax.js — 統語論・生成文法ラボ（マジ講義 / クイズ）
+     マジ講義の中に：概念ミニ講義・樹形図ビューア・用語集
    ============================================================ */
 (function () {
   'use strict';
 
   const D = window.SYNTAX_DATA;
-  const state = { tab: 'tree', treeIdx: 0, variant: 0, cardIdx: null };
+  const SG = window.SYNTAX_GUIDES || { cards: {}, glossary: [], trees: {} };
+  const state = { tab: 'lecture', lecSub: 'cards', cardIdx: 0, treeIdx: 0, variant: 0, glossQ: '', glossTag: 'all', quizScope: 'quiz', quizCount: 10 };
 
   /* ---------- 樹形図レイアウト ---------- */
-  function layout(nodes, edges, words) {
-    const byId = {}; nodes.forEach(n => byId[n.id] = n);
+  function layout(nodes, edges) {
     const children = {}; const hasParent = {};
     edges.forEach(([p, c]) => { (children[p] = children[p] || []).push(c); hasParent[c] = true; });
     const roots = nodes.filter(n => !hasParent[n.id]).map(n => n.id);
     const pos = {}; let leaf = 0; let maxDepth = 0;
-
     function walk(id, depth) {
       maxDepth = Math.max(maxDepth, depth);
       const kids = children[id] || [];
@@ -25,26 +25,24 @@
       return x;
     }
     roots.forEach(r => walk(r, 0));
-    return { pos, leaves: leaf, maxDepth, byId, children };
+    return { pos, leaves: leaf, maxDepth };
   }
 
   function svgFor(tree) {
     const words = tree.words || {};
-    const L = layout(tree.nodes, tree.edges, words);
-    const xGap = 96, yGap = 82, padX = 46, padTop = 26, padBottom = 20;
+    const L = layout(tree.nodes, tree.edges);
+    const xGap = 96, yGap = 84, padX = 46, padTop = 26, padBottom = 20;
     const W = Math.max(560, L.leaves * xGap + padX * 2);
     const H = (L.maxDepth + 1) * yGap + padTop + padBottom + 22;
     const px = id => padX + L.pos[id].x * xGap + (W - (L.leaves - 1) * xGap - padX * 2) / 2;
     const py = id => padTop + L.pos[id].depth * yGap;
 
     let s = `<svg class="tree-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${UI.esc(tree.sentence || tree.title)}">`;
-    // edges
     tree.edges.forEach(([p, c]) => {
       const x1 = px(p), y1 = py(p) + 16, x2 = px(c), y2 = py(c) - 14;
       const my = (y1 + y2) / 2;
       s += `<path class="tedge" d="M${x1.toFixed(1)} ${y1.toFixed(1)} C${x1.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
     });
-    // nodes
     tree.nodes.forEach(n => {
       const x = px(n.id), y = py(n.id);
       if (n.kind === 'trace') {
@@ -61,7 +59,6 @@
         s += `<g class="tree-node" data-id="${UI.esc(n.id)}"><rect x="${x - w / 2}" y="${y - 17}" width="${w}" height="34" rx="9" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.6" stroke-dasharray="5 4"/><text class="tnode-label" x="${x}" y="${y + 4}" text-anchor="middle" style="font-size:11.5px">${UI.esc(n.label)}</text></g>`;
         return;
       }
-      // phrase
       const w = Math.max(34, n.label.length * 9 + 18);
       s += `<g class="tree-node" data-id="${UI.esc(n.id)}"><rect x="${x - w / 2}" y="${y - 15}" width="${w}" height="28" rx="8" fill="var(--brand-soft)" stroke="var(--line)" stroke-width="1.2"/><text class="tnode-label" x="${x}" y="${y + 5}" text-anchor="middle">${UI.esc(n.label)}</text></g>`;
     });
@@ -69,104 +66,326 @@
     return { svg: s, L };
   }
 
-  /* ---------- ビューア ---------- */
-  function renderTreeTab(host) {
+  /* ============================================================
+     マジ講義 ① 概念ミニ講義
+     ============================================================ */
+  function renderConceptLecture(host) {
+    const i = Math.max(0, Math.min(D.cards.length - 1, state.cardIdx));
+    const c = D.cards[i];
+    const g = (SG.cards && SG.cards[c.id]) || {};
+    host.innerHTML = `<div class="concept-lecture">
+      <div class="concept-nav" role="tablist" aria-label="概念を選ぶ">
+        ${D.cards.map((x, xi) => `<button class="${xi === i ? 'on' : ''}" type="button" data-ci="${xi}">${xi + 1}. ${UI.esc(x.title.split('（')[0])}</button>`).join('')}
+      </div>
+
+      <div class="cl-hero">
+        <div class="cl-en">${i + 1} / ${D.cards.length} ・ ${UI.esc(c.en)}</div>
+        <h2>${UI.esc(c.title)}</h2>
+        ${g.subtitle ? `<div class="cl-sub">${UI.esc(g.subtitle)}</div>` : ''}
+        ${g.hook ? `<div class="cl-hook"><b>たとえると：</b>${UI.esc(g.hook)}</div>` : ''}
+      </div>
+
+      <div class="cl-section">
+        <div class="cl-sec-title"><span class="num">1</span>なぜこの概念が生まれたか</div>
+        <div class="lecture-block"><p class="cl-why">${UI.esc(g.why || c.idea)}</p></div>
+      </div>
+
+      <div class="cl-section">
+        <div class="cl-sec-title"><span class="num">2</span>具体例と非文 * の対比</div>
+        <div class="cl-exs">
+          ${(g.examples || []).map(ex => `<div class="cl-ex ${ex.ok ? 'ok' : 'ng'}">
+            <span class="mark" aria-hidden="true">${ex.ok ? '○' : '×'}</span>
+            <div>
+              <div class="ce-en">${UI.esc(ex.en)}</div>
+              <div class="ce-ja">${UI.esc(ex.ja)}</div>
+              ${ex.note ? `<div class="ce-note">💡 ${UI.esc(ex.note)}</div>` : ''}
+            </div>
+          </div>`).join('')}
+        </div>
+        <div class="cl-block" style="margin-top:10px">
+          <div class="cb-t">📌 テキストの代表例</div>
+          <div class="cb-b"><b>${UI.esc(c.ex_en)}</b><br>${UI.esc(c.ex_ja)}<br><span class="muted">💡 直感：${UI.esc(c.intuition)}</span></div>
+        </div>
+      </div>
+
+      <div class="cl-section">
+        <div class="cl-sec-title"><span class="num">3</span>構造・ルールの丁寧な解説</div>
+        <div class="cl-blocks">
+          ${(g.structure || []).map(b => `<div class="cl-block"><div class="cb-t">${UI.esc(b.t)}</div><div class="cb-b">${UI.esc(b.body)}</div></div>`).join('')}
+          ${!(g.structure && g.structure.length) ? `<div class="cl-block"><div class="cb-b">${UI.esc(c.idea)}</div></div>` : ''}
+        </div>
+        ${(SG.glossary || []).filter(x => (x.see || []).includes(c.id)).length ? `<div class="term-links">
+          <span class="small muted" style="width:100%;margin-top:10px">📚 この講義の重要用語（押すと用語集へ）</span>
+          ${(SG.glossary || []).filter(x => (x.see || []).includes(c.id)).map(x => `<button class="chip" type="button" data-gloss="${UI.esc(x.term)}">${UI.esc(x.term)}</button>`).join('')}
+        </div>` : ''}
+      </div>
+
+      <div class="cl-section">
+        <div class="cl-sec-title"><span class="num">4</span>学校英文法・『ビジュアル英文解釈』とのつながり</div>
+        <div class="cl-school">${UI.esc(g.school || '')}</div>
+      </div>
+
+      <div class="cl-section">
+        <div class="cl-sec-title"><span class="num">5</span>よくある誤解</div>
+        <div class="cl-mis">
+          ${(g.misconceptions || []).map(m => `<div class="cl-mis-item"><div class="q">${UI.esc(m.q)}</div><div class="a">${UI.esc(m.a)}</div></div>`).join('') || '<div class="empty">この項目の誤解メモはありません。</div>'}
+        </div>
+      </div>
+
+      <div class="cl-section">
+        <div class="cl-sec-title"><span class="num">6</span>確認ミニ問</div>
+        <div class="mini-check-card">
+          <div class="q">${UI.esc(c.check.q)}</div>
+          <div class="choices">
+            ${c.check.choices.map((ch, ci) => `<button class="choice" data-ki="${ci}" type="button"><span class="k" aria-hidden="true">${'ABCD'[ci]}</span><span>${UI.esc(ch)}</span></button>`).join('')}
+          </div>
+          <div class="mt8" id="mcExp"></div>
+        </div>
+      </div>
+
+      <div class="concept-pager">
+        <button class="btn" type="button" id="clPrev" ${i === 0 ? 'disabled' : ''}>← 前の概念</button>
+        <button class="btn primary" type="button" id="clNext" ${i === D.cards.length - 1 ? 'disabled' : ''}>次の概念 →</button>
+      </div>
+    </div>`;
+
+    host.querySelectorAll('[data-ci]').forEach(b => b.addEventListener('click', () => { state.cardIdx = +b.dataset.ci; renderConceptLecture(host); }));
+    host.querySelectorAll('[data-gloss]').forEach(b => b.addEventListener('click', () => {
+      state.lecSub = 'glossary'; state.glossQ = b.dataset.gloss; state.glossTag = 'all';
+      const outer = document.getElementById('synBody');
+      if (outer) renderLecture(outer);
+      try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+    }));
+    const prev = UI.qs('#clPrev', host), next = UI.qs('#clNext', host);
+    if (prev) prev.addEventListener('click', () => { state.cardIdx = Math.max(0, i - 1); renderConceptLecture(host); });
+    if (next) next.addEventListener('click', () => { state.cardIdx = Math.min(D.cards.length - 1, i + 1); renderConceptLecture(host); });
+
+    const card = host.querySelector('.mini-check-card');
+    card.querySelectorAll('.choice').forEach(btn => btn.addEventListener('click', () => {
+      const k = +btn.dataset.ki;
+      card.querySelectorAll('.choice').forEach(b => { b.disabled = true; const bk = +b.dataset.ki; if (bk === c.check.answer) b.classList.add('correct'); else if (b === btn && k !== c.check.answer) b.classList.add('wrong'); else b.classList.add('dim'); });
+      const ok = k === c.check.answer;
+      UI.qs('#mcExp', card).innerHTML = `<div class="explain-card ${ok ? 'good' : 'bad'}"><div class="ec-head">${ok ? '✅ 正解！' : '❌ ざんねん…'}</div><div class="ec-body">${UI.esc(c.check.explain)}</div></div>`;
+      APP.recordAnswer('syntax', 'card-' + c.id, ok);
+    }));
+  }
+
+  /* ============================================================
+     マジ講義 ② 樹形図ビューア
+     ============================================================ */
+  function renderTreeView(host) {
     const tr = D.trees[state.treeIdx];
     const variantTree = tr.variants ? tr.variants[state.variant] : null;
     const cur = variantTree || tr;
     const { svg } = svgFor(cur);
+    const tg = (SG.trees && SG.trees[tr.id]) || {};
+    const tgCur = variantTree && tg.variants ? tg.variants[state.variant] : tg;
+
     host.innerHTML = `
       <div class="chips mb12" id="treeChips">${D.trees.map((t, i) => `<button class="chip ${i === state.treeIdx ? 'active' : ''}" data-ti="${i}" type="button">${UI.esc(t.title.split('（')[0])}</button>`).join('')}</div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
           <div>
-            <h2 style="font-size:17px">${UI.esc(tr.title)}</h2>
-            <p class="soft mt8" style="font-size:15px"><b>${UI.esc(cur.sentence || tr.sentence)}</b></p>
-            ${variantTree ? `<p class="small" style="color:var(--brand);font-weight:700">${UI.esc(variantTree.gloss)}</p>` : ''}
+            <h2 style="font-size:19px">${UI.esc(tr.title)}</h2>
+            <p class="soft mt8" style="font-size:15.5px"><b>${UI.esc(cur.sentence || tr.sentence)}</b></p>
+            ${variantTree ? `<p class="small" style="color:var(--brand-600);font-weight:800">${UI.esc(variantTree.gloss)}</p>` : ''}
           </div>
           ${tr.variants ? `<div class="seg" id="varSeg">${tr.variants.map((v, i) => `<button data-vi="${i}" class="${i === state.variant ? 'active' : ''}" type="button">${i === 0 ? '構造① 道具の読み' : '構造② 所有の読み'}</button>`).join('')}</div>` : ''}
         </div>
-        <p class="small soft mt8">${UI.esc(cur.note || tr.note)}</p>
+        <p class="small soft mt8" style="line-height:1.8">${UI.esc(cur.note || tr.note)}</p>
         <div class="tree-wrap mt12" id="treeWrap">${svg}</div>
         <div class="legend">
           <span><i style="background:var(--brand-soft);border-color:var(--line)"></i>句（XP / X′）</span>
-          <span><i style="border:none;background:none"></i>語（主要部・指定部など）</span>
+          <span>語（主要部・指定部など）</span>
           <span><em class="l-tr">tᵢ</em> 痕跡（移動元）</span>
           <span><i class="l-supp"></i>補足節（CGEL supplement）</span>
           <span class="muted">← 節点をタップすると役割が出ます</span>
         </div>
         <div class="info-panel" id="nodeInfo"><span class="t">節点をタップ</span><br>各節点の名前と統語論的な役割（主要部・指定部・補部・付加詞・痕跡など）を表示します。</div>
-      </div>`;
-    host.querySelectorAll('#treeChips .chip').forEach(b => b.addEventListener('click', () => { state.treeIdx = +b.dataset.ti; state.variant = 0; renderTreeTab(host); }));
+      </div>
+
+      ${tgCur ? `<div class="tree-guide">
+        <h3>🌟 この樹形図の見どころ</h3>
+        <p class="tg-lead">${UI.esc(tgCur.point || tg.point || '')}</p>
+        <div class="tg-hint">下のボタンを押すと、その節点が光って説明が出ます 👇</div>
+        <div class="tg-points">
+          ${(tgCur.points || tg.points || []).map(pt => `<button class="tg-point" type="button" data-picknode="${UI.esc(pt.node)}"><span class="tg-node">${UI.esc(pt.node)}</span><span>${UI.esc(pt.t)}</span></button>`).join('')}
+        </div>
+      </div>` : ''}`;
+
+    host.querySelectorAll('#treeChips .chip').forEach(b => b.addEventListener('click', () => { state.treeIdx = +b.dataset.ti; state.variant = 0; renderTreeView(host); }));
     const vs = UI.qs('#varSeg', host);
-    if (vs) vs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.variant = +b.dataset.vi; renderTreeTab(host); }));
+    if (vs) vs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.variant = +b.dataset.vi; renderTreeView(host); }));
     const info = UI.qs('#nodeInfo', host);
-    host.querySelectorAll('.tree-node').forEach(g => g.addEventListener('click', () => {
-      const id = g.dataset.id;
+
+    function selectNode(id, scroll) {
       const n = cur.nodes.find(x => x.id === id);
       if (!n) return;
       const wd = (cur.words && cur.words[id]) || null;
-      host.querySelectorAll('.tree-node').forEach(x => x.classList.remove('sel'));
-      g.classList.add('sel');
+      host.querySelectorAll('.tree-node').forEach(x => x.classList.toggle('sel', x.dataset.id === id));
       info.innerHTML = `<span class="t">${UI.esc(wd || n.label)}${wd && wd !== n.label ? ` <span class="muted" style="font-weight:600">（${UI.esc(n.label)}）</span>` : ''}</span><br>${UI.esc(n.info || '—')}`;
-    }));
+      if (scroll) info.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    host.querySelectorAll('.tree-node').forEach(g => g.addEventListener('click', () => selectNode(g.dataset.id, false)));
+    host.querySelectorAll('[data-picknode]').forEach(b => b.addEventListener('click', () => selectNode(b.dataset.picknode, true)));
   }
 
-  /* ---------- 概念カード ---------- */
-  function renderCardsTab(host) {
+  /* ============================================================
+     マジ講義 ③ 用語集
+     ============================================================ */
+  const TAG_LABELS = [
+    ['all', 'すべて'],
+    ['c1', '① 構成素'], ['c2', '② Xバー'], ['c3', '③ θ役割'], ['c4', '④ 束縛'], ['c5', '⑤ 移動'], ['c6', '⑥ 曖昧性'], ['c7', '⑦ 文法の見方']
+  ];
+  function renderGlossary(host) {
+    const q = state.glossQ.trim().toLowerCase();
+    const list = (SG.glossary || []).filter(it => {
+      if (state.glossTag !== 'all' && !(it.see || []).includes(state.glossTag)) return false;
+      if (!q) return true;
+      return ((it.term || '') + ' ' + (it.yomi || '') + ' ' + (it.en || '') + ' ' + (it.body || '')).toLowerCase().includes(q);
+    });
+    host.innerHTML = `<div class="lecture">
+      <div class="guide-hero" style="padding:18px 22px">
+        <div class="gh-kicker">📚 用語集 GLOSSARY</div>
+        <h2 style="font-size:20px">分からない言葉に出会ったらここへ</h2>
+        <p class="tagline" style="font-size:14px">${(SG.glossary || []).length}語。読み方（よみ）と短い説明つき。検索して、関連するミニ講義へ飛べます。</p>
+      </div>
+      <div class="glossary-search"><input type="search" id="glossQ" placeholder="用語を検索（例：c統御、痕跡、theta、補部…）" value="${UI.esc(state.glossQ)}" aria-label="用語を検索"></div>
+      <div class="glossary-tags">${TAG_LABELS.map(([k, l]) => `<button class="chip ${state.glossTag === k ? 'active' : ''}" type="button" data-gtag="${k}">${l}</button>`).join('')}</div>
+      <div class="small muted mb12">${list.length} 語</div>
+      <div class="glossary-list">
+        ${list.map(it => `<div class="gloss-item">
+          <div class="gt"><b>${UI.esc(it.term)}</b>${it.yomi ? `<span class="gy">（${UI.esc(it.yomi)}）</span>` : ''}${it.en ? `<span class="gen">${UI.esc(it.en)}</span>` : ''}</div>
+          <div class="gb">${UI.esc(it.body)}</div>
+          ${it.see && it.see.length ? `<div class="gsee">${it.see.map(cid => { const idx = D.cards.findIndex(c => c.id === cid); if (idx < 0) return ''; return `<button type="button" data-seecard="${idx}">📖 ミニ講義「${idx + 1}. ${UI.esc(D.cards[idx].title.split('（')[0])}」を読む →</button>`; }).join('')}</div>` : ''}
+        </div>`).join('') || '<div class="empty">見つかりませんでした。</div>'}
+      </div>
+    </div>`;
+    const inp = UI.qs('#glossQ', host);
+    inp.addEventListener('input', () => { state.glossQ = inp.value; const pos = inp.selectionStart; renderGlossary(host); const i2 = UI.qs('#glossQ', host); i2.focus(); try { i2.setSelectionRange(pos, pos); } catch (e) { } });
+    host.querySelectorAll('[data-gtag]').forEach(b => b.addEventListener('click', () => { state.glossTag = b.dataset.gtag; renderGlossary(host); }));
+    host.querySelectorAll('[data-seecard]').forEach(b => b.addEventListener('click', () => { state.lecSub = 'cards'; state.cardIdx = +b.dataset.seecard; renderLecture(UI.qs('#synBody')); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  }
+
+  /* ============================================================
+     マジ講義タブ（サブ切替）
+     ============================================================ */
+  function renderLecture(host) {
     host.innerHTML = `
-      <div class="grid">
-        ${D.cards.map((c, i) => `
-        <div class="concept" data-ci="${i}">
-          <div class="en">${UI.esc(c.en.toUpperCase())}</div>
-          <h3>${i + 1}. ${UI.esc(c.title)}</h3>
-          <div class="idea">${UI.esc(c.idea)}</div>
-          <div class="ex"><div class="e">${UI.esc(c.ex_en)}</div><div class="j">${UI.esc(c.ex_ja)}</div></div>
-          <div class="intu">💡 直感：${UI.esc(c.intuition)}</div>
-          <div class="mini-check">
-            <div class="q">✓ ${UI.esc(c.check.q)}</div>
-            <div class="choices">
-              ${c.check.choices.map((ch, ci) => `<button class="choice" data-ci="${i}" data-ki="${ci}" type="button"><span class="k">${'ABCD'[ci]}</span><span>${UI.esc(ch)}</span></button>`).join('')}
-            </div>
-            <div class="mt8" data-exp="${i}"></div>
-          </div>
-        </div>`).join('')}
-      </div>`;
-    host.querySelectorAll('.mini-check .choice').forEach(btn => btn.addEventListener('click', () => {
-      const c = D.cards[+btn.dataset.ci]; const k = +btn.dataset.ki;
-      const card = btn.closest('.concept');
-      card.querySelectorAll('.mini-check .choice').forEach(b => { b.disabled = true; const bk = +b.dataset.ki; if (bk === c.check.answer) b.classList.add('correct'); if (b === btn && k !== c.check.answer) b.classList.add('wrong'); });
-      const exp = card.querySelector(`[data-exp="${btn.dataset.ci}"]`);
-      exp.innerHTML = `<div class="explain ${k === c.check.answer ? 'good' : 'bad'}"><b>${k === c.check.answer ? '正解！' : 'おしい…'}</b> ${UI.esc(c.check.explain)}</div>`;
-      APP.recordAnswer('syntax', 'card-' + c.id, k === c.check.answer);
-    }));
+      <div class="sub-seg" id="lecSubSeg" role="tablist" aria-label="マジ講義の種類">
+        <button type="button" data-sub="cards" class="${state.lecSub === 'cards' ? 'on' : ''}">🧠 概念ミニ講義</button>
+        <button type="button" data-sub="tree" class="${state.lecSub === 'tree' ? 'on' : ''}">🌳 樹形図ビューア</button>
+        <button type="button" data-sub="glossary" class="${state.lecSub === 'glossary' ? 'on' : ''}">📚 用語集</button>
+      </div>
+      <div id="lecBody"></div>`;
+    host.querySelectorAll('#lecSubSeg button').forEach(b => b.addEventListener('click', () => { state.lecSub = b.dataset.sub; renderLecture(host); }));
+    const body = UI.qs('#lecBody', host);
+    if (state.lecSub === 'cards') renderConceptLecture(body);
+    else if (state.lecSub === 'tree') renderTreeView(body);
+    else renderGlossary(body);
   }
 
-  /* ---------- クイズ ---------- */
-  function renderQuizTab(host) {
-    const qs = D.quiz.map((q, i) => ({
+  /* ============================================================
+     クイズタブ
+     ============================================================ */
+  function allQuizItems() {
+    const out = [];
+    D.quiz.forEach((q, i) => out.push({
       key: 'q' + i, prompt: UI.esc(q.q), sub: '統語論ミニクイズ',
       choices: q.choices.map(UI.esc), answer: q.a, explain: UI.esc(q.ex)
     }));
-    UI.runQuiz(host, { subject: 'syntax', title: '統語論ミニクイズ', questions: UI.shuffle(qs), onExit: () => { state.tab = 'cards'; render(host.closest('main')); } });
+    D.cards.forEach(c => out.push({
+      key: 'card-' + c.id, prompt: UI.esc(c.check.q), sub: `確認ミニ問 ・ ${UI.esc(c.title)}`,
+      choices: c.check.choices.map(UI.esc), answer: c.check.answer, explain: UI.esc(c.check.explain)
+    }));
+    return out;
+  }
+  function scopedItems() {
+    if (state.quizScope === 'card') return allQuizItems().filter(q => q.key.startsWith('card-'));
+    if (state.quizScope === 'all') return allQuizItems();
+    return allQuizItems().filter(q => q.key.startsWith('q'));
   }
 
+  function renderQuizTab(host, main) {
+    const qItems = allQuizItems().filter(q => q.key.startsWith('q'));
+    const cItems = allQuizItems().filter(q => q.key.startsWith('card-'));
+    const poolN = state.quizScope === 'card' ? cItems.length : state.quizScope === 'all' ? qItems.length + cItems.length : qItems.length;
+    const counts = [5, 10, 14, 99].filter(n => n === 99 || n < poolN).map(n => [n, n === 99 ? '全問' : `${n}問`]);
+    host.innerHTML = `<div class="quiz-setup">
+      <div class="lecture-block">
+        <div class="setup-block">
+          <div class="setup-label">📏 出題する問題</div>
+          <div class="chips" id="sScopeChips">
+            <button class="chip ${state.quizScope === 'quiz' ? 'active' : ''}" data-scope="quiz" type="button">ミニクイズ（${qItems.length}問）</button>
+            <button class="chip ${state.quizScope === 'card' ? 'active' : ''}" data-scope="card" type="button">確認ミニ問（${cItems.length}問）</button>
+            <button class="chip ${state.quizScope === 'all' ? 'active' : ''}" data-scope="all" type="button">ぜんぶ（${qItems.length + cItems.length}問）</button>
+          </div>
+        </div>
+        <div class="setup-block">
+          <div class="setup-label">🔢 問題数</div>
+          <div class="chips" id="sCountChips">${counts.map(([n, l]) => `<button class="chip ${state.quizCount === n ? 'active' : ''}" data-scount="${n}" type="button">${l}</button>`).join('')}</div>
+        </div>
+        <div class="setup-summary">
+          <div class="ss-text">対象 <b>${poolN}</b> 問 ・ 出題 <b>${Math.min(poolN, state.quizCount === 99 ? poolN : state.quizCount)}</b> 問（毎回ランダム）</div>
+          <div class="btn-row">
+            <button class="btn big" id="sGuideBtn" type="button">📖 マジ講義を読む</button>
+            <button class="btn primary big" id="sStart" type="button">クイズ開始 →</button>
+          </div>
+        </div>
+      </div>
+    </div><div id="synStage"></div>`;
+    const setup = UI.qs('.quiz-setup', host);
+    const stage = UI.qs('#synStage', host);
+    host.querySelectorAll('[data-scope]').forEach(b => b.addEventListener('click', () => { state.quizScope = b.dataset.scope; renderQuizTab(host, main); }));
+    host.querySelectorAll('[data-scount]').forEach(b => b.addEventListener('click', () => { state.quizCount = Number(b.dataset.scount); renderQuizTab(host, main); }));
+    UI.qs('#sGuideBtn', host).addEventListener('click', () => { state.tab = 'lecture'; render(main); });
+    UI.qs('#sStart', host).addEventListener('click', () => {
+      const pool = scopedItems();
+      const n = Math.min(pool.length, state.quizCount === 99 ? pool.length : state.quizCount);
+      const qs = UI.shuffle(pool).slice(0, n);
+      main.classList.add('in-quiz'); setup.classList.add('hidden'); try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+      UI.runQuiz(stage, { subject: 'syntax', title: '統語論ミニクイズ', questions: qs, onExit: () => { main.classList.remove('in-quiz'); setup.classList.remove('hidden'); stage.innerHTML = ''; } });
+    });
+  }
+
+  function renderReviewQuiz(host, main) {
+    const keys = new Set(APP.wrongList('syntax').map(w => w.key));
+    const qs = allQuizItems().filter(q => keys.has(String(q.key)));
+    host.innerHTML = '<div id="synStage"></div>';
+    const stage = UI.qs('#synStage', host);
+    if (!qs.length) { host.innerHTML = '<div class="empty">苦手キューは空です。まずはクイズで5問解いてみよう。</div><div class="center mt16"><button class="btn primary" id="sToSetup">クイズ設定へ</button></div>'; UI.qs('#sToSetup', host).addEventListener('click', () => { state.tab = 'quiz'; render(main); }); return; }
+    main.classList.add('in-quiz');
+    UI.runQuiz(stage, { subject: 'syntax', title: '統語論 ・ 苦手復習', questions: UI.shuffle(qs), onExit: () => { main.classList.remove('in-quiz'); stage.innerHTML = ''; renderQuizTab(host, main); } });
+  }
+
+  /* ============================================================
+     ルーター
+     ============================================================ */
   function render(main, query) {
+    const review = query && query.mode === 'review';
+    if (query && query.tab) {
+      const t = query.tab;
+      if (t === 'quiz') state.tab = 'quiz';
+      else if (t === 'lecture' || t === 'guide') state.tab = 'lecture';
+      else if (t === 'tree' || t === 'glossary' || t === 'cards') { state.tab = 'lecture'; state.lecSub = t; }
+    }
+    if (review) state.tab = 'quiz';
+
+    const modes = [
+      { id: 'lecture', icon: '📖', label: 'マジ講義', sub: '超入門ミニ講義・樹形図・用語集' },
+      { id: 'quiz', icon: '⚡', label: 'クイズ', sub: 'ミニクイズ・確認ミニ問' }
+    ];
     main.innerHTML = `
       <div class="page-head">
-        <div><div class="kicker">SYNTAX LAB</div><h1>🌳 統語論・生成文法ラボ</h1><p>樹形図ビューア・コア概念7つ・ミニクイズ14問。英語の文が「どう組み立っているか」を眺めるおまけコーナー。</p></div>
+        <div><div class="kicker">SYNTAX LAB</div><h1>🌳 統語論・生成文法ラボ</h1><p>知識ゼロからでOK。<b>マジ講義</b>で「言葉のレゴブロック」を眺めて、<b>クイズ</b>で確認しよう。</p></div>
       </div>
-      <div class="seg mb16" id="synTabs">
-        <button data-tab="tree" class="${state.tab === 'tree' ? 'active' : ''}">樹形図ビューア</button>
-        <button data-tab="cards" class="${state.tab === 'cards' ? 'active' : ''}">コア概念カード</button>
-        <button data-tab="quiz" class="${state.tab === 'quiz' ? 'active' : ''}">ミニクイズ</button>
-      </div>
+      ${UI.modebar(modes, state.tab)}
       <div id="synBody"></div>`;
     const body = UI.qs('#synBody', main);
-    main.querySelectorAll('#synTabs button').forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.tab; render(main); }));
-    if (state.tab === 'tree') renderTreeTab(body);
-    else if (state.tab === 'cards') renderCardsTab(body);
-    else renderQuizTab(body);
+    UI.qsa('.mode-item', main).forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.mode; render(main); }));
+    if (state.tab === 'lecture') renderLecture(body);
+    else if (review) renderReviewQuiz(body, main);
+    else renderQuizTab(body, main);
   }
 
   window.renderSyntax = render;

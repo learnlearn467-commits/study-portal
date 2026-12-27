@@ -1,37 +1,29 @@
 /* ============================================================
-   leap.js — LEAP英単語 2,300語
+   leap.js — LEAP英単語 2,300語（クイズ / カード / 一覧・検索）
    ============================================================ */
 (function () {
   'use strict';
 
   const DATA = window.LEAP_DATA;
   const PARTS = ['Part 1', 'Part 2', 'Part 3', 'Part 4', '+α'];
-  const state = { part: 'all', sec: 'all', mode: 'quiz-en-ja', review: false, search: '', limit: 60 };
+  const state = { tab: 'quiz', part: 'all', sec: 'all', quizMode: 'quiz-en-ja', quizCount: 10, review: false, search: '', limit: 60 };
   let secMap = {};
-
   PARTS.forEach(p => { secMap[p] = [...new Set(DATA.filter(d => d.part === p).map(d => d.sec))]; });
 
-  function basePool() {
-    return state.part === 'all' ? DATA : DATA.filter(d => d.part === state.part);
-  }
+  function basePool() { return state.part === 'all' ? DATA : DATA.filter(d => d.part === state.part); }
   function pool() {
     let l = basePool();
     if (state.sec !== 'all') l = l.filter(d => d.sec === state.sec);
     if (state.review) { const keys = new Set(APP.wrongList('leap').map(w => w.key)); l = l.filter(d => keys.has(String(d.id))); }
     return l;
   }
-  function primaryMeaning(r) {
-    const m = (r.mean || []).find(x => x.primary) || (r.mean || [])[0];
-    return m ? m.ja : '';
-  }
-  function meaningText(r) {
-    return (r.mean || []).map(m => (m.pos ? '[' + m.pos + '] ' : '') + m.ja).join(' / ');
-  }
+  function primaryMeaning(r) { const m = (r.mean || []).find(x => x.primary) || (r.mean || [])[0]; return m ? m.ja : ''; }
+  function meaningText(r) { return (r.mean || []).map(m => (m.pos ? '[' + m.pos + '] ' : '') + m.ja).join(' / '); }
 
   function makeQuestions(list) {
-    const picked = UI.sample(list, Math.min(list.length, 10));
+    const picked = UI.sample(list, Math.min(list.length, state.quizCount));
     const full = DATA;
-    if (state.mode === 'quiz-en-ja') {
+    if (state.quizMode === 'quiz-en-ja') {
       return picked.map(r => {
         const ans = primaryMeaning(r);
         const others = UI.sample(full.filter(x => primaryMeaning(x) !== ans), 3).map(primaryMeaning);
@@ -69,98 +61,165 @@
     return parts.join('');
   }
 
-  function setupHtml() {
-    const cnt = pool().length;
+  function filterControlsHtml() {
     const pOpts = [['all', `すべて（${DATA.length}）`], ...PARTS.map(p => [p, `${p}（${DATA.filter(d => d.part === p).length}）`])];
     const secs = state.part === 'all' ? [] : secMap[state.part] || [];
-    const modes = [['quiz-en-ja', '4択 英→日'], ['quiz-ja-en', '4択 日→英'], ['flash', 'フラッシュカード'], ['list', '一覧・検索']];
-    return `
-      <div class="card mb16">
-        <div class="controls">
-          <label class="field grow">Part
-            <select id="lPart">${pOpts.map(([v, l]) => `<option value="${UI.esc(v)}" ${state.part === v ? 'selected' : ''}>${UI.esc(l)}</option>`).join('')}</select>
-          </label>
-          ${secs.length ? `<label class="field grow">セクション
-            <select id="lSec"><option value="all">すべて</option>${secs.map(s => `<option value="${UI.esc(s)}" ${state.sec === s ? 'selected' : ''}>${UI.esc(s)}</option>`).join('')}</select>
-          </label>` : ''}
-          <label class="field" style="justify-content:flex-end">
-            <span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink)"><input type="checkbox" id="lReview" ${state.review ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--brand)"> 苦手のみ</span>
-          </label>
-        </div>
-        <div class="small muted mb8">学習モード</div>
-        <div class="chips" id="lModeChips">${modes.map(([k, l]) => `<button class="chip ${state.mode === k ? 'active' : ''}" data-mode="${k}" type="button">${l}</button>`).join('')}</div>
-        <div class="divider"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <span class="soft small">対象：<b>${cnt}</b> 語</span>
-          ${state.mode === 'list' ? '' : `<button class="btn primary" id="lStart" type="button">${state.mode === 'flash' ? 'カードを始める' : 'クイズ開始（10問）'}</button>`}
-        </div>
-      </div>
-      <div id="lStage"></div>`;
+    return `<div class="controls" style="margin-bottom:0">
+      <label class="field grow">Part
+        <select id="lPart">${pOpts.map(([v, l]) => `<option value="${UI.esc(v)}" ${state.part === v ? 'selected' : ''}>${UI.esc(l)}</option>`).join('')}</select>
+      </label>
+      ${secs.length ? `<label class="field grow">セクション
+        <select id="lSec"><option value="all">すべて</option>${secs.map(s => `<option value="${UI.esc(s)}" ${state.sec === s ? 'selected' : ''}>${UI.esc(s)}</option>`).join('')}</select>
+      </label>` : ''}
+      <label class="field" style="justify-content:flex-end">
+        <span style="display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink)"><input type="checkbox" id="lReview" ${state.review ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--brand)"> 苦手のみ</span>
+      </label>
+    </div>`;
+  }
+  function bindFilterControls(host, redraw) {
+    const p = UI.qs('#lPart', host); if (p) p.addEventListener('change', e => { state.part = e.target.value; state.sec = 'all'; state.limit = 60; redraw(); });
+    const s = UI.qs('#lSec', host); if (s) s.addEventListener('change', e => { state.sec = e.target.value; state.limit = 60; redraw(); });
+    const r = UI.qs('#lReview', host); if (r) r.addEventListener('change', e => { state.review = e.target.checked; state.limit = 60; redraw(); });
   }
 
-  function renderList(host) {
+  /* ---------- クイズタブ ---------- */
+  function renderQuizTab(host, main) {
+    const cnt = pool().length;
+    host.innerHTML = `<div class="quiz-setup">
+      <div class="lecture-block">
+        <div class="setup-block">${filterControlsHtml()}</div>
+        <div class="setup-block">
+          <div class="setup-label">✍️ 出題形式</div>
+          <div class="chips" id="lModeChips">${[['quiz-en-ja', '4択 英→日'], ['quiz-ja-en', '4択 日→英']].map(([k, l]) => `<button class="chip ${state.quizMode === k ? 'active' : ''}" data-qmode="${k}" type="button">${l}</button>`).join('')}</div>
+        </div>
+        <div class="setup-block" style="margin-bottom:0">
+          <div class="setup-label">🔢 問題数</div>
+          <div class="chips" id="lCountChips">${[5, 10, 20].map(n => `<button class="chip ${state.quizCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}問</button>`).join('')}</div>
+        </div>
+        <div class="setup-summary">
+          <div class="ss-text">対象 <b>${cnt}</b> 語 ・ 出題 <b>${Math.min(cnt, state.quizCount)}</b> 問</div>
+          <div class="btn-row"><button class="btn primary big" id="lStart" type="button">クイズ開始 →</button></div>
+        </div>
+      </div>
+    </div><div id="lStage"></div>`;
+    const setup = UI.qs('.quiz-setup', host);
+    const stage = UI.qs('#lStage', host);
+    const redraw = () => renderQuizTab(host, main);
+    bindFilterControls(host, redraw);
+    host.querySelectorAll('[data-qmode]').forEach(b => b.addEventListener('click', () => { state.quizMode = b.dataset.qmode; redraw(); }));
+    host.querySelectorAll('[data-count]').forEach(b => b.addEventListener('click', () => { state.quizCount = Number(b.dataset.count); redraw(); }));
+    UI.qs('#lStart', host).addEventListener('click', () => {
+      const list = pool();
+      if (!list.length) { UI.toast('この条件に単語がありません'); return; }
+      main.classList.add('in-quiz'); setup.classList.add('hidden'); try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+      UI.runQuiz(stage, { subject: 'leap', title: 'LEAP英単語 クイズ', questions: makeQuestions(list), onExit: () => { main.classList.remove('in-quiz'); setup.classList.remove('hidden'); stage.innerHTML = ''; } });
+    });
+  }
+
+  /* ---------- カードタブ ---------- */
+  function renderCardTab(host, main) {
+    const cnt = pool().length;
+    host.innerHTML = `<div class="quiz-setup">
+      <div class="lecture-block">
+        <div class="setup-block">${filterControlsHtml()}</div>
+        <div class="setup-summary">
+          <div class="ss-text">対象 <b>${cnt}</b> 語（先頭300語まで）・ タップで裏返す</div>
+          <div class="btn-row"><button class="btn primary big" id="lCardStart" type="button">カードを始める →</button></div>
+        </div>
+      </div>
+    </div><div id="lStage"></div>`;
+    const setup = UI.qs('.quiz-setup', host);
+    const stage = UI.qs('#lStage', host);
+    const redraw = () => renderCardTab(host, main);
+    bindFilterControls(host, redraw);
+    UI.qs('#lCardStart', host).addEventListener('click', () => {
+      const list = pool();
+      if (!list.length) { UI.toast('この条件に単語がありません'); return; }
+      const cards = list.slice(0, 300).map(r => ({ key: r.id, front: UI.esc(r.word), hint: `${UI.esc(r.ipa || '')} ・ ${UI.esc(r.part)}`, back: backHtml(r) }));
+      main.classList.add('in-quiz'); setup.classList.add('hidden'); try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+      UI.runDeck(stage, { subject: 'leap', title: 'LEAP 単語カード', cards, onExit: () => { main.classList.remove('in-quiz'); setup.classList.remove('hidden'); stage.innerHTML = ''; } });
+    });
+  }
+
+  /* ---------- 一覧・検索タブ ---------- */
+  function renderListTab(host, main) {
+    host.innerHTML = `<div class="lecture-block" style="margin-bottom:16px">${filterControlsHtml()}</div>
+      <div class="lecture-block" id="lListWrap"></div>`;
+    const redraw = () => { const h2 = UI.qs('#lListWrap', host); if (h2) { h2.innerHTML = listHtml(); bindList(h2); } };
+    bindFilterControls(host, redraw);
+    const wrap = UI.qs('#lListWrap', host);
+    wrap.innerHTML = listHtml();
+    bindList(wrap);
+  }
+  function listHtml() {
     const q = state.search.trim().toLowerCase();
     let list = pool();
     if (q) list = list.filter(r => (r.word + ' ' + meaningText(r) + ' ' + (r.core || '') + ' ' + (r.cat || '')).toLowerCase().includes(q));
     const shown = list.slice(0, state.limit);
-    host.innerHTML = `
-      <div class="card">
-        <input type="search" id="lSearch" placeholder="単語・意味で検索（例：agree、賛成）" value="${UI.esc(state.search)}">
-        <div class="small muted mt8">${list.length} 語ヒット${list.length > shown.length ? `（上位 ${shown.length} 語を表示）` : ''}</div>
-        <div class="list mt12">
-          ${shown.map(r => {
-            const on = !!(APP.state().flag.leap && APP.state().flag.leap[String(r.id)]);
-            return `<div class="row-item">
-              <span class="idx">${r.id}</span>
-              <div class="body">
-                <div class="en">${UI.hl(r.word, q)} <span class="small muted">${UI.esc(r.ipa || '')}</span> <span class="badge" style="font-size:10px">${UI.esc(r.part)}</span></div>
-                <div class="ja">${UI.esc(meaningText(r))}</div>
-                ${r.core ? `<div class="eq">コア：${UI.esc(r.core)}</div>` : ''}
-              </div>
-              <div class="acts"><button class="star ${on ? 'on' : ''}" data-star="${r.id}" type="button">${on ? '★ 苦手' : '☆ 苦手'}</button></div>
-            </div>`;
-          }).join('') || '<div class="empty">見つかりませんでした</div>'}
-        </div>
-        ${list.length > shown.length ? `<div class="center mt12"><button class="btn small" id="lMore" type="button">もっと見る（＋60）</button></div>` : ''}
-      </div>`;
-    const sb = UI.qs('#lSearch', host);
-    sb.addEventListener('input', () => { state.search = sb.value; state.limit = 60; const pos = sb.selectionStart; renderList(host); const s2 = UI.qs('#lSearch', host); s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) { } });
-    const more = UI.qs('#lMore', host); if (more) more.addEventListener('click', () => { state.limit += 60; renderList(host); });
-    UI.qsa('[data-star]', host).forEach(b => b.addEventListener('click', () => { const on = APP.toggleFlag('leap', b.dataset.star); b.classList.toggle('on', on); b.textContent = on ? '★ 苦手' : '☆ 苦手'; }));
+    return `<input type="search" id="lSearch" placeholder="単語・意味で検索（例：agree、賛成）" value="${UI.esc(state.search)}" aria-label="単語を検索">
+      <div class="small muted mt8">${list.length} 語ヒット${list.length > shown.length ? `（上位 ${shown.length} 語を表示）` : ''}</div>
+      <div class="list mt12">
+        ${shown.map(r => {
+          const on = !!(APP.state().flag.leap && APP.state().flag.leap[String(r.id)]);
+          return `<div class="row-item">
+            <span class="idx">${r.id}</span>
+            <div class="body">
+              <div class="en">${UI.hl(r.word, q)} <span class="small muted">${UI.esc(r.ipa || '')}</span> <span class="badge" style="font-size:10px">${UI.esc(r.part)}</span></div>
+              <div class="ja">${UI.esc(meaningText(r))}</div>
+              ${r.core ? `<div class="eq">コア：${UI.esc(r.core)}</div>` : ''}
+            </div>
+            <div class="acts"><button class="star ${on ? 'on' : ''}" data-star="${r.id}" type="button">${on ? '★ 苦手' : '☆ 苦手'}</button></div>
+          </div>`;
+        }).join('') || '<div class="empty">見つかりませんでした</div>'}
+      </div>
+      ${list.length > shown.length ? `<div class="center mt12"><button class="btn small" id="lMore" type="button">もっと見る（＋60）</button></div>` : ''}`;
+  }
+  function bindList(wrap) {
+    const sb = UI.qs('#lSearch', wrap);
+    if (sb) sb.addEventListener('input', () => { state.search = sb.value; state.limit = 60; const pos = sb.selectionStart; wrap.innerHTML = listHtml(); bindList(wrap); const s2 = UI.qs('#lSearch', wrap); s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) { } });
+    const more = UI.qs('#lMore', wrap); if (more) more.addEventListener('click', () => { state.limit += 60; wrap.innerHTML = listHtml(); bindList(wrap); });
+    UI.qsa('[data-star]', wrap).forEach(b => b.addEventListener('click', () => { const on = APP.toggleFlag('leap', b.dataset.star); b.classList.toggle('on', on); b.textContent = on ? '★ 苦手' : '☆ 苦手'; }));
   }
 
-  function start(host) {
-    const stage = UI.qs('#lStage', host);
-    const list = pool();
-    if (!list.length) { stage.innerHTML = '<div class="empty">この条件に単語がありません（「苦手のみ」はクイズで間違えると追加されます）。</div>'; return; }
-    if (state.mode === 'flash') {
-      const cards = list.slice(0, 300).map(r => ({ key: r.id, front: UI.esc(r.word), hint: `${UI.esc(r.ipa || '')} ・ ${UI.esc(r.part)}`, back: backHtml(r) }));
-      UI.runDeck(stage, { subject: 'leap', title: 'LEAP フラッシュカード', cards, onExit: () => { stage.innerHTML = ''; } });
-    } else {
-      UI.runQuiz(stage, { subject: 'leap', title: 'LEAP英単語', questions: makeQuestions(list), onExit: () => { stage.innerHTML = ''; } });
-    }
-  }
-
+  /* ---------- ルーター ---------- */
   function render(main, query) {
-    if (query && query.mode === 'review') state.review = true;
+    const review = query && query.mode === 'review';
+    if (query && query.tab) {
+      const t = query.tab;
+      if (t === 'quiz') state.tab = 'quiz';
+      else if (t === 'card' || t === 'flash') state.tab = 'card';
+      else if (t === 'list' || t === 'search') state.tab = 'list';
+    }
+    if (review) { state.tab = 'quiz'; state.review = true; }
+
+    const modes = [
+      { id: 'quiz', icon: '⚡', label: 'クイズ', sub: '4択 英→日 / 日→英' },
+      { id: 'card', icon: '🃏', label: 'カード', sub: '語源・コア・例文つき' },
+      { id: 'list', icon: '🔍', label: '一覧・検索', sub: '2,300語を検索' }
+    ];
     main.innerHTML = `
       <div class="page-head">
         <div><div class="kicker">LEAP 2,300</div><h1>🔤 LEAP英単語 2,300語</h1><p>Part 1〜4＋α。語源・コアイメージ・混同ペア・関連語・例文つき。</p></div>
       </div>
-      <div id="lSetup"></div>`;
-    const host = UI.qs('#lSetup', main);
-    const draw = () => {
-      host.innerHTML = setupHtml();
-      UI.qs('#lPart', host).addEventListener('change', e => { state.part = e.target.value; state.sec = 'all'; state.limit = 60; draw(); });
-      const sc = UI.qs('#lSec', host); if (sc) sc.addEventListener('change', e => { state.sec = e.target.value; state.limit = 60; draw(); });
-      UI.qs('#lReview', host).addEventListener('change', e => { state.review = e.target.checked; draw(); });
-      host.querySelectorAll('#lModeChips .chip').forEach(c => c.addEventListener('click', () => { state.mode = c.dataset.mode; draw(); }));
-      const sb = UI.qs('#lStart', host); if (sb) sb.addEventListener('click', () => start(host));
-      const stage = UI.qs('#lStage', host);
-      if (state.mode === 'list') renderList(stage);
-      else if (query && query.mode === 'review' && state.review && !host._auto) { host._auto = true; start(host); }
-    };
-    draw();
+      ${UI.modebar(modes, state.tab)}
+      <div id="lBody"></div>`;
+    const body = UI.qs('#lBody', main);
+    UI.qsa('.mode-item', main).forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.mode; render(main); }));
+    if (state.tab === 'quiz') renderQuizTab(body, main);
+    else if (state.tab === 'card') renderCardTab(body, main);
+    else renderListTab(body, main);
+
+    if (review && state.tab === 'quiz') {
+      const list = pool();
+      if (list.length) {
+        setTimeout(() => {
+          const st = UI.qs('.quiz-setup', body), stage = UI.qs('#lStage', body);
+          if (st) st.classList.add('hidden');
+          main.classList.add('in-quiz');
+          UI.runQuiz(stage, { subject: 'leap', title: 'LEAP英単語 ・ 苦手復習', questions: makeQuestions(list), onExit: () => { main.classList.remove('in-quiz'); if (st) st.classList.remove('hidden'); stage.innerHTML = ''; } });
+        }, 0);
+      }
+    }
   }
 
   window.renderLeap = render;

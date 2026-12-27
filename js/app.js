@@ -48,7 +48,9 @@
     const seg = parts[0] || 'home';
     let active = seg;
 
-    window.scrollTo(0, 0);
+    document.body.classList.remove('quiz-focus');
+    main.classList.remove('in-quiz');
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
     if (seg === 'home' || seg === '') { renderTabbar('home'); renderDashboard(main); active = 'home'; }
     else if (seg === 'idioms') { renderTabbar('idioms'); renderIdioms(main, query); }
     else if (seg === 'grammar') { renderTabbar('grammar'); renderGrammar(main, query); }
@@ -58,7 +60,8 @@
     else if (seg === 'data') { renderTabbar('data'); renderData(main); }
     else if (seg === 'soon') { const id = parts[1] || ''; renderTabbar(id); renderSoon(main, id); }
     else { renderTabbar('home'); renderDashboard(main); active = 'home'; }
-    document.title = (active === 'home' ? '英語学習ポータル' : active + '｜英語学習ポータル');
+    const sub = APP.getSubject(active);
+    document.title = (active === 'home' ? '英語学習ポータル' : (sub ? sub.name : active) + '｜英語学習ポータル');
   }
 
   function boot() {

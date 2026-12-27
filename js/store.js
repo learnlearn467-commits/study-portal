@@ -159,10 +159,11 @@
      - optional: beforeSubjects などで順序を制御。
   */
   const SUBJECTS = [
-    { id: 'idioms',  name: '厳選イディオム500', short: '熟語',  icon: '📘', color: '#4f46e5', status: 'active',  route: '#/idioms',  desc: '001〜500＋手書きメモ22', group: 'english' },
-    { id: 'grammar', name: '英文法',           short: '文法',  icon: '🧩', color: '#0ea5a4', status: 'active',  route: '#/grammar', desc: '第6〜9・11〜12章 例文409＋ルール237', group: 'english' },
+    { id: 'idioms',  name: '厳選イディオム500', short: '熟語',  icon: '📘', color: '#4f46e5', status: 'active',  route: '#/idioms',  desc: 'マジ講義（前置詞・動詞）＋クイズ＋カード', group: 'english' },
+    { id: 'grammar', name: '英文法',           short: '文法',  icon: '🧩', color: '#0ea5a4', status: 'active',  route: '#/grammar', desc: 'マジ講義6章・ルール237／例文409＋クイズ', group: 'english' },
     { id: 'leap',    name: 'LEAP英単語 2,300', short: 'LEAP',  icon: '🔤', color: '#7c3aed', status: 'active',  route: '#/leap',    desc: 'Part1〜4＋α・例文3,850', group: 'english' },
-    { id: 'syntax',  name: '統語論・生成文法ラボ', short: 'ラボ', icon: '🌳', color: '#d97706', status: 'active', route: '#/syntax', desc: '樹形図・概念カード・クイズ', group: 'english' },
+    { id: 'syntax',  name: '統語論・生成文法ラボ', short: 'ラボ', icon: '🌳', color: '#d97706', status: 'active', route: '#/syntax', desc: '超入門ミニ講義・用語集・樹形図・クイズ', group: 'english' },
+    { id: 'bonbon',  name: 'ぼんぼんでてくる英単語', short: 'ぼんぼん', icon: '🎈', color: '#db2777', status: 'planned', route: '#/soon/bonbon', desc: '研伸館 英単語（素材が届き次第追加）', group: 'english' },
     { id: 'kobun',   name: '古文単語',         short: '古文',  icon: '📜', color: '#b45309', status: 'planned', route: '#/soon/kobun', desc: '素材が届き次第追加', group: 'japanese' },
     { id: 'komin',   name: '公共・倫理',       short: '公共倫理', icon: '⚖️', color: '#2563eb', status: 'planned', route: '#/soon/komin', desc: '近日追加予定', group: 'social' },
     { id: 'worldhist', name: '世界史',         short: '世界史', icon: '🌍', color: '#0891b2', status: 'planned', route: '#/soon/worldhist', desc: '近日追加予定', group: 'social' },

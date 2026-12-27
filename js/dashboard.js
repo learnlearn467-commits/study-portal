@@ -1,8 +1,32 @@
 /* ============================================================
-   dashboard.js — ホーム画面
+   dashboard.js — ホーム画面（すっきり版：教科カードから マジ講義 / クイズ）
    ============================================================ */
 (function () {
   'use strict';
+
+  /* ホームの教科カード用リンク設定 */
+  const QUICK = {
+    idioms: {
+      lecture: ['#/idioms?tab=guide', '📖 マジ講義'],
+      quiz: ['#/idioms?tab=quiz', '⚡ クイズ'],
+      subs: [['#/idioms?tab=card', '🃏 カード'], ['#/idioms?tab=list', '🔍 一覧・検索']]
+    },
+    grammar: {
+      lecture: ['#/grammar?tab=guide', '📖 マジ講義'],
+      quiz: ['#/grammar?tab=quiz', '⚡ クイズ'],
+      subs: [['#/grammar?tab=ref', '🔍 一覧・検索']]
+    },
+    syntax: {
+      lecture: ['#/syntax?tab=lecture', '📖 マジ講義'],
+      quiz: ['#/syntax?tab=quiz', '⚡ クイズ'],
+      subs: [['#/syntax?tab=glossary', '📚 用語集'], ['#/syntax?tab=tree', '🌳 樹形図']]
+    },
+    leap: {
+      quiz: ['#/leap?tab=quiz', '⚡ クイズ'],
+      card: ['#/leap?tab=card', '🃏 単語カード'],
+      subs: [['#/leap?tab=list', '🔍 一覧・検索']]
+    }
+  };
 
   function greeting() {
     const h = new Date().getHours();
@@ -41,6 +65,31 @@
     return { total: list.length, out };
   }
 
+  function subjectCard(s) {
+    const ss = APP.subjectStats(s.id);
+    const q = QUICK[s.id];
+    if (!q) {
+      return `<div class="subject-card">
+        <div class="sc-head"><span class="sc-ic">${s.icon}</span><div><div class="sc-name">${UI.esc(s.name)}</div><div class="sc-desc">${UI.esc(s.desc || '')}</div></div></div>
+        <div class="sc-meta">${ss.answered ? `学習 <b>${ss.answered}</b> 問 <span class="sep">・</span> 正答率 <b>${UI.fmtPct(ss.correct, ss.answered)}</b>` : '未着手'}</div>
+        <div class="subject-actions"><a class="action-btn quiz solo" href="${s.route}">開く →</a></div>
+      </div>`;
+    }
+    const actions = [];
+    if (q.lecture) actions.push(`<a class="action-btn lecture" href="${q.lecture[0]}">${q.lecture[1]}</a>`);
+    if (q.quiz) actions.push(`<a class="action-btn quiz" href="${q.quiz[0]}">${q.quiz[1]}</a>`);
+    if (q.card) actions.push(`<a class="action-btn" href="${q.card[0]}">${q.card[1]}</a>`);
+    return `<div class="subject-card">
+      <div class="sc-head">
+        <span class="sc-ic">${s.icon}</span>
+        <div><div class="sc-name">${UI.esc(s.name)}</div><div class="sc-desc">${UI.esc(s.desc || '')}</div></div>
+      </div>
+      <div class="sc-meta">${ss.answered ? `学習 <b>${ss.answered}</b> 問 <span class="sep">・</span> 正答率 <b>${UI.fmtPct(ss.correct, ss.answered)}</b>` : '未着手 — まずはマジ講義から'}</div>
+      <div class="subject-actions ${actions.length === 1 ? 'solo' : ''}">${actions.join('')}</div>
+      ${q.subs && q.subs.length ? `<div class="sub-links">${q.subs.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</div>` : ''}
+    </div>`;
+  }
+
   function render(main) {
     const st = APP.state();
     const today = APP.todayAnswered();
@@ -51,7 +100,8 @@
     const total = APP.totalAnswered();
 
     const subs = APP.SUBJECTS;
-    const maxAns = Math.max(1, ...subs.map(s => APP.subjectStats(s.id).answered));
+    const activeSubs = subs.filter(s => s.status === 'active');
+    const plannedSubs = subs.filter(s => s.status !== 'active');
 
     const checklist = st.checklist || [];
     const openItems = checklist.filter(c => !c.done);
@@ -73,41 +123,33 @@
       </div>
     </section>
 
-    <section class="grid g4">
-      <div class="card stat accent">
+    <div class="sec-title"><h2>📚 教科を選ぶ</h2><span class="small muted">📖 マジ講義でじっくり読む ／ ⚡ クイズで解いて確認</span></div>
+    <div class="subject-grid">
+      ${activeSubs.map(subjectCard).join('')}
+    </div>
+
+    <div class="sec-title"><h2>📈 学習の記録</h2></div>
+    <div class="stat-row">
+      <div class="stat accent">
         <span class="label">合計学習数</span>
         <span class="value">${total}<small class="small muted"> 問</small></span>
         <span class="sub">これまでの累計</span>
       </div>
-      <div class="card stat accent3">
-        <span class="label">連続日数（ストリーク）</span>
+      <div class="stat accent3">
+        <span class="label">連続日数</span>
         <span class="value">${streak}<small class="small muted"> 日</small></span>
         <span class="sub">1問でも解くと継続</span>
       </div>
-      <div class="card stat accent2">
+      <div class="stat accent2">
         <span class="label">今日の学習数</span>
         <span class="value">${today}<small class="small muted"> 問</small></span>
         <span class="sub">目標 ${goal} 問</span>
       </div>
-      <div class="card stat">
+      <div class="stat">
         <span class="label">総合正答率</span>
         <span class="value">${acc === null ? '—' : acc + '<small class="small muted"> %</small>'}</span>
         <span class="sub">正解 ${APP.totalCorrect()} / ${total}</span>
       </div>
-    </section>
-
-    <div class="sec-title"><h2>📊 教科別バランス</h2><span class="small muted">${subs.filter(s => APP.subjectStats(s.id).answered > 0).length} / ${subs.length} 教科記録済み</span></div>
-    <div class="card">
-      ${subs.map(s => {
-        const ss = APP.subjectStats(s.id);
-        const active = s.status === 'active';
-        const w = Math.round(ss.answered / maxAns * 100);
-        return `<div class="balance-row ${active ? '' : 'planned'}">
-          <span class="name">${s.icon} ${UI.esc(s.name)}</span>
-          <span class="track"><i style="width:${active ? Math.max(ss.answered ? 4 : 0, w) : 0}%"></i></span>
-          <span class="meta">${active ? (ss.answered ? `${ss.answered}問・${UI.fmtPct(ss.correct, ss.answered)}` : '未着手') : '<span class="tag-soon">準備中</span>'}</span>
-        </div>`;
-      }).join('')}
     </div>
 
     <div class="sec-title"><h2>🧠 苦手復習キュー</h2></div>
@@ -134,26 +176,10 @@
       </div>
     </div>
 
-    <div class="sec-title"><h2>📚 分野を選んで学習する</h2></div>
-    <div class="subj-grid">
-      ${subs.filter(s => s.status === 'active').map(s => `
-        <a class="subj" href="${s.route}">
-          <span class="ic">${s.icon}</span>
-          <span class="nm">${UI.esc(s.name)}</span>
-          <span class="meta">${UI.esc(s.desc || '')}</span>
-          <span class="cta">開く →</span>
-        </a>`).join('')}
-    </div>
-    ${subs.some(s => s.status !== 'active') ? `
+    ${plannedSubs.length ? `
     <div class="sec-title"><h2>🧩 これから追加予定</h2><span class="small muted">素材が届いた順にここに並びます</span></div>
-    <div class="subj-grid">
-      ${subs.filter(s => s.status !== 'active').map(s => `
-        <div class="subj planned" aria-disabled="true">
-          <span class="ic">${s.icon}</span>
-          <span class="nm">${UI.esc(s.name)}</span>
-          <span class="meta">${UI.esc(s.desc || '準備中')}</span>
-          <span class="cta muted">準備中</span>
-        </div>`).join('')}
+    <div class="planned-grid">
+      ${plannedSubs.map(s => `<span class="planned-chip">${s.icon} ${UI.esc(s.name)} <small>準備中</small></span>`).join('')}
     </div>` : ''}
     `;
 
@@ -163,10 +189,6 @@
     UI.qsa('input[data-cid]', main).forEach(cb => cb.addEventListener('change', () => {
       APP.toggleCheck(cb.dataset.cid); UI.toast('チェックしました'); render(main);
     }));
-
-    // 今日の目標編集（ホームの目標をタップしても編集できる）
-    const badge = UI.qs('.hero .num', main);
-    if (badge) badge.style.cursor = 'pointer';
   }
 
   window.renderDashboard = render;

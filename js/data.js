@@ -74,9 +74,11 @@
         <h2 style="font-size:16px">📘 収録データ</h2>
         <div class="small soft mt8" style="line-height:1.9">
           ・厳選イディオム500：${window.IDIOM_DATA ? window.IDIOM_DATA.items.length : 0} 項目＋手書きメモ ${window.IDIOM_DATA ? window.IDIOM_DATA.handwritten.length : 0} 項目<br>
+          ・イディオム マジ講義：前置詞 ${window.IDIOM_GUIDES ? window.IDIOM_GUIDES.prepositions.length : 0} ／基本動詞 ${window.IDIOM_GUIDES ? window.IDIOM_GUIDES.verbs.length : 0} ／ペア比較 ${window.IDIOM_GUIDES ? window.IDIOM_GUIDES.pairs.length : 0}<br>
           ・英文法：章 ${window.GRAMMAR_DATA ? window.GRAMMAR_DATA.chapters.length : 0} ／ルール ${window.GRAMMAR_DATA ? window.GRAMMAR_DATA.rules.length : 0} ／基本例文 ${window.GRAMMAR_DATA ? window.GRAMMAR_DATA.examples.length : 0} ／正誤バンク ${window.GRAMMAR_JUDGE ? window.GRAMMAR_JUDGE.length : 0}<br>
+          ・英文法 マジ講義：章ガイド ${window.GRAMMAR_GUIDES ? Object.keys(window.GRAMMAR_GUIDES.chapters).length : 0} 章<br>
           ・LEAP英単語：${window.LEAP_DATA ? window.LEAP_DATA.length : 0} 語<br>
-          ・統語論ラボ：樹形図 ${window.SYNTAX_DATA ? window.SYNTAX_DATA.trees.length : 0} セット ／概念カード ${window.SYNTAX_DATA ? window.SYNTAX_DATA.cards.length : 0} ／クイズ ${window.SYNTAX_DATA ? window.SYNTAX_DATA.quiz.length : 0} 問<br>
+          ・統語論ラボ：樹形図 ${window.SYNTAX_DATA ? window.SYNTAX_DATA.trees.length : 0} セット ／概念ミニ講義 ${window.SYNTAX_DATA ? window.SYNTAX_DATA.cards.length : 0} ／クイズ ${window.SYNTAX_DATA ? window.SYNTAX_DATA.quiz.length : 0} 問 ／用語集 ${window.SYNTAX_GUIDES ? window.SYNTAX_GUIDES.glossary.length : 0} 語<br>
           ・スキップ：第10章「接続詞」（p.294–325・例文424–472）
         </div>
       </div>`;

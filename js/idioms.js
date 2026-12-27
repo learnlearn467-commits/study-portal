@@ -1,51 +1,239 @@
 /* ============================================================
-   idioms.js — 厳選イディオム500
+   idioms.js — 厳選イディオム500（マジ講義 / クイズ / カード / 一覧・検索）
    ============================================================ */
 (function () {
   'use strict';
 
   const D = window.IDIOM_DATA;
+  const G = window.IDIOM_GUIDES || { prepositions: [], verbs: [], pairs: [] };
   const ALL = D.items, HAND = D.handwritten;
+  const EVERY = [...ALL, ...HAND];
+  const BY_ID = {};
+  EVERY.forEach(x => { BY_ID[String(x.id)] = x; });
+
   const STOP = new Set(['a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'for', 'with', 'and', 'or', 'be', 'by', 'as', 'is', 'it', 'one', 'ones', 'oneself', 'ones\'', 'someone', 'something', 'some', 'any', 'no', 'not', 'out', 'up', 'off', 'down', 'from', 'into', 'over', 'away', 'A', 'B', 'Ving', 'V', 'SV', 'A\'s']);
 
-  const state = { mode: 'quiz-en-ja', range: 'all', search: '' };
+  const state = {
+    tab: 'guide',           // guide | quiz | card | list
+    range: 'all',
+    listRange: 'all',
+    quizMode: 'quiz-en-ja', // quiz-en-ja | quiz-ja-en | quiz-blank
+    quizCount: 10,
+    search: '',
+    guideTarget: ''         // 例: 'prep-in'
+  };
+
+  const PREP_IDS = G.prepositions.map(p => p.id);
+  const VERB_IDS = G.verbs.map(v => v.id);
+
+  function label(x) { return String(x.id).match(/^h/) ? String(x.id).toUpperCase() : String(x.id).padStart(3, '0'); }
+  function esc(s) { return UI.esc(s); }
+
+  function containsWord(en, w) {
+    return new RegExp('(^|[^A-Za-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^A-Za-z]|$)', 'i').test(en);
+  }
+  function idiomsWithPrep(w) { return EVERY.filter(x => containsWord(x.en, w)); }
+  function prepsIn(en) { return PREP_IDS.filter(p => containsWord(en, p)); }
+  function verbIn(en) {
+    const v = VERB_IDS.find(v => containsWord(en, v));
+    return v || null;
+  }
+  function guideHint(en) {
+    const parts = [];
+    const ps = prepsIn(en);
+    if (ps.length) {
+      const p = G.prepositions.find(x => x.id === ps[0]);
+      parts.push(`<b>${esc(p.word)}</b> のコアイメージ＝「${esc(p.core)}」`);
+    }
+    const v = verbIn(en);
+    if (v) {
+      const vd = G.verbs.find(x => x.id === v);
+      parts.push(`<b>${esc(vd.word)}</b>＝「${esc(vd.core)}」`);
+    }
+    return parts.length ? `<b>マジ講義ヒント：</b>${parts.join(' ／ ')}<br><span class="muted">くわしくは「📖 マジ講義」で。</span>` : '';
+  }
 
   function pool() {
-    if (state.range === 'hand') return HAND.map(h => ({ id: h.id, en: h.en, ja: h.ja, eq: h.eq || '' }));
+    if (state.range === 'hand') return HAND.map(h => ({ id: h.id, en: h.en, ja: h.ja, eq: h.eq || '', note: h.note || '' }));
     if (state.range === 'review') {
       const keys = new Set(APP.wrongList('idioms').map(w => w.key));
-      return [...ALL, ...HAND].filter(x => keys.has(String(x.id)));
+      return EVERY.filter(x => keys.has(String(x.id)));
     }
     if (state.range === 'all') return ALL;
     const [a, b] = state.range.split('-').map(Number);
     return ALL.filter(x => x.id >= a && x.id <= b);
   }
+  function listPool() {
+    if (state.listRange === 'hand') return HAND;
+    if (state.listRange === 'review') {
+      const keys = new Set(APP.wrongList('idioms').map(w => w.key));
+      return EVERY.filter(x => keys.has(String(x.id)));
+    }
+    if (state.listRange === 'all') return EVERY;
+    const [a, b] = state.listRange.split('-').map(Number);
+    return ALL.filter(x => x.id >= a && x.id <= b);
+  }
 
-  function label(x) { return x.id.toString().match(/^h/) ? x.id.toUpperCase() : String(x.id).padStart(3, '0'); }
+  function eqText(x) {
+    const eq = (x.eq || '').trim();
+    if (!eq) return '';
+    return eq.replace(/^=\s*/, '');
+  }
 
+  /* ============================================================
+     マジ講義タブ
+     ============================================================ */
+  function idiomMini(x, note) {
+    return `<div class="idiom-mini">
+      <div class="im-en"><span class="im-id">${esc(label(x))}</span>${esc(x.en)}</div>
+      <div class="im-ja">${esc(x.ja)}${eqText(x) ? ` <span class="muted">（＝ ${esc(eqText(x))}）</span>` : ''}</div>
+      ${note ? `<div class="im-note">${esc(note)}</div>` : ''}
+    </div>`;
+  }
+
+  function prepCardHtml(p) {
+    const all = idiomsWithPrep(p.id === 'out' ? 'out' : p.word);
+    const featured = p.ids.map(id => BY_ID[String(id)]).filter(Boolean);
+    return `<article class="prep-card" id="prep-${esc(p.id)}">
+      <div class="prep-head">
+        <span class="prep-word">${esc(p.word)}</span>
+        <span class="prep-core">コア：${esc(p.core)}</span>
+      </div>
+      <div class="prep-sub">${esc(p.sub || '')}</div>
+      <p class="prep-body">${esc(p.body)}</p>
+      <div class="sense-list">
+        ${p.senses.map(s => `<div class="sense">
+          <div class="st">${esc(s.t)}</div>
+          <div><div class="se">${esc(s.en)}</div><div class="sj">${esc(s.ja)}</div></div>
+        </div>`).join('')}
+      </div>
+      <details class="prep-idioms">
+        <summary>この語を含む熟語（${all.length}件）を見る</summary>
+        <div class="idiom-mini-list">${featured.map(x => idiomMini(x)).join('')}</div>
+        ${all.length > featured.length ? `<div class="small muted" style="margin:10px 0 4px">ほか ${all.length - featured.length} 件（データ内のすべて）</div>
+        <div class="idiom-mini-list">${all.filter(x => !p.ids.map(String).includes(String(x.id))).map(x => idiomMini(x)).join('')}</div>` : ''}
+      </details>
+    </article>`;
+  }
+
+  function verbCardHtml(v) {
+    return `<article class="prep-card" id="verb-${esc(v.id)}">
+      <div class="prep-head">
+        <span class="prep-word">${esc(v.word)}</span>
+        <span class="prep-core">イメージ：${esc(v.core)}</span>
+      </div>
+      <div class="prep-sub">${esc(v.sub || '')}</div>
+      <p class="prep-body">${esc(v.body)}</p>
+      <div class="verb-patterns">
+        ${v.groups.map(g => `<div class="verb-pattern">
+          <div class="vp-t">${esc(g.t)}</div>
+          <div class="vp-ids">${g.ids.map(id => { const x = BY_ID[String(id)]; return x ? `<span class="idiom-pill"><b><i>${esc(label(x))}</i>${esc(x.en)}</b><span>${esc(x.ja)}</span></span>` : ''; }).join('')}</div>
+        </div>`).join('')}
+      </div>
+    </article>`;
+  }
+
+  function pairCardHtml(pr) {
+    return `<article class="pair-card" id="pair-${esc(pr.id)}">
+      <div class="pc-title">${esc(pr.title)}</div>
+      <span class="pc-point">${esc(pr.point)}</span>
+      <p class="pc-body">${esc(pr.body)}</p>
+      <div class="pair-entries">
+        ${pr.entries.map(e => {
+          if (e.id != null && BY_ID[String(e.id)]) {
+            const x = BY_ID[String(e.id)];
+            return `<div class="pair-entry">
+              <div class="pe-main"><span class="pe-id">${esc(label(x))}</span>${esc(x.en)}</div>
+              <div class="pe-ja">${esc(x.ja)}${eqText(x) ? ` <span class="muted">（＝ ${esc(eqText(x))}）</span>` : ''}</div>
+              ${e.note ? `<div class="pe-note">💡 ${esc(e.note)}</div>` : ''}
+            </div>`;
+          }
+          return `<div class="pair-entry">
+            <div class="pe-main">${esc(e.en)}</div>
+            <div class="pe-ja">${esc(e.ja)}</div>
+            ${e.note ? `<div class="pe-note">💡 ${esc(e.note)}</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    </article>`;
+  }
+
+  function guideHtml() {
+    return `<div class="lecture">
+      <div class="guide-hero">
+        <div class="gh-kicker">📖 マジ講義 ・ IDIOMS 500</div>
+        <h2>イディオムは「前置詞と動詞のイメージ」で読める</h2>
+        <p class="tagline">暗記の前に、空間のイメージを1枚の地図に。${G.prepositions.length}の前置詞・${G.verbs.length}の基本動詞・${G.pairs.length}組の紛らわしいペア。</p>
+        <div class="gh-meta"><span class="pill">🧭 前置詞 ${G.prepositions.length}</span><span class="pill">🏃 基本動詞 ${G.verbs.length}</span><span class="pill">⚖️ ペア比較 ${G.pairs.length}</span></div>
+      </div>
+      <div class="lecture-block">
+        <p class="cl-why">${esc(G.intro || '')}</p>
+      </div>
+      <div class="guide-toc">
+        <a href="#ig-prepositions">🧭 前置詞のコアイメージ</a>
+        <a href="#ig-verbs">🏃 基本動詞のイメージ</a>
+        <a href="#ig-pairs">⚖️ 紛らわしいペア比較</a>
+      </div>
+
+      <div class="section-head" id="ig-prepositions">
+        <h2>🧭 前置詞のコアイメージ講義</h2>
+        <p>「日本語訳の丸暗記」ではなく、1つの空間イメージから意味の広がりをたどる。</p>
+      </div>
+      ${G.prepositions.map(prepCardHtml).join('')}
+
+      <div class="section-head" id="ig-verbs">
+        <h2>🏃 基本動詞のイメージ整理</h2>
+        <p>take / make / get / go … 動詞1語のコアイメージから、前置詞との組み合わせを読む。</p>
+      </div>
+      ${G.verbs.map(verbCardHtml).join('')}
+
+      <div class="section-head" id="ig-pairs">
+        <h2>⚖️ 紛らわしい熟語ペア比較</h2>
+        <p>1語違うだけで意味が変わる組を並べて確認。最後に【発展】として頻出の一般ペアも。</p>
+      </div>
+      ${G.pairs.map(pairCardHtml).join('')}
+    </div>`;
+  }
+
+  function renderGuide(body, main) {
+    body.innerHTML = guideHtml();
+    if (state.guideTarget) {
+      const id = state.guideTarget; state.guideTarget = '';
+      const el = document.getElementById(id);
+      if (el) setTimeout(() => { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.style.boxShadow = '0 0 0 3px var(--brand)'; setTimeout(() => { el.style.boxShadow = ''; }, 1400); }, 30);
+    }
+  }
+
+  /* ============================================================
+     クイズタブ
+     ============================================================ */
   function makeQuestions(list) {
-    const n = Math.min(list.length, 10);
+    const n = Math.min(list.length, state.quizCount);
     const picked = UI.sample(list, n);
-    const fullPool = [...ALL, ...HAND];
-    if (state.mode === 'quiz-en-ja') {
+    const fullPool = EVERY;
+    if (state.quizMode === 'quiz-en-ja') {
       return picked.map(it => {
         const others = UI.sample(fullPool.filter(x => x.ja !== it.ja), 3).map(x => x.ja);
         const choices = UI.shuffle([it.ja, ...others]);
+        const x = BY_ID[String(it.id)] || it;
         return {
-          key: it.id, prompt: UI.esc(it.en) + (it.eq ? `<div class="quiz-sub">${UI.esc(it.eq)}</div>` : ''),
-          sub: `${label(it)} の意味は？`, choices: choices.map(UI.esc), answer: choices.indexOf(it.ja),
-          explain: `<b>${UI.esc(it.en)}</b> ＝ ${UI.esc(it.ja)}`
+          key: it.id,
+          prompt: esc(it.en) + (it.eq ? `<div class="quiz-sub">${esc(it.eq)}</div>` : ''),
+          sub: `${label(it)} の意味は？`, choices: choices.map(esc), answer: choices.indexOf(it.ja),
+          explain: `<span class="ec-answer">${esc(it.en)} ＝ ${esc(it.ja)}</span>${eqText(x) ? `（＝ ${esc(eqText(x))}）` : ''}`,
+          hint: guideHint(it.en)
         };
       });
     }
-    if (state.mode === 'quiz-ja-en') {
+    if (state.quizMode === 'quiz-ja-en') {
       return picked.map(it => {
         const others = UI.sample(fullPool.filter(x => x.en !== it.en), 3).map(x => x.en);
         const choices = UI.shuffle([it.en, ...others]);
         return {
-          key: it.id, prompt: UI.esc(it.ja),
-          sub: `${label(it)} にあう英語は？`, choices: choices.map(UI.esc), answer: choices.indexOf(it.en),
-          explain: `<b>${UI.esc(it.en)}</b> ＝ ${UI.esc(it.ja)}`
+          key: it.id, prompt: esc(it.ja),
+          sub: `${label(it)} にあう英語は？`, choices: choices.map(esc), answer: choices.indexOf(it.en),
+          explain: `<span class="ec-answer">${esc(it.en)} ＝ ${esc(it.ja)}</span>`,
+          hint: guideHint(it.en)
         };
       });
     }
@@ -58,57 +246,116 @@
       if (!words.length) continue;
       const target = UI.sample(words, 1)[0];
       const re = new RegExp(target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-      const blanked = UI.esc(it.en).replace(re, '<span class="blank">＿＿＿</span>');
+      const blanked = esc(it.en).replace(re, '<span class="blank">＿＿＿</span>');
       const others = UI.sample(vocab.filter(w => w.toLowerCase() !== target.toLowerCase()), 3);
       const choices = UI.shuffle([target, ...others]);
       out.push({
         key: it.id, prompt: blanked,
-        sub: `空所に当てはまる語は？（${UI.esc(it.ja)}）`, choices: choices.map(UI.esc), answer: choices.indexOf(target),
-        explain: `<b>${UI.esc(it.en)}</b> ＝ ${UI.esc(it.ja)}`
+        sub: `空所に当てはまる語は？（${esc(it.ja)}）`, choices: choices.map(esc), answer: choices.indexOf(target),
+        explain: `<span class="ec-answer">${esc(it.en)} ＝ ${esc(it.ja)}</span>`,
+        hint: guideHint(it.en)
       });
     }
     return out;
   }
 
-  function setupHtml() {
-    const cnt = pool().length;
-    const ranges = [['all', '全範囲 001–500'], ['1-100', '001–100'], ['101-200', '101–200'], ['201-300', '201–300'], ['301-400', '301–400'], ['401-500', '401–500'], ['hand', `手書きメモ ${HAND.length}`], ['review', '苦手のみ']];
-    const modes = [['quiz-en-ja', '英→日 4択'], ['quiz-ja-en', '日→英 4択'], ['quiz-blank', '空所補充'], ['flash', 'フラッシュカード'], ['list', '一覧・検索']];
-    return `
-      <div class="card mb16">
-        <div class="small muted mb8">出題範囲</div>
-        <div class="chips" id="rangeChips">
-          ${ranges.map(([k, l]) => `<button class="chip ${state.range === k ? 'active' : ''}" data-range="${k}" type="button">${l}</button>`).join('')}
+  const RANGES = [['all', '全範囲 001–500'], ['1-100', '001–100'], ['101-200', '101–200'], ['201-300', '201–300'], ['301-400', '301–400'], ['401-500', '401–500'], ['hand', `手書きメモ ${HAND.length}`], ['review', '苦手のみ']];
+  const QMODES = [['quiz-en-ja', '英→日 4択'], ['quiz-ja-en', '日→英 4択'], ['quiz-blank', '空所補充']];
+
+  function rangeChipsHtml() {
+    return `<div class="chips">${RANGES.map(([k, l]) => `<button class="chip ${state.range === k ? 'active' : ''}" data-range="${k}" type="button">${l}</button>`).join('')}</div>`;
+  }
+
+  function renderQuizTab(host, main) {
+    host.innerHTML = `<div class="quiz-setup">
+      <div class="lecture-block">
+        <div class="setup-block">
+          <div class="setup-label">📏 出題範囲</div>
+          <div id="rangeChips">${rangeChipsHtml()}</div>
         </div>
-        <div class="small muted mb8 mt16">学習モード</div>
-        <div class="chips" id="modeChips">
-          ${modes.map(([k, l]) => `<button class="chip ${state.mode === k ? 'active' : ''}" data-mode="${k}" type="button">${l}</button>`).join('')}
+        <div class="setup-block">
+          <div class="setup-label">✍️ 出題形式</div>
+          <div class="chips" id="modeChips">${QMODES.map(([k, l]) => `<button class="chip ${state.quizMode === k ? 'active' : ''}" data-qmode="${k}" type="button">${l}</button>`).join('')}</div>
         </div>
-        <div class="divider"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <span class="soft small">対象：<b>${cnt}</b> 件 ${state.range === 'review' ? '（間違えた・苦手マークした項目）' : ''}</span>
-          ${state.mode === 'list' ? '' : `<button class="btn primary" id="idiomStart" type="button">${state.mode === 'flash' ? 'カードを始める' : 'クイズ開始（10問）'}</button>`}
+        <div class="setup-block" style="margin-bottom:0">
+          <div class="setup-label">🔢 問題数</div>
+          <div class="chips" id="countChips">${[5, 10, 20].map(n => `<button class="chip ${state.quizCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}問</button>`).join('')}</div>
+        </div>
+        <div class="setup-summary">
+          <div class="ss-text">対象 <b>${pool().length}</b> 件${state.range === 'review' ? '（間違えた・苦手マークした項目）' : ''} ・ 出題 <b>${Math.min(pool().length, state.quizCount)}</b> 問</div>
+          <div class="btn-row">
+            <button class="btn big" id="idiomGuideBtn" type="button">📖 マジ講義を読む</button>
+            <button class="btn primary big" id="idiomStart" type="button">クイズ開始 →</button>
+          </div>
         </div>
       </div>
-      <div id="idiomStage"></div>`;
+    </div><div id="idiomStage"></div>`;
+    const setup = UI.qs('.quiz-setup', host);
+    const stage = UI.qs('#idiomStage', host);
+    host.querySelectorAll('[data-range]').forEach(c => c.addEventListener('click', () => { state.range = c.dataset.range; renderQuizTab(host, main); }));
+    host.querySelectorAll('[data-qmode]').forEach(c => c.addEventListener('click', () => { state.quizMode = c.dataset.qmode; renderQuizTab(host, main); }));
+    host.querySelectorAll('[data-count]').forEach(c => c.addEventListener('click', () => { state.quizCount = Number(c.dataset.count); renderQuizTab(host, main); }));
+    UI.qs('#idiomGuideBtn', host).addEventListener('click', () => { state.tab = 'guide'; render(main); });
+    UI.qs('#idiomStart', host).addEventListener('click', () => {
+      const list = pool();
+      if (!list.length) { UI.toast('この範囲に項目がありません'); return; }
+      main.classList.add('in-quiz'); setup.classList.add('hidden'); try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+      UI.runQuiz(stage, { subject: 'idioms', title: '厳選イディオム500 クイズ', questions: makeQuestions(list), onExit: () => { main.classList.remove('in-quiz'); setup.classList.remove('hidden'); stage.innerHTML = ''; } });
+    });
   }
 
+  /* ============================================================
+     カードタブ（フラッシュカード）
+     ============================================================ */
+  function renderCardTab(host, main) {
+    host.innerHTML = `<div class="quiz-setup">
+      <div class="lecture-block">
+        <div class="setup-block">
+          <div class="setup-label">📏 カードの範囲</div>
+          <div id="cardRangeChips">${rangeChipsHtml().split('data-range=').join('data-crange=')}</div>
+        </div>
+        <div class="setup-summary">
+          <div class="ss-text">対象 <b>${pool().length}</b> 件 ・ タップで裏返して「わかった／もう一度」</div>
+          <div class="btn-row"><button class="btn primary big" id="cardStart" type="button">カードを始める →</button></div>
+        </div>
+      </div>
+    </div><div id="cardStage"></div>`;
+    const setup = UI.qs('.quiz-setup', host);
+    const stage = UI.qs('#cardStage', host);
+    host.querySelectorAll('[data-crange]').forEach(c => c.addEventListener('click', () => { state.range = c.dataset.crange; renderCardTab(host, main); }));
+    UI.qs('#cardStart', host).addEventListener('click', () => {
+      const list = pool();
+      if (!list.length) { UI.toast('この範囲に項目がありません'); return; }
+      const cards = list.map(it => ({
+        key: it.id, front: esc(it.en), hint: label(it),
+        back: `<div class="answer">${esc(it.ja)}</div>${it.eq ? `<div class="small muted">${esc(it.eq)}</div>` : ''}${it.note ? `<div class="small muted" style="margin-top:6px">${esc(it.note)}</div>` : ''}${guideHint(it.en) ? `<div style="margin-top:10px">${guideHint(it.en)}</div>` : ''}<div class="small muted" style="margin-top:8px">${label(it)} ・ ${esc(it.en)}</div>`
+      }));
+      main.classList.add('in-quiz'); setup.classList.add('hidden'); try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+      UI.runDeck(stage, { subject: 'idioms', title: '厳選イディオム カード', cards, onExit: () => { main.classList.remove('in-quiz'); setup.classList.remove('hidden'); stage.innerHTML = ''; } });
+    });
+  }
+
+  /* ============================================================
+     一覧・検索タブ
+     ============================================================ */
   function starButton(x) {
     const on = !!(APP.state().flag.idioms && APP.state().flag.idioms[String(x.id)]);
-    return `<button class="star ${on ? 'on' : ''}" data-star="${UI.esc(String(x.id))}" type="button" title="苦手マーク">${on ? '★ 苦手' : '☆ 苦手'}</button>`;
+    return `<button class="star ${on ? 'on' : ''}" data-star="${esc(String(x.id))}" type="button" title="苦手マーク">${on ? '★ 苦手' : '☆ 苦手'}</button>`;
   }
 
-  function renderList(host) {
+  function renderList(host, main) {
     const q = state.search.trim();
-    let list = pool();
+    let list = listPool();
     if (q) {
       const ql = q.toLowerCase();
       list = list.filter(x => (x.en + ' ' + x.ja + ' ' + (x.eq || '')).toLowerCase().includes(ql));
     }
+    const lRanges = [['all', `すべて（${EVERY.length}）`], ...RANGES.slice(1)];
     host.innerHTML = `
-      <div class="card">
-        <input type="search" id="idiomSearch" placeholder="英語・日本語で検索（例：granted、腹を立てる）" value="${UI.esc(q)}">
-        <div class="small muted mt8">${list.length} 件表示</div>
+      <div class="lecture-block">
+        <div class="chips mb12">${lRanges.map(([k, l]) => `<button class="chip ${state.listRange === k ? 'active' : ''}" type="button" data-lrange="${k}">${l}</button>`).join('')}</div>
+        <input type="search" id="idiomSearch" placeholder="英語・日本語で検索（例：granted、腹を立てる）" value="${esc(q)}" aria-label="イディオムを検索">
+        <div class="small muted mt8">${list.length} 件表示 ・ 「🧭 前置詞」を押すとマジ講義のイメージ解説へ飛べます</div>
         <div class="list mt12" id="idiomList">
           ${list.map(x => `<div class="row-item">
             <span class="idx">${label(x)}</span>
@@ -116,54 +363,67 @@
               <div class="en">${UI.hl(x.en, q)}</div>
               <div class="ja">${UI.hl(x.ja, q)}</div>
               ${x.eq ? `<div class="eq">${UI.hl(x.eq, q)}</div>` : ''}
+              ${x.note ? `<div class="eq">📝 ${UI.hl(x.note, q)}</div>` : ''}
+              <div class="chips" style="margin-top:6px">${prepsIn(x.en).map(p => `<button class="chip" style="padding:3px 10px;font-size:11.5px" type="button" data-openprep="${p}">🧭 ${p} のイメージ</button>`).join('')}${verbIn(x.en) ? `<button class="chip" style="padding:3px 10px;font-size:11.5px" type="button" data-openverb="${verbIn(x.en)}">🏃 ${verbIn(x.en)} のイメージ</button>` : ''}</div>
             </div>
             <div class="acts">${starButton(x)}</div>
           </div>`).join('') || '<div class="empty">見つかりませんでした</div>'}
         </div>
       </div>`;
     const sb = UI.qs('#idiomSearch', host);
-    sb.addEventListener('input', () => { state.search = sb.value; const pos = sb.selectionStart; renderList(host); const s2 = UI.qs('#idiomSearch', host); s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) { } });
+    sb.addEventListener('input', () => {
+      state.search = sb.value; const pos = sb.selectionStart;
+      renderList(host, main);
+      const s2 = UI.qs('#idiomSearch', host); s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) { }
+    });
+    UI.qsa('[data-lrange]', host).forEach(b => b.addEventListener('click', () => { state.listRange = b.dataset.lrange; renderList(host, main); }));
     UI.qsa('[data-star]', host).forEach(btn => btn.addEventListener('click', () => {
       const on = APP.toggleFlag('idioms', btn.dataset.star);
       btn.classList.toggle('on', on); btn.textContent = on ? '★ 苦手' : '☆ 苦手';
     }));
+    UI.qsa('[data-openprep]', host).forEach(btn => btn.addEventListener('click', () => {
+      state.tab = 'guide'; state.guideTarget = 'prep-' + btn.dataset.openprep; render(main);
+    }));
+    UI.qsa('[data-openverb]', host).forEach(btn => btn.addEventListener('click', () => {
+      state.tab = 'guide'; state.guideTarget = 'verb-' + btn.dataset.openverb; render(main);
+    }));
   }
 
-  function start(host) {
-    const stage = UI.qs('#idiomStage', host);
-    const list = pool();
-    if (!list.length) { stage.innerHTML = '<div class="empty">この範囲に項目がありません（「苦手のみ」は、クイズで間違えると追加されます）。</div>'; return; }
-    if (state.mode === 'flash') {
-      const cards = list.map(it => ({
-        key: it.id, front: UI.esc(it.en), hint: `${label(it)}`,
-        back: `<div class="answer">${UI.esc(it.ja)}</div>${it.eq ? `<div class="small muted">${UI.esc(it.eq)}</div>` : ''}<div class="small muted" style="margin-top:6px">${label(it)} ・ ${UI.esc(it.en)}</div>`
-      }));
-      UI.runDeck(stage, { subject: 'idioms', title: '厳選イディオム フラッシュカード', cards, onExit: () => { stage.innerHTML = ''; } });
-    } else {
-      const qs = makeQuestions(list);
-      UI.runQuiz(stage, { subject: 'idioms', title: '厳選イディオム500', questions: qs, onExit: () => { stage.innerHTML = ''; } });
-    }
-  }
-
+  /* ============================================================
+     ルーター
+     ============================================================ */
   function render(main, query) {
-    if (query && query.mode === 'review') state.range = 'review';
+    if (query && query.mode === 'review') { state.range = 'review'; state.tab = 'quiz'; }
+    if (query && query.tab) {
+      const t = query.tab;
+      if (t === 'guide' || t === 'lecture') state.tab = 'guide';
+      else if (t === 'quiz') state.tab = 'quiz';
+      else if (t === 'card' || t === 'flash') state.tab = 'card';
+      else if (t === 'list' || t === 'search') state.tab = 'list';
+    }
+    if (query && query.prep) { state.tab = 'guide'; state.guideTarget = 'prep-' + query.prep; }
+
+    const modes = [
+      { id: 'guide', icon: '📖', label: 'マジ講義', sub: '前置詞・動詞・ペア比較' },
+      { id: 'quiz', icon: '⚡', label: 'クイズ', sub: '4択・空所補充で10問' },
+      { id: 'card', icon: '🃏', label: 'カード', sub: 'フラッシュカード' },
+      { id: 'list', icon: '🔍', label: '一覧・検索', sub: '500＋手書き22' }
+    ];
+
     main.innerHTML = `
       <div class="page-head">
-        <div><div class="kicker">IDIOMS 500</div><h1>📘 厳選イディオム500</h1><p>001〜500＋最終見開きの手書きメモ22件。範囲と形式を選んで演習。</p></div>
+        <div><div class="kicker">IDIOMS 500</div><h1>📘 厳選イディオム500</h1><p>001〜500＋手書きメモ22件。<b>マジ講義</b>でイメージをつかんで、<b>クイズ</b>で確認。</p></div>
       </div>
-      <div id="idiomSetup"></div>`;
-    const setupHost = UI.qs('#idiomSetup', main);
-    const draw = () => {
-      setupHost.innerHTML = setupHtml();
-      setupHost.querySelectorAll('#rangeChips .chip').forEach(c => c.addEventListener('click', () => { state.range = c.dataset.range; draw(); }));
-      setupHost.querySelectorAll('#modeChips .chip').forEach(c => c.addEventListener('click', () => { state.mode = c.dataset.mode; draw(); }));
-      const sb = UI.qs('#idiomStart', setupHost);
-      if (sb) sb.addEventListener('click', () => start(setupHost));
-      const stage = UI.qs('#idiomStage', setupHost);
-      if (state.mode === 'list') renderList(stage);
-      else if (query && query.mode === 'review' && state.range === 'review' && !setupHost._auto) { setupHost._auto = true; start(setupHost); }
-    };
-    draw();
+      ${UI.modebar(modes, state.tab)}
+      <div id="idiomBody"></div>`;
+
+    const body = UI.qs('#idiomBody', main);
+    UI.qsa('.mode-item', main).forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.mode; render(main); }));
+
+    if (state.tab === 'guide') renderGuide(body, main);
+    else if (state.tab === 'quiz') renderQuizTab(body, main);
+    else if (state.tab === 'card') renderCardTab(body, main);
+    else renderList(body, main);
   }
 
   window.renderIdioms = render;
