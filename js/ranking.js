@@ -21,7 +21,7 @@
   const SUBJECTS = [
     { id: 'idioms', label: 'イディオム', icon: '📘' },
     { id: 'grammar', label: '文法', icon: '🧩' },
-    { id: 'leap', label: 'LEAP', icon: '🔤' },
+    { id: 'leap', statId: 'bonbon', label: 'ぼんぼん', icon: '🎈' },
     { id: 'syntax', label: '統語論', icon: '🌳' },
     { id: 'kobun', label: '古文', icon: '📜' }
   ];
@@ -126,7 +126,7 @@
     const subjects = {};
     SUBJECTS.forEach(s => {
       let a = 0, c = 0;
-      try { const ss = APP.subjectStats(s.id) || {}; a = num(ss.answered); c = num(ss.correct); } catch (e) { }
+      try { const ss = APP.subjectStats(s.statId || s.id) || {}; a = num(ss.answered); c = num(ss.correct); } catch (e) { }
       if (c > a) c = a;
       subjects[s.id] = { answered: a, correct: c };
     });

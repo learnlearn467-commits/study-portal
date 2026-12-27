@@ -1,5 +1,9 @@
 /* ============================================================
-   dashboard.js — ホーム画面（すっきり版：教科カードから マジ講義 / クイズ）
+   dashboard.js — ホーム画面（ポルンガ風ベントー・グリッド）
+   ------------------------------------------------------------
+   ・ヒーロー（ダークグラデ）＋ 学習ステータス（リング・KPI・教科バランス）
+   ・チェックリストバナー ／ 教科ベントーグリッド ／ ランキングバナー
+   ・苦手復習キュー ／ チェックリスト
    ============================================================ */
 (function () {
   'use strict';
@@ -21,10 +25,10 @@
       quiz: ['#/syntax?tab=quiz', '⚡ クイズ'],
       subs: [['#/syntax?tab=glossary', '📚 用語集'], ['#/syntax?tab=tree', '🌳 樹形図']]
     },
-    leap: {
-      quiz: ['#/leap?tab=quiz', '⚡ クイズ'],
-      card: ['#/leap?tab=card', '🃏 単語カード'],
-      subs: [['#/leap?tab=list', '🔍 一覧・検索']]
+    bonbon: {
+      quiz: ['#/bonbon?tab=quiz', '⚡ クイズ'],
+      card: ['#/bonbon?tab=card', '🃏 単語カード'],
+      subs: [['#/bonbon?tab=home', '🏠 ホーム'], ['#/bonbon?tab=list', '📖 単語帳'], ['#/bonbon?tab=battle', '⚔️ 対戦']]
     },
     kobun: {
       lecture: ['#/kobun?tab=lecture', '📖 マジ講義'],
@@ -47,6 +51,7 @@
       subs: [['#/civics?tab=list', '🔍 用語・判例検索']]
     }
   };
+  const GROUP_LABEL = { english: '英語', japanese: '国語', social: '地歴・公民', science: '理科' };
 
   function greeting() {
     const h = new Date().getHours();
@@ -71,8 +76,8 @@
       if (subjectId === 'idioms') {
         const itm = window.IDIOM_DATA && (window.IDIOM_DATA.items.find(x => String(x.id) === id) || window.IDIOM_DATA.handwritten.find(x => String(x.id) === id));
         label = itm ? `${itm.en}` : id;
-      } else if (subjectId === 'leap') {
-        const r = window.LEAP_DATA && window.LEAP_DATA.find(x => String(x.id) === id);
+      } else if (subjectId === 'bonbon') {
+        const r = window.BONBON_DATA && window.BONBON_DATA.words.find(x => String(x.id) === id);
         label = r ? r.word : id;
       } else if (subjectId === 'grammar') {
         const ex = window.GRAMMAR_DATA && window.GRAMMAR_DATA.examples.find(x => String(x.id) === id);
@@ -119,40 +124,50 @@
     return { total: list.length, out };
   }
 
-  function subjectCard(s) {
+  function subjectCard(s, idx) {
     const ss = APP.subjectStats(s.id);
     const q = QUICK[s.id];
-    if (!q) {
-      return `<div class="subject-card">
-        <div class="sc-head"><span class="sc-ic">${s.icon}</span><div><div class="sc-name">${UI.esc(s.name)}</div><div class="sc-desc">${UI.esc(s.desc || '')}</div></div></div>
-        <div class="sc-meta">${ss.answered ? `学習 <b>${ss.answered}</b> 問 <span class="sep">・</span> 正答率 <b>${UI.fmtPct(ss.correct, ss.answered)}</b>` : '未着手'}</div>
-        <div class="subject-actions"><a class="action-btn quiz solo" href="${s.route}">開く →</a></div>
-      </div>`;
-    }
+    const acc = ss.answered ? Math.round(ss.correct / ss.answered * 100) : null;
+    const accent = s.color || '#0d9488';
+    const badge = GROUP_LABEL[s.group] || '教科';
     const actions = [];
-    if (q.lecture) actions.push(`<a class="action-btn lecture" href="${q.lecture[0]}">${q.lecture[1]}</a>`);
-    if (q.quiz) actions.push(`<a class="action-btn quiz" href="${q.quiz[0]}">${q.quiz[1]}</a>`);
-    if (q.card) actions.push(`<a class="action-btn" href="${q.card[0]}">${q.card[1]}</a>`);
-    return `<div class="subject-card">
-      <div class="sc-head">
-        <span class="sc-ic">${s.icon}</span>
-        <div><div class="sc-name">${UI.esc(s.name)}</div><div class="sc-desc">${UI.esc(s.desc || '')}</div></div>
+    if (q) {
+      if (q.lecture) actions.push(`<a class="pc-btn" href="${q.lecture[0]}">${q.lecture[1]}</a>`);
+      if (q.quiz) actions.push(`<a class="pc-btn primary" href="${q.quiz[0]}">${q.quiz[1]}</a>`);
+      if (q.card) actions.push(`<a class="pc-btn" href="${q.card[0]}">${q.card[1]}</a>`);
+    } else {
+      actions.push(`<a class="pc-btn primary" href="${s.route}">開く →</a>`);
+    }
+    return `<article class="subject-card pcard" style="--card-accent:${accent};--i:${idx}">
+      <div class="pc-top">
+        <span class="pc-icon" aria-hidden="true">${s.icon}</span>
+        <div class="pc-head">
+          <span class="pc-badge">${badge}</span>
+          <h3 class="pc-title">${UI.esc(s.name)}</h3>
+        </div>
       </div>
-      <div class="sc-meta">${ss.answered ? `学習 <b>${ss.answered}</b> 問 <span class="sep">・</span> 正答率 <b>${UI.fmtPct(ss.correct, ss.answered)}</b>` : '未着手 — まずはマジ講義から'}</div>
-      <div class="subject-actions ${actions.length === 1 ? 'solo' : ''}">${actions.join('')}</div>
-      ${q.subs && q.subs.length ? `<div class="sub-links">${q.subs.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</div>` : ''}
-    </div>`;
+      <p class="pc-desc">${UI.esc(s.desc || '')}</p>
+      <div class="pc-meter" aria-hidden="true"><i style="width:${acc === null ? 0 : acc}%"></i></div>
+      <div class="pc-foot">
+        <span class="pc-stat">${ss.answered ? `学習 ${ss.answered} 問 ・ 正答率 ${acc}%` : '未着手 — まずはマジ講義から'}</span>
+        <a class="pc-go" href="${s.route}">開く →</a>
+      </div>
+      <div class="pc-actions">${actions.join('')}</div>
+      ${q && q.subs && q.subs.length ? `<div class="pc-subs">${q.subs.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</div>` : ''}
+    </article>`;
   }
 
-  function rankingCard() {
+  function rankingBanner() {
     const room = (window.RankingUI && typeof RankingUI.activeRoom === 'function') ? RankingUI.activeRoom() : null;
-    return `<a class="rk-home-card" href="#/ranking" aria-label="ランキング・みんなを開く">
-      <span class="rk-home-ic" aria-hidden="true">🏆</span>
-      <span class="rk-home-tx">
-        <b>ランキング・みんな</b>
-        <small>${room ? `合い言葉「${UI.esc(room.code)}」で参加中 — 順位を見る` : '合い言葉を共有した友だちと、学習の記録をゆるくくらべる'}</small>
+    return `<a class="checklist-banner ranking-banner" href="#/ranking" aria-label="ランキング・みんなを開く">
+      <span class="checklist-left">
+        <span class="checklist-icon rank" aria-hidden="true">🏆</span>
+        <span class="cb-text">
+          <span class="checklist-title">ランキング・みんな <span class="checklist-tag">合い言葉で参加</span></span>
+          <span class="checklist-desc">${room ? `合い言葉「${UI.esc(room.code)}」で参加中 — 順位を見る` : '合い言葉を共有した友だちと、学習の記録をゆるくくらべる'}</span>
+        </span>
       </span>
-      <span class="rk-home-go" aria-hidden="true">開く →</span>
+      <span class="checklist-cta">ランキングを見る →</span>
     </a>`;
   }
 
@@ -172,86 +187,129 @@
     const checklist = st.checklist || [];
     const openItems = checklist.filter(c => !c.done);
     const doneCount = checklist.length - openItems.length;
+    const donePct = checklist.length ? Math.round(doneCount / checklist.length * 100) : 0;
+
+    // 教科別バランス（解答数シェア）
+    const shares = activeSubs.map(s => ({ s, n: (APP.subjectStats(s.id) || {}).answered || 0 }));
+    const shareSum = shares.reduce((n, x) => n + x.n, 0);
+    const recorded = shares.filter(x => x.n > 0).length;
+    const segs = shareSum ? shares.filter(x => x.n > 0).map(x => `<span class="breakdown-seg" style="width:${(x.n / shareSum * 100).toFixed(1)}%;background:${x.s.color || '#0d9488'}"></span>`).join('') : '<span class="breakdown-seg" style="width:100%;background:var(--surface-2)"></span>';
+    const legend = shares.map(x => `<span class="legend-item"><i class="legend-dot" style="background:${x.s.color || '#0d9488'}"></i>${x.s.icon} ${UI.esc(x.s.short || x.s.name)} <b class="legend-num">${x.n}</b></span>`).join('');
+
+    // リング
+    const R = 42, C = 2 * Math.PI * R;
+    const off = C * (1 - pct / 100);
 
     const html = `
-    <section class="hero">
-      <div class="hero-top">
-        <div>
-          <div class="date">${dateLabel()}</div>
-          <h2>${greeting()}</h2>
+    <div class="hero-bento">
+      <section class="hero hero-stage">
+        <div class="hero-orb-1" aria-hidden="true"></div>
+        <div class="hero-orb-2" aria-hidden="true"></div>
+        <div class="hero-top-row">
+          <span class="hero-eyebrow">📅 ${dateLabel()}</span>
+          <span class="streak-pill" title="連続学習日数">🔥 ${streak}日連続</span>
         </div>
-        <div class="streak-pill" title="連続学習日数">🔥 ${streak}日連続</div>
-      </div>
-      <div class="hero-goal">
-        <div class="row"><span>🎯 今日の学習目標（${goal}問）</span><span><b class="num">${today}</b> / ${goal} 問</span></div>
-        <div class="bar"><i style="width:${pct}%"></i></div>
-        <div class="row" style="margin-top:var(--sp-2)">${today >= goal ? '<span>✅ 今日の目標クリア！</span>' : `<span>あと ${goal - today} 問でクリア</span>`}<span>${pct}%</span></div>
-      </div>
-    </section>
+        <div class="hero-headline-wrap">
+          <h2 class="hero-title">${greeting()}<br><span class="hero-title-accent">今日も一歩ずつ、積み上げよう。</span></h2>
+          <p class="hero-desc">${activeSubs.length}教科のマジ講義とクイズをひとつに。今日の目標は ${goal} 問。</p>
+        </div>
+        <div class="hero-goal">
+          <div class="row"><span>🎯 今日の学習目標（${goal}問）</span><span><b class="num">${today}</b> / ${goal} 問</span></div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+          <div class="row" style="margin-top:var(--sp-2)">${today >= goal ? '<span>✅ 今日の目標クリア！</span>' : `<span>あと ${goal - today} 問でクリア</span>`}<span>${pct}%</span></div>
+        </div>
+        <div class="hero-cta-row">
+          <a class="hero-btn-primary" href="#/bonbon">🎈 ぼんぼんを開く</a>
+          <button class="hero-btn-ghost" type="button" id="heroSubjJump">📚 教科を選ぶ</button>
+          <a class="hero-btn-ghost" href="#/checklist">✅ チェックリスト</a>
+        </div>
+      </section>
 
-    ${rankingCard()}
+      <section class="stats-bento">
+        <div class="stats-top-split">
+          <div class="mastery-ring-wrap">
+            <svg class="mastery-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <defs><linearGradient id="spRingGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
+              <circle class="mastery-ring-track" cx="50" cy="50" r="${R}"/>
+              <circle class="mastery-ring-fill" cx="50" cy="50" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+            </svg>
+            <div class="mastery-ring-center"><span class="mastery-ring-pct">${pct}%</span><span class="mastery-ring-sub">今日の目標</span></div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-label">合計学習数</div><div class="kpi-value">${total}<span class="kpi-unit">問</span></div></div>
+            <div class="kpi-box"><div class="kpi-label">連続日数</div><div class="kpi-value">${streak}<span class="kpi-unit">日</span></div></div>
+            <div class="kpi-box"><div class="kpi-label">今日の学習</div><div class="kpi-value">${today}<span class="kpi-unit">問</span></div></div>
+            <div class="kpi-box"><div class="kpi-label">総合正答率</div><div class="kpi-value">${acc === null ? '—' : acc}<span class="kpi-unit">${acc === null ? '' : '%'}</span></div></div>
+          </div>
+        </div>
+        <div class="breakdown-wrap">
+          <div class="breakdown-head"><span>教科別バランス</span><span>${recorded} / ${activeSubs.length} 教科記録済み</span></div>
+          <div class="breakdown-bar">${segs}</div>
+          <div class="breakdown-legend">${legend}</div>
+        </div>
+      </section>
+    </div>
 
-    <div class="sec-title"><h2>📚 教科を選ぶ</h2><span class="small muted">📖 マジ講義でじっくり読む ／ ⚡ クイズで解いて確認</span></div>
-    <div class="subject-grid">
+    <a class="checklist-banner" href="#/checklist">
+      <span class="checklist-left">
+        <span class="checklist-icon" aria-hidden="true">✅</span>
+        <span class="cb-text">
+          <span class="checklist-title">試験・学習チェックリスト <span class="checklist-tag">未完了 ${openItems.length} 件</span></span>
+          <span class="checklist-desc">完了 ${doneCount} / ${checklist.length}（${donePct}%）— 今日やることを確認する</span>
+        </span>
+      </span>
+      <span class="checklist-cta">確認する →</span>
+    </a>
+
+    <div class="section-head-row" id="home-subjects">
+      <h2 class="section-title">📚 教科を選んで学習する</h2>
+      <span class="section-sub">全${activeSubs.length}教科 ＋ ランキング対応</span>
+    </div>
+    <div class="subject-grid porunga">
       ${activeSubs.map(subjectCard).join('')}
     </div>
 
-    <div class="sec-title"><h2>📈 学習の記録</h2></div>
-    <div class="stat-row">
-      <div class="stat accent">
-        <span class="label">合計学習数</span>
-        <span class="value">${total}<small class="small muted"> 問</small></span>
-        <span class="sub">これまでの累計</span>
-      </div>
-      <div class="stat accent3">
-        <span class="label">連続日数</span>
-        <span class="value">${streak}<small class="small muted"> 日</small></span>
-        <span class="sub">1問でも解くと継続</span>
-      </div>
-      <div class="stat accent2">
-        <span class="label">今日の学習数</span>
-        <span class="value">${today}<small class="small muted"> 問</small></span>
-        <span class="sub">目標 ${goal} 問</span>
-      </div>
-      <div class="stat">
-        <span class="label">総合正答率</span>
-        <span class="value">${acc === null ? '—' : acc + '<small class="small muted"> %</small>'}</span>
-        <span class="sub">正解 ${APP.totalCorrect()} / ${total}</span>
-      </div>
-    </div>
+    ${rankingBanner()}
 
-    <div class="sec-title"><h2>🧠 苦手復習キュー</h2></div>
-    <div class="card">
-      ${APP.activeSubjects().map(s => {
-        const pv = wrongPreview(s.id, 4);
-        if (!pv.total) return `<div class="balance-row"><span class="name">${s.icon} ${UI.esc(s.short)}</span><span class="soft small">苦手キューは空です</span><span></span></div>`;
-        return `<div style="padding:var(--sp-3) 0;border-bottom:1px dashed var(--line)">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);flex-wrap:wrap">
-            <span class="name" style="font-weight:700">${s.icon} ${UI.esc(s.name)} <span class="badge bad">${pv.total}件</span></span>
-            <a class="btn small primary" href="${s.route}?mode=review">苦手を復習する</a>
-          </div>
-          <div class="chips" style="margin-top:8px">${pv.out.map(t => `<span class="chip" style="cursor:default">${UI.esc(t)}</span>`).join('')}${pv.total > 4 ? '<span class="chip" style="cursor:default">…</span>' : ''}</div>
-        </div>`;
-      }).join('')}
-    </div>
+    <div class="portal-lower-grid">
+      <section class="glass-panel">
+        <div class="panel-head"><h3 class="section-title" style="font-size:16px">🧠 苦手復習キュー</h3><span class="small muted">間違えた語・☆苦手</span></div>
+        ${APP.activeSubjects().map(s => {
+          const pv = wrongPreview(s.id, 4);
+          if (!pv.total) return `<div class="balance-row"><span class="name">${s.icon} ${UI.esc(s.short)}</span><span class="soft small">苦手キューは空です</span><span></span></div>`;
+          return `<div class="wrong-row">
+            <div class="wr-head">
+              <span class="name" style="font-weight:700">${s.icon} ${UI.esc(s.name)} <span class="badge bad">${pv.total}件</span></span>
+              <a class="btn small primary" href="${s.id === 'bonbon' ? '#/bonbon?mode=review' : s.route + '?mode=review'}">苦手を復習する</a>
+            </div>
+            <div class="chips" style="margin-top:8px">${pv.out.map(t => `<span class="chip" style="cursor:default">${UI.esc(t)}</span>`).join('')}${pv.total > 4 ? '<span class="chip" style="cursor:default">…</span>' : ''}</div>
+          </div>`;
+        }).join('')}
+      </section>
 
-    <div class="sec-title"><h2>✅ 試験・学習チェックリスト</h2><a class="more" href="#/checklist">すべて見る →</a></div>
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="soft small">完了 ${doneCount} / ${checklist.length}</span><span class="small muted">未完了 ${openItems.length} 件</span></div>
-      <div class="bar" style="background:var(--bg-soft);margin-top:8px"><i style="width:${checklist.length ? Math.round(doneCount / checklist.length * 100) : 0}%;background:linear-gradient(90deg,var(--brand),var(--brand-2))"></i></div>
-      <div class="list mt12">
-        ${openItems.slice(0, 3).map(c => `<div class="check-item"><input type="checkbox" data-cid="${c.id}" aria-label="完了"><div class="txt"><span class="cat">${UI.esc(c.cat)}</span>${UI.esc(c.text)}</div></div>`).join('') || '<div class="empty">未完了の項目はありません 🎉</div>'}
-      </div>
+      <section class="glass-panel">
+        <div class="panel-head"><h3 class="section-title" style="font-size:16px">✅ 今日のチェックリスト</h3><a class="more" href="#/checklist">すべて見る →</a></div>
+        <div class="cl-progress"><div class="bar" style="background:var(--surface-2)"><i style="width:${donePct}%;background:linear-gradient(90deg,var(--brand),var(--brand-2))"></i></div><span class="small muted">完了 ${doneCount} / ${checklist.length}</span></div>
+        <div class="list mt12">
+          ${openItems.slice(0, 4).map(c => `<div class="check-item"><input type="checkbox" data-cid="${c.id}" aria-label="完了"><div class="txt"><span class="cat">${UI.esc(c.cat)}</span>${UI.esc(c.text)}</div></div>`).join('') || '<div class="empty">未完了の項目はありません 🎉</div>'}
+        </div>
+      </section>
     </div>
 
     ${plannedSubs.length ? `
-    <div class="sec-title"><h2>🧩 これから追加予定</h2><span class="small muted">素材が届いた順にここに並びます</span></div>
+    <div class="section-head-row"><h2 class="section-title" style="font-size:16px">🧩 これから追加予定</h2><span class="section-sub">素材が届いた順にここに並びます</span></div>
     <div class="planned-grid">
       ${plannedSubs.map(s => `<span class="planned-chip">${s.icon} ${UI.esc(s.name)} <small>準備中</small></span>`).join('')}
     </div>` : ''}
     `;
 
     main.innerHTML = html;
+
+    const jump = document.getElementById('heroSubjJump');
+    if (jump) jump.addEventListener('click', () => {
+      const el = document.getElementById('home-subjects');
+      if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
+    });
 
     // チェックリストのクイックチェック
     UI.qsa('input[data-cid]', main).forEach(cb => cb.addEventListener('change', () => {

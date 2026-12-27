@@ -257,13 +257,106 @@
     bindStars(body);
   }
 
+  /* ---------- SVG図解（古文：敬語の矢印図・文学史時代マップ） ---------- */
+  const KOBUN_FIG_KEIGO = `<svg class="kj-svg" viewBox="0 0 640 420" role="img" aria-label="敬語の矢印図（尊敬・謙譲・丁寧・最高敬語）">
+  <defs>
+    <marker id="kb1-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand)"/></marker>
+    <marker id="kb1-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand-2)"/></marker>
+    <marker id="kb1-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--good)"/></marker>
+    <marker id="kb1-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker>
+  </defs>
+  <rect class="box-brand" x="16" y="160" width="140" height="100" rx="14"/>
+  <text x="86" y="196" text-anchor="middle" font-size="20" font-weight="700" class="t-brand">話し手・書き手</text>
+  <text x="86" y="228" text-anchor="middle" font-size="15" class="t-soft">誰を敬うかで</text>
+  <text x="86" y="250" text-anchor="middle" font-size="14" class="t-soft">敬語の種類が決まる</text>
+  <path d="M 156 190 L 292 62" fill="none" stroke="var(--brand)" stroke-width="3.5" marker-end="url(#kb1-a)"/>
+  <path d="M 156 210 L 292 158" fill="none" stroke="var(--brand-2)" stroke-width="3.5" marker-end="url(#kb1-b)"/>
+  <path d="M 156 230 L 292 254" fill="none" stroke="var(--good)" stroke-width="3.5" marker-end="url(#kb1-c)"/>
+  <path d="M 156 248 L 292 350" fill="none" stroke="var(--warn)" stroke-width="3.5" marker-end="url(#kb1-d)"/>
+  <rect class="box-brand" x="296" y="14" width="330" height="86" rx="14"/>
+  <text x="312" y="44" font-size="18" font-weight="700" class="t-brand">尊敬語｜主語（〜は・が）を敬う</text>
+  <text x="312" y="70" font-size="15" class="t-soft">動作する人を高める：「おはす」「給ふ」</text>
+  <text x="312" y="90" font-size="14" class="t-mute">例：おはします、聞こゆ、たてまつる</text>
+  <rect class="box-teal" x="296" y="112" width="330" height="86" rx="14"/>
+  <text x="312" y="142" font-size="18" font-weight="700" class="t-teal">謙譲語｜客体（〜を・に）を敬う</text>
+  <text x="312" y="168" font-size="15" class="t-soft">相手を高め、自分をへりくだらせる</text>
+  <text x="312" y="188" font-size="14" class="t-mute">例：たてまつる、まゐる、聞こゆ、さうづ</text>
+  <rect class="box-good" x="296" y="210" width="330" height="86" rx="14"/>
+  <text x="312" y="240" font-size="18" font-weight="700" class="t-good">丁寧語｜聞き手・読者を敬う</text>
+  <text x="312" y="266" font-size="15" class="t-soft">地の文→読者 ／ 会話文→聞き手</text>
+  <text x="312" y="286" font-size="14" class="t-mute">例：〜ます、〜です、はべり、さぶらふ</text>
+  <rect class="box-warn" x="296" y="308" width="330" height="86" rx="14"/>
+  <text x="312" y="338" font-size="18" font-weight="700" class="t-warn">最高敬語｜皇族・高位の貴族に</text>
+  <text x="312" y="364" font-size="15" class="t-soft">天皇・皇族や高位の貴族に使う（地の文）</text>
+  <text x="312" y="384" font-size="14" class="t-mute">例：おはします、せさせ給ふ</text>
+</svg>`;
+  const KOBUN_FIG_ERA = `<svg class="kj-svg" viewBox="0 0 640 380" role="img" aria-label="日本文学史 時代マップ（上代・中古・中世・近世）">
+  <defs>
+    <marker id="kb2-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand-2)"/></marker>
+  </defs>
+  <line x1="20" y1="40" x2="612" y2="40" stroke="var(--brand-2)" stroke-width="3" marker-end="url(#kb2-a)"/>
+  <rect class="box-brand" x="14" y="58" width="146" height="306" rx="14"/>
+  <text x="87" y="88" text-anchor="middle" font-size="19" font-weight="700" class="t-brand">上代</text>
+  <text x="87" y="110" text-anchor="middle" font-size="14" class="t-mute">奈良時代・8世紀</text>
+  <text x="24" y="146" font-size="15" font-weight="700">・万葉集</text>
+  <text x="24" y="176" font-size="15">・古事記</text>
+  <text x="24" y="204" font-size="15">・日本書紀</text>
+  <text x="24" y="232" font-size="15">・風土記</text>
+  <text x="24" y="288" font-size="13" class="t-soft">素朴で力強い歌風。</text>
+  <text x="24" y="308" font-size="13" class="t-soft">作者名のわかる歌も</text>
+  <text x="24" y="328" font-size="13" class="t-soft">登場する。</text>
+  <rect class="box-teal" x="172" y="58" width="146" height="306" rx="14"/>
+  <text x="245" y="88" text-anchor="middle" font-size="19" font-weight="700" class="t-teal">中古</text>
+  <text x="245" y="110" text-anchor="middle" font-size="13" class="t-mute">平安・9〜12世紀</text>
+  <text x="182" y="146" font-size="15" font-weight="700">・古今和歌集</text>
+  <text x="182" y="174" font-size="15">・竹取物語</text>
+  <text x="182" y="200" font-size="15">・伊勢物語</text>
+  <text x="182" y="226" font-size="15">・源氏物語</text>
+  <text x="182" y="252" font-size="15">・枕草子</text>
+  <text x="182" y="278" font-size="15">・土佐日記</text>
+  <text x="182" y="304" font-size="15">・蜻蛉日記</text>
+  <text x="182" y="330" font-size="15">・今昔物語集</text>
+  <text x="182" y="354" font-size="13" class="t-soft">貴族の宮廷文化。</text>
+  <rect class="box-brand" x="330" y="58" width="146" height="306" rx="14"/>
+  <text x="403" y="88" text-anchor="middle" font-size="19" font-weight="700" class="t-brand">中世</text>
+  <text x="403" y="110" text-anchor="middle" font-size="14" class="t-mute">鎌倉〜安土桃山</text>
+  <text x="340" y="146" font-size="15" font-weight="700">・新古今和歌集</text>
+  <text x="340" y="174" font-size="15">・方丈記</text>
+  <text x="340" y="200" font-size="15">・徒然草</text>
+  <text x="340" y="226" font-size="15">・平家物語</text>
+  <text x="340" y="252" font-size="15">・太平記</text>
+  <text x="340" y="278" font-size="15">・宇治拾遺物語</text>
+  <text x="340" y="304" font-size="15">・能・狂言</text>
+  <text x="340" y="330" font-size="15">・風姿花伝</text>
+  <text x="340" y="354" font-size="13" class="t-soft">武士・庶民へ広がる。</text>
+  <rect class="box-teal" x="488" y="58" width="140" height="306" rx="14"/>
+  <text x="558" y="88" text-anchor="middle" font-size="19" font-weight="700" class="t-teal">近世</text>
+  <text x="558" y="110" text-anchor="middle" font-size="13" class="t-mute">江戸・17〜19世紀</text>
+  <text x="498" y="146" font-size="15" font-weight="700">・奥の細道</text>
+  <text x="498" y="172" font-size="15">・曽根崎心中</text>
+  <text x="498" y="198" font-size="15">・好色一代男</text>
+  <text x="498" y="224" font-size="15">・雨月物語</text>
+  <text x="498" y="250" font-size="15">・東海道中</text>
+  <text x="498" y="268" font-size="15">　膝栗毛</text>
+  <text x="498" y="294" font-size="15">・古事記伝</text>
+  <text x="498" y="326" font-size="13" class="t-soft">町人文化・国学が</text>
+  <text x="498" y="344" font-size="13" class="t-soft">さかんに。</text>
+</svg>`;
+
   /* 古文常識のまとめ（敬語 extra） */
   function keigoSummaryHtml() {
     const extras = J.extra || [];
     const typesEntry = extras.find(e => e.kind === 'keigoTypes');
     const hojo = extras.find(e => e.kind === 'grammarNote');
     const duals = extras.filter(e => e.refId != null);
-    let html = '';
+    let html = `<figure class="kj-fig" id="kb-fig-keigo">
+      <div class="kj-fig-head"><span class="kj-fig-kicker">🖼 SVG図解</span><figcaption class="kj-fig-title">敬語の矢印図 — 誰を敬うかで4種類に分ける</figcaption></div>
+      <div class="kj-fig-svg">${KOBUN_FIG_KEIGO}</div>
+      <ul class="kj-fig-legend">
+        <li>尊敬語＝主語（〜は・が）を敬う／謙譲語＝客体（〜を・に）を敬う／丁寧語＝聞き手・読者を敬う／最高敬語＝皇族・高位の貴族に（地の文で）</li>
+        <li>「誰を敬うか」を押さえれば、傍線部の敬語が誰の動作かを見抜ける。</li>
+      </ul>
+    </figure>`;
     if (typesEntry) {
       const d = typesEntry.data || {};
       html += `<article class="lecture-note kb-card" id="kb-keigo-types">
@@ -405,6 +498,7 @@
           <span class="pill">📖 ${B.length} 作品（p.167〜201）</span>
           <span class="pill">🏷 ${GENRES.length} ジャンル</span>
           <span class="pill">🕰 ${ERAS.length} 時代区分</span>
+          <span class="pill">🖼 図解 2点</span>
         </div>
       </div>
 
@@ -425,6 +519,15 @@
           <button class="btn small primary" type="button" id="kBToQuiz">⚡ 文学史クイズを解く →</button>
         </div>
       </div>
+
+      <figure class="kj-fig" id="kb-fig-era">
+        <div class="kj-fig-head"><span class="kj-fig-kicker">🖼 SVG図解</span><figcaption class="kj-fig-title">日本文学史 時代マップ（上代 → 中古 → 中世 → 近世）</figcaption></div>
+        <div class="kj-fig-svg">${KOBUN_FIG_ERA}</div>
+        <ul class="kj-fig-legend">
+          <li>上代＝奈良時代の万葉集・古事記・日本書紀／中古＝平安貴族の宮廷文学（源氏物語・枕草子・古今和歌集）</li>
+          <li>中世＝鎌倉〜安土桃山の武士・庶民へ（平家物語・徒然草・新古今和歌集）／近世＝江戸の町人文化と国学（奥の細道・雨月物語・古事記伝）</li>
+        </ul>
+      </figure>
 
       ${groups || '<div class="empty">この条件の作品がありません。</div>'}
     </div>`;

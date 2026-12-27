@@ -158,18 +158,76 @@
     </article>`;
   }
 
+  /* ---------- SVG図解（前置詞のコアイメージ図） ---------- */
+  const IDIOM_FIG_PREP = `<svg class="kj-svg" viewBox="0 0 640 420" role="img" aria-label="前置詞のコアイメージ図（in / on / at / to / for / from）">
+  <defs>
+    <marker id="ig1-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand)"/></marker>
+    <marker id="ig1-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand-2)"/></marker>
+    <marker id="ig1-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--good)"/></marker>
+    <marker id="ig1-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker>
+  </defs>
+
+  <rect class="box-brand" x="12" y="12" width="200" height="190" rx="16"/>
+  <text x="28" y="46" font-size="26" font-weight="800" class="t-brand">in</text>
+  <text x="28" y="70" font-size="14" class="t-soft">広がりの中に囲まれている</text>
+  <circle cx="132" cy="128" r="42" fill="none" stroke="var(--brand)" stroke-width="3"/>
+  <circle cx="132" cy="128" r="8" fill="var(--brand)"/>
+  <text x="28" y="190" font-size="13" class="t-mute">in the room ／ in 2026 ／ in love</text>
+
+  <rect class="box-teal" x="220" y="12" width="200" height="190" rx="16"/>
+  <text x="236" y="46" font-size="26" font-weight="800" class="t-teal">on</text>
+  <text x="236" y="70" font-size="14" class="t-soft">表面にピタッと接触</text>
+  <line x1="258" y1="134" x2="380" y2="134" stroke="var(--brand-2)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="320" cy="122" r="9" fill="var(--brand-2)"/>
+  <text x="236" y="190" font-size="13" class="t-mute">on the desk ／ on Monday ／ on foot</text>
+
+  <rect class="box-good" x="428" y="12" width="200" height="190" rx="16"/>
+  <text x="444" y="46" font-size="26" font-weight="800" class="t-good">at</text>
+  <text x="444" y="70" font-size="14" class="t-soft">「ここ」という一点</text>
+  <circle cx="528" cy="128" r="24" fill="none" stroke="var(--good)" stroke-width="3"/>
+  <circle cx="528" cy="128" r="6" fill="var(--good)"/>
+  <line x1="496" y1="128" x2="560" y2="128" stroke="var(--good)" stroke-width="2" stroke-dasharray="4 3"/>
+  <line x1="528" y1="96" x2="528" y2="160" stroke="var(--good)" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="444" y="190" font-size="13" class="t-mute">at the station ／ at 7:00 ／ at once</text>
+
+  <rect class="box-brand" x="12" y="218" width="200" height="190" rx="16"/>
+  <text x="28" y="252" font-size="26" font-weight="800" class="t-brand">to</text>
+  <text x="28" y="276" font-size="14" class="t-soft">〜へ向かって到達する</text>
+  <circle cx="60" cy="330" r="8" fill="var(--brand)"/>
+  <line x1="72" y1="330" x2="166" y2="330" stroke="var(--brand)" stroke-width="3.5" marker-end="url(#ig1-r)"/>
+  <circle cx="180" cy="330" r="10" fill="none" stroke="var(--brand)" stroke-width="3"/>
+  <text x="28" y="394" font-size="13" class="t-mute">go to Tokyo ／ give it to me</text>
+
+  <rect class="box-warn" x="220" y="218" width="200" height="190" rx="16"/>
+  <text x="236" y="252" font-size="26" font-weight="800" class="t-warn">for</text>
+  <text x="236" y="276" font-size="14" class="t-soft">〜の方へ顔を向けている</text>
+  <circle cx="268" cy="330" r="8" fill="var(--warn)"/>
+  <path d="M 282 330 C 310 300, 350 300, 372 322" fill="none" stroke="var(--warn)" stroke-width="3.5" stroke-dasharray="6 4" marker-end="url(#ig1-w)"/>
+  <text x="386" y="336" font-size="20">★</text>
+  <text x="236" y="394" font-size="13" class="t-mute">leave for Tokyo ／ a gift for you</text>
+
+  <rect class="box-teal" x="428" y="218" width="200" height="190" rx="16"/>
+  <text x="444" y="252" font-size="26" font-weight="800" class="t-teal">from</text>
+  <text x="444" y="276" font-size="14" class="t-soft">〜を起点とする</text>
+  <line x1="476" y1="330" x2="568" y2="330" stroke="var(--brand-2)" stroke-width="3.5" marker-end="url(#ig1-t)"/>
+  <circle cx="466" cy="330" r="10" fill="none" stroke="var(--brand-2)" stroke-width="3"/>
+  <circle cx="580" cy="330" r="8" fill="var(--brand-2)"/>
+  <text x="444" y="394" font-size="13" class="t-mute">from Osaka ／ from this morning</text>
+</svg>`;
+
   function guideHtml() {
     return `<div class="lecture">
       <div class="guide-hero">
         <div class="gh-kicker">📖 マジ講義 ・ IDIOMS 500</div>
         <h2>イディオムは「前置詞と動詞のイメージ」で読める</h2>
         <p class="tagline">暗記の前に、空間のイメージを1枚の地図に。${G.prepositions.length}の前置詞・${G.verbs.length}の基本動詞・${G.pairs.length}組の紛らわしいペア。</p>
-        <div class="gh-meta"><span class="pill">🧭 前置詞 ${G.prepositions.length}</span><span class="pill">🏃 基本動詞 ${G.verbs.length}</span><span class="pill">⚖️ ペア比較 ${G.pairs.length}</span></div>
+        <div class="gh-meta"><span class="pill">🧭 前置詞 ${G.prepositions.length}</span><span class="pill">🏃 基本動詞 ${G.verbs.length}</span><span class="pill">⚖️ ペア比較 ${G.pairs.length}</span><span class="pill">🖼 図解 1点</span></div>
       </div>
       <div class="lecture-block">
         <p class="cl-why">${esc(G.intro || '')}</p>
       </div>
       <div class="guide-toc">
+        <a href="#ig-fig-prepositions">🖼 前置詞コア図</a>
         <a href="#ig-prepositions">🧭 前置詞のコアイメージ</a>
         <a href="#ig-verbs">🏃 基本動詞のイメージ</a>
         <a href="#ig-pairs">⚖️ 紛らわしいペア比較</a>
@@ -179,6 +237,14 @@
         <h2>🧭 前置詞のコアイメージ講義</h2>
         <p>「日本語訳の丸暗記」ではなく、1つの空間イメージから意味の広がりをたどる。</p>
       </div>
+      <figure class="kj-fig en-fig" id="ig-fig-prepositions">
+        <div class="kj-fig-head"><span class="kj-fig-kicker">🖼 SVG図解</span><figcaption class="kj-fig-title">前置詞のコアイメージ図（in / on / at / to / for / from）</figcaption></div>
+        <div class="kj-fig-svg">${IDIOM_FIG_PREP}</div>
+        <ul class="kj-fig-legend">
+          <li>in＝広がりの中に囲まれている／on＝表面にピタッと接触している／at＝「ここ」という一点</li>
+          <li>to＝〜へ向かって到達する／for＝〜の方へ顔を向けている（目的・方向）／from＝〜を起点とする</li>
+        </ul>
+      </figure>
       ${G.prepositions.map(prepCardHtml).join('')}
 
       <div class="section-head" id="ig-verbs">

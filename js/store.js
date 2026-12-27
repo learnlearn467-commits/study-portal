@@ -53,7 +53,7 @@
   function seedChecklist() {
     return [
       { id: 'c' + Date.now() + '1', text: 'ビジュアル英文解釈 Part I 残り10章', cat: '英語', done: false, builtin: true },
-      { id: 'c' + Date.now() + '2', text: '必携英単語 LEAP Part 1〜3 を回す（1日1セクション）', cat: '英語', done: false, builtin: true },
+      { id: 'c' + Date.now() + '2', text: 'ぼんぼんでてくる英単語 Stage 1 を回す（1日1セクション）', cat: '英語', done: false, builtin: true },
       { id: 'c' + Date.now() + '3', text: '厳選イディオム500（001〜500）を一周', cat: '英語', done: false, builtin: true },
       { id: 'c' + Date.now() + '4', text: '英文法 第6〜9・11〜12章の基本例文を音読', cat: '英語', done: false, builtin: true },
       { id: 'c' + Date.now() + '5', text: '共通テスト英語 過去問1回分', cat: '試験', done: false, builtin: true },
@@ -161,9 +161,8 @@
   const SUBJECTS = [
     { id: 'idioms',  name: '厳選イディオム500', short: '熟語',  icon: '📘', color: '#4f46e5', status: 'active',  route: '#/idioms',  desc: 'マジ講義（前置詞・動詞）＋クイズ＋カード', group: 'english' },
     { id: 'grammar', name: '英文法',           short: '文法',  icon: '🧩', color: '#0ea5a4', status: 'active',  route: '#/grammar', desc: 'マジ講義6章・ルール237／例文409＋クイズ', group: 'english' },
-    { id: 'leap',    name: 'LEAP英単語 2,300', short: 'LEAP',  icon: '🔤', color: '#7c3aed', status: 'active',  route: '#/leap',    desc: 'Part1〜4＋α・例文3,850', group: 'english' },
+    { id: 'bonbon',  name: 'ぼんぼんでてくる英単語', short: 'ぼんぼん', icon: '🎈', color: '#0d9488', status: 'active', route: '#/bonbon', desc: '全2,000語（Stage1〜3）｜ホーム・ソロ学習・カード・単語帳・AI対戦', group: 'english' },
     { id: 'syntax',  name: '統語論・生成文法ラボ', short: 'ラボ', icon: '🌳', color: '#d97706', status: 'active', route: '#/syntax', desc: '超入門ミニ講義・用語集・樹形図・クイズ', group: 'english' },
-    { id: 'bonbon',  name: 'ぼんぼんでてくる英単語', short: 'ぼんぼん', icon: '🎈', color: '#db2777', status: 'planned', route: '#/soon/bonbon', desc: '研伸館 英単語（素材が届き次第追加）', group: 'english' },
     { id: 'kobun',   name: '古文単語300・常識・文学史', short: '古文', icon: '📜', color: '#b45309', status: 'active', route: '#/kobun', desc: '古文単語300＋古文常識78＋文学史109｜マジ講義・クイズ・カード', group: 'japanese' },
     { id: 'civics',  name: '公共',             short: '公共',  icon: '🏛️', color: '#2563eb', status: 'active',  route: '#/civics', desc: 'マジ講義16単元・1,019語・比較表160・判例17・チェック23・クイズ482＋SVG図解6点', group: 'social' },
     { id: 'world',   name: '世界史・歴史総合', short: '世界史', icon: '🌍', color: '#0891b2', status: 'active',  route: '#/world',   desc: 'マジ講義4章・1,775語句・609問＋カード・一覧', group: 'social' },

@@ -41,6 +41,274 @@
   const CHAPTER_BY_ID = {};
   CHAPTER_LIST.forEach(c => { CHAPTER_BY_ID[c.id] = c; });
 
+  /* ---------- SVG図解（物理基礎：5章・全6点） ---------- */
+  const CHAPTER_FIGURES = {
+    ch06: [
+      {
+        id: 'ph-fig-buoyancy', title: '浮力とアルキメデスの原理（重力と浮力のつり合い）',
+        caption: '物体が液体から受ける上向きの力が浮力。大きさは「押しのけた液体の重さ」＝ρVg で、沈んでいる体積 V の分だけ働く。浮力と重力の大小で浮く・沈むが決まる。',
+        legend: ['浮力 F = ρVg（ρ：液体の密度、V：物体が沈んでいる体積、g：重力加速度）','浮力 > 重力 → 浮き上がる ／ 浮力 = 重力 → 水面で静止 ／ 浮力 < 重力 → 沈む'],
+        svg: `<svg class="kj-svg" viewBox="0 0 640 380" role="img" aria-label="浮力とアルキメデスの原理の図">
+  <defs>
+    <marker id="ph1-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--good)"/></marker>
+    <marker id="ph1-dn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad)"/></marker>
+  </defs>
+  <rect class="water" x="30" y="92" width="280" height="262" rx="14"/>
+  <line class="dash" x1="30" y1="150" x2="310" y2="150"/>
+  <text x="300" y="138" text-anchor="end" font-size="19" class="t-soft">水面</text>
+  <rect class="obj" x="118" y="122" width="104" height="140" rx="10"/>
+  <text x="170" y="198" text-anchor="middle" font-size="22" font-weight="700">物体</text>
+  <text x="170" y="228" text-anchor="middle" font-size="17" class="t-warn">沈んだ体積 V</text>
+  <line x1="116" y1="190" x2="116" y2="60" stroke="var(--good)" stroke-width="4" marker-end="url(#ph1-up)"/>
+  <line x1="224" y1="190" x2="224" y2="336" stroke="var(--bad)" stroke-width="4" marker-end="url(#ph1-dn)"/>
+  <text x="24" y="34" font-size="19" class="t-good">浮力 F = ρVg（上向き）</text>
+  <text x="24" y="376" font-size="19" class="t-bad">重力 mg（下向き）</text>
+  <rect class="box" x="346" y="28" width="274" height="150" rx="14"/>
+  <text x="362" y="62" font-size="21" font-weight="700">アルキメデスの原理</text>
+  <text x="362" y="94" font-size="18" class="t-soft">浮力＝押しのけた液体の重さ</text>
+  <text x="362" y="132" font-size="24" class="t-brand">F = ρVg</text>
+  <text x="362" y="162" font-size="15" class="t-mute">ρ：液体の密度 ／ V：沈んだ体積</text>
+  <rect class="box-teal" x="346" y="196" width="274" height="158" rx="14"/>
+  <text x="362" y="230" font-size="21" font-weight="700">浮く・沈むの条件</text>
+  <text x="362" y="264" font-size="18">浮力 &gt; 重力 → 浮き上がる</text>
+  <text x="362" y="296" font-size="18">浮力 = 重力 → 水面で静止</text>
+  <text x="362" y="328" font-size="18">浮力 &lt; 重力 → 沈む</text>
+</svg>`
+      },
+      {
+        id: 'ph-fig-pressure', title: '圧力と水圧（面を押す力 ÷ 面積）',
+        caption: '同じ力でも、面積が小さいほど圧力は大きい。水圧は深さに比例して大きくなり、同じ深さならどの向きにも同じ大きさで働く（p = ρhg）。',
+        legend: ['圧力 p = F / S（F：面を垂直に押す力、S：面積）','水圧 p = ρhg（ρ：液体の密度、h：水面からの深さ）'],
+        svg: `<svg class="kj-svg" viewBox="0 0 640 360" role="img" aria-label="圧力と水圧の図">
+  <defs><marker id="ph1b-dn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand)"/></marker></defs>
+  <rect class="water" x="30" y="96" width="300" height="240" rx="14"/>
+  <line class="dash" x1="30" y1="120" x2="330" y2="120"/>
+  <text x="322" y="110" text-anchor="end" font-size="17" class="t-soft">水面</text>
+  <line x1="110" y1="60" x2="110" y2="150" stroke="var(--brand)" stroke-width="4" marker-end="url(#ph1b-dn)"/>
+  <line x1="110" y1="150" x2="110" y2="236" stroke="var(--brand)" stroke-width="4" marker-end="url(#ph1b-dn)"/>
+  <line x1="110" y1="236" x2="110" y2="318" stroke="var(--brand)" stroke-width="4" marker-end="url(#ph1b-dn)"/>
+  <text x="124" y="180" font-size="17" class="t-brand">深さが2倍 → 水圧2倍</text>
+  <text x="124" y="266" font-size="17" class="t-brand">深さが3倍 → 水圧3倍</text>
+  <rect class="box" x="360" y="40" width="252" height="120" rx="14"/>
+  <text x="376" y="74" font-size="20" font-weight="700">圧力 p = F / S</text>
+  <text x="376" y="106" font-size="17" class="t-soft">同じ力でも面積が小さいほど</text>
+  <text x="376" y="132" font-size="17" class="t-soft">圧力は大きくなる</text>
+  <rect class="box-teal" x="360" y="180" width="252" height="130" rx="14"/>
+  <text x="376" y="214" font-size="20" font-weight="700">水圧 p = ρhg</text>
+  <text x="376" y="246" font-size="17" class="t-soft">ρ：液体の密度</text>
+  <text x="376" y="272" font-size="17" class="t-soft">h：水面からの深さ</text>
+  <text x="376" y="298" font-size="17" class="t-soft">同じ深さなら向きによらず同じ</text>
+</svg>`
+      }
+    ],
+    ch07: [
+      {
+        id: 'ph-fig-slope', title: '斜面の力の分解（mg sinθ と mg cosθ）',
+        caption: '斜面上の物体にはたらく重力 mg は、斜面に平行な成分 mg sinθ と、斜面に垂直な成分 mg cosθ に分解できる。仕事 W = Fs cosθ の cosθ も同じ「力と移動方向のなす角」の考え方。',
+        legend: ['斜面に平行な重力の成分：mg sinθ','斜面に垂直な重力の成分：mg cosθ（垂直抗力 N = mg cosθ とつり合う）','仕事 W = Fs cosθ（θ は力と移動方向のなす角）'],
+        svg: `<svg class="kj-svg" viewBox="0 0 640 380" role="img" aria-label="斜面と力の分解の図">
+  <defs>
+    <marker id="ph2-dn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad)"/></marker>
+    <marker id="ph2-bl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand)"/></marker>
+    <marker id="ph2-tl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand-2)"/></marker>
+  </defs>
+  <polygon class="slope-area" points="36,336 380,336 380,70"/>
+  <line x1="36" y1="336" x2="380" y2="336" stroke="var(--ink-soft)" stroke-width="3"/>
+  <line x1="380" y1="336" x2="380" y2="70" stroke="var(--ink-soft)" stroke-width="3"/>
+  <line x1="36" y1="336" x2="380" y2="70" stroke="var(--ink)" stroke-width="3"/>
+  <path class="dash" d="M 96 336 A 60 60 0 0 0 82 302"/>
+  <text x="92" y="322" font-size="19" class="t-brand">θ</text>
+  <g transform="rotate(-37 208 196)">
+    <rect class="obj" x="184" y="164" width="48" height="62" rx="8"/>
+  </g>
+  <line x1="208" y1="196" x2="208" y2="330" stroke="var(--bad)" stroke-width="4" marker-end="url(#ph2-dn)"/>
+  <text x="218" y="318" font-size="18" class="t-bad">重力 mg</text>
+  <line x1="208" y1="196" x2="140" y2="246" stroke="var(--brand)" stroke-width="4" marker-end="url(#ph2-bl)"/>
+  <text x="40" y="228" font-size="18" class="t-brand">mg sinθ</text>
+  <text x="56" y="252" font-size="14" class="t-mute">（斜面に平行）</text>
+  <line x1="208" y1="196" x2="262" y2="272" stroke="var(--brand-2)" stroke-width="4" marker-end="url(#ph2-tl)"/>
+  <text x="268" y="262" font-size="18" class="t-teal">mg cosθ</text>
+  <text x="268" y="284" font-size="14" class="t-mute">（斜面に垂直）</text>
+  <line x1="208" y1="196" x2="168" y2="152" stroke="var(--good)" stroke-width="4" marker-end="url(#ph2-dn)" opacity="0"/>
+  <rect class="box" x="420" y="28" width="204" height="150" rx="14"/>
+  <text x="436" y="62" font-size="20" font-weight="700">斜面の力の分解</text>
+  <text x="436" y="96" font-size="19">斜面方向：<tspan class="t-brand">mg sinθ</tspan></text>
+  <text x="436" y="128" font-size="19">垂直方向：<tspan class="t-teal">mg cosθ</tspan></text>
+  <text x="436" y="160" font-size="16" class="t-mute">垂直抗力 N = mg cosθ</text>
+  <rect class="box-teal" x="420" y="196" width="204" height="158" rx="14"/>
+  <text x="436" y="230" font-size="20" font-weight="700">仕事の式</text>
+  <text x="436" y="266" font-size="24" class="t-brand">W = Fs cosθ</text>
+  <text x="436" y="300" font-size="16" class="t-mute">F：力の大きさ ／ s：移動距離</text>
+  <text x="436" y="328" font-size="16" class="t-mute">θ：力と移動方向のなす角</text>
+</svg>`
+      },
+      {
+        id: 'ph-fig-vt', title: 'v-tグラフの読み方（傾き＝加速度・面積＝移動距離）',
+        caption: '縦軸が速さ v、横軸が時間 t のグラフ。直線の傾きが加速度 a、グラフと時間軸で囲まれた面積が移動距離を表す。',
+        legend: ['傾きの大きさ＝加速度 a','グラフの面積＝移動距離','水平な線＝等速直線運動'],
+        svg: `<svg class="kj-svg" viewBox="0 0 640 380" role="img" aria-label="v-tグラフの図">
+  <defs>
+    <marker id="ph3-ax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-soft)"/></marker>
+  </defs>
+  <line class="gridline" x1="70" y1="320" x2="470" y2="320"/>
+  <line class="gridline" x1="70" y1="320" x2="70" y2="46"/>
+  <line x1="466" y1="320" x2="480" y2="320" stroke="var(--ink-soft)" stroke-width="2.5" marker-end="url(#ph3-ax)"/>
+  <line x1="70" y1="50" x2="70" y2="36" stroke="var(--ink-soft)" stroke-width="2.5" marker-end="url(#ph3-ax)"/>
+  <text x="484" y="326" font-size="19" class="t-soft">t〔s〕</text>
+  <text x="52" y="34" font-size="19" text-anchor="middle" class="t-soft">v〔m/s〕</text>
+  <polygon class="area" points="70,320 70,260 250,120 430,120 430,320"/>
+  <line x1="70" y1="260" x2="250" y2="120" stroke="var(--brand)" stroke-width="4"/>
+  <line x1="250" y1="120" x2="430" y2="120" stroke="var(--brand-2)" stroke-width="4"/>
+  <line class="dash" x1="70" y1="260" x2="250" y2="260"/>
+  <line class="dash" x1="250" y1="120" x2="250" y2="320"/>
+  <line class="dash" x1="430" y1="120" x2="430" y2="320"/>
+  <line class="dash" x1="70" y1="120" x2="430" y2="120"/>
+  <text x="40" y="266" font-size="18" class="t-brand">v₀</text>
+  <text x="56" y="114" font-size="18" class="t-brand">v</text>
+  <text x="156" y="168" font-size="18" class="t-brand" transform="rotate(-36 170 168)">傾き = 加速度 a</text>
+  <text x="250" y="220" text-anchor="middle" font-size="21" font-weight="700" class="t-teal">面積 = 移動距離</text>
+  <text x="250" y="248" text-anchor="middle" font-size="15" class="t-mute">台形の面積＝(v₀+v)×t÷2</text>
+  <text x="252" y="352" font-size="15" class="t-mute">等加速度運動</text>
+  <text x="340" y="352" font-size="15" class="t-mute">等速直線運動</text>
+  <rect class="box" x="494" y="28" width="134" height="150" rx="14"/>
+  <text x="506" y="56" font-size="17" font-weight="700">v-tグラフの読み方</text>
+  <text x="506" y="86" font-size="15" class="t-soft">・傾き＝加速度</text>
+  <text x="506" y="110" font-size="15" class="t-soft">・面積＝移動距離</text>
+  <text x="506" y="134" font-size="15" class="t-soft">・水平線＝等速</text>
+  <text x="506" y="158" font-size="15" class="t-soft">・下がる線＝減速</text>
+  <rect class="box-teal" x="494" y="196" width="134" height="158" rx="14"/>
+  <text x="506" y="226" font-size="17" font-weight="700">例：台形</text>
+  <text x="506" y="256" font-size="15" class="t-soft">v₀ + a·t = v</text>
+  <text x="506" y="284" font-size="15" class="t-soft">面積 =</text>
+  <text x="506" y="308" font-size="15" class="t-brand">(v₀+v)t / 2</text>
+  <text x="506" y="336" font-size="15" class="t-soft">= v₀t + ½at²</text>
+</svg>`
+      }
+    ],
+    ch09: [
+      {
+        id: 'ph-fig-wave', title: '横波と縦波（疎密波）のちがい',
+        caption: '横波は媒質の振動方向と波の進む向きが垂直（ロープの波）。縦波は媒質が波の進む向きと同じ方向に振動し、密な所と疎な所ができる（音）。',
+        legend: ['横波：振動 ↕ と進行 ↔ が垂直','縦波（疎密波）：振動 ↔ と進行 ↔ が同じ向き','密の部分と疎の部分が交互に現れる'],
+        svg: `<svg class="kj-svg" viewBox="0 0 640 380" role="img" aria-label="横波と縦波（疎密波）の図">
+  <defs>
+    <marker id="ph4-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-soft)"/></marker>
+    <marker id="ph4-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand)"/></marker>
+  </defs>
+  <text x="30" y="30" font-size="20" font-weight="700" class="t-brand">横波（例：ロープの波）</text>
+  <line class="dash" x1="52" y1="112" x2="596" y2="112"/>
+  <path d="M52.0,112.0 L58.0,104.9 L64.1,98.1 L70.1,91.9 L76.2,86.6 L82.2,82.4 L88.3,79.6 L94.3,78.1 L100.4,78.2 L106.4,79.8 L112.4,82.8 L118.5,87.1 L124.5,92.5 L130.6,98.8 L136.6,105.7 L142.7,112.8 L148.7,119.9 L154.8,126.6 L160.8,132.7 L166.8,137.9 L172.9,142.0 L178.9,144.7 L185.0,145.9 L191.0,145.7 L197.1,143.9 L203.1,140.8 L209.2,136.3 L215.2,130.8 L221.2,124.5 L227.3,117.6 L233.3,110.4 L239.4,103.3 L245.4,96.6 L251.5,90.6 L257.5,85.6 L263.6,81.7 L269.6,79.1 L275.6,78.0 L281.7,78.5 L287.7,80.4 L293.8,83.7 L299.8,88.2 L305.9,93.8 L311.9,100.3 L318.0,107.2 L324.0,114.4 L330.0,121.4 L336.1,128.1 L342.1,134.0 L348.2,138.9 L354.2,142.7 L360.3,145.1 L366.3,146.0 L372.4,145.4 L378.4,143.3 L384.4,139.9 L390.5,135.2 L396.5,129.5 L402.6,123.0 L408.6,116.0 L414.7,108.8 L420.7,101.8 L426.8,95.3 L432.8,89.4 L438.8,84.6 L444.9,81.0 L450.9,78.8 L457.0,78.0 L463.0,78.7 L469.1,81.0 L475.1,84.6 L481.2,89.4 L487.2,95.2 L493.2,101.8 L499.3,108.8 L505.3,115.9 L511.4,122.9 L517.4,129.4 L523.5,135.2 L529.5,139.9 L535.6,143.3 L541.6,145.4 L547.6,146.0 L553.7,145.1 L559.7,142.7 L565.8,139.0 L571.8,134.0 L577.9,128.1 L583.9,121.5 L590.0,114.4 L596.0,107.3" fill="none" stroke="var(--brand)" stroke-width="4" stroke-linecap="round"/>
+  <line x1="140" y1="112" x2="140" y2="60" stroke="var(--brand)" stroke-width="3" marker-end="url(#ph4-v)"/>
+  <line x1="140" y1="112" x2="140" y2="160" stroke="var(--brand)" stroke-width="3" marker-end="url(#ph4-v)"/>
+  <text x="152" y="74" font-size="16" class="t-brand">媒質の振動（上下）</text>
+  <line x1="330" y1="176" x2="430" y2="176" stroke="var(--ink-soft)" stroke-width="2.5" marker-end="url(#ph4-r)"/>
+  <text x="438" y="182" font-size="16" class="t-soft">波の進む向き（左右）</text>
+  <text x="30" y="212" font-size="15" class="t-mute">振動方向 ↕ と 進行方向 ↔ が垂直 → 横波</text>
+
+  <text x="30" y="248" font-size="20" font-weight="700" class="t-teal">縦波（疎密波・例：音）</text>
+  <line class="ph-dot" x1="62.6" y1="252" x2="62.6" y2="302"/>
+  <line class="ph-dot" x1="87.3" y1="252" x2="87.3" y2="302"/>
+  <line class="ph-dot" x1="108.2" y1="252" x2="108.2" y2="302"/>
+  <line class="ph-dot" x1="124.4" y1="252" x2="124.4" y2="302"/>
+  <line class="ph-dot" x1="135.8" y1="252" x2="135.8" y2="302"/>
+  <line class="ph-dot" x1="143.6" y1="252" x2="143.6" y2="302"/>
+  <line class="ph-dot" x1="149.7" y1="252" x2="149.7" y2="302"/>
+  <line class="ph-dot" x1="156.3" y1="252" x2="156.3" y2="302"/>
+  <line class="ph-dot" x1="165.6" y1="252" x2="165.6" y2="302"/>
+  <line class="ph-dot" x1="179.3" y1="252" x2="179.3" y2="302"/>
+  <line class="ph-dot" x1="197.8" y1="252" x2="197.8" y2="302"/>
+  <line class="ph-dot" x1="220.7" y1="252" x2="220.7" y2="302"/>
+  <line class="ph-dot" x1="246.6" y1="252" x2="246.6" y2="302"/>
+  <line class="ph-dot" x1="273.3" y1="252" x2="273.3" y2="302"/>
+  <line class="ph-dot" x1="298.6" y1="252" x2="298.6" y2="302"/>
+  <line class="ph-dot" x1="320.4" y1="252" x2="320.4" y2="302"/>
+  <line class="ph-dot" x1="337.5" y1="252" x2="337.5" y2="302"/>
+  <line class="ph-dot" x1="349.9" y1="252" x2="349.9" y2="302"/>
+  <line class="ph-dot" x1="358.2" y1="252" x2="358.2" y2="302"/>
+  <line class="ph-dot" x1="364.5" y1="252" x2="364.5" y2="302"/>
+  <line class="ph-dot" x1="370.8" y1="252" x2="370.8" y2="302"/>
+  <line class="ph-dot" x1="379.5" y1="252" x2="379.5" y2="302"/>
+  <line class="ph-dot" x1="392.2" y1="252" x2="392.2" y2="302"/>
+  <line class="ph-dot" x1="409.7" y1="252" x2="409.7" y2="302"/>
+  <line class="ph-dot" x1="431.9" y1="252" x2="431.9" y2="302"/>
+  <line class="ph-dot" x1="457.3" y1="252" x2="457.3" y2="302"/>
+  <line class="ph-dot" x1="484.0" y1="252" x2="484.0" y2="302"/>
+  <line class="ph-dot" x1="509.7" y1="252" x2="509.7" y2="302"/>
+  <line class="ph-dot" x1="532.4" y1="252" x2="532.4" y2="302"/>
+  <line class="ph-dot" x1="550.5" y1="252" x2="550.5" y2="302"/>
+  <line class="ph-dot" x1="563.7" y1="252" x2="563.7" y2="302"/>
+  <line class="ph-dot" x1="572.8" y1="252" x2="572.8" y2="302"/>
+  <line class="ph-dot" x1="579.3" y1="252" x2="579.3" y2="302"/>
+  <line class="ph-dot" x1="585.4" y1="252" x2="585.4" y2="302"/>
+  <text x="86" y="330" font-size="16" class="t-brand">密</text>
+  <text x="288" y="330" font-size="16" class="t-brand">密</text>
+  <text x="492" y="330" font-size="16" class="t-brand">密</text>
+  <text x="196" y="330" font-size="16" class="t-teal">疎</text>
+  <text x="404" y="330" font-size="16" class="t-teal">疎</text>
+  <line x1="54" y1="356" x2="250" y2="356" stroke="var(--ink-soft)" stroke-width="2.5" marker-end="url(#ph4-r)"/>
+  <text x="258" y="362" font-size="16" class="t-soft">媒質は左右に振動（波の進む向きと同じ）→ 縦波</text>
+</svg>`
+      }
+    ],
+    ch11: [
+      {
+        id: 'ph-fig-circuit', title: '直列回路と並列回路（合成抵抗の公式）',
+        caption: '直列は電流がどこでも同じで電圧が分かれる（R = R₁ + R₂）。並列は各抵抗に同じ電圧がかかり、電流が分かれる（1/R = 1/R₁ + 1/R₂）。',
+        legend: ['直列：R = R₁ + R₂、I は同じ、V = V₁ + V₂','並列：1/R = 1/R₁ + 1/R₂、V は同じ、I = I₁ + I₂'],
+        svg: `<svg class="kj-svg" viewBox="0 0 640 380" role="img" aria-label="直列回路と並列回路の図">
+  <text x="34" y="30" font-size="20" font-weight="700" class="t-brand">直列回路</text>
+  <text x="344" y="30" font-size="20" font-weight="700" class="t-teal">並列回路</text>
+  <!-- series -->
+  <path d="M 60 80 L 290 80 L 290 300 L 60 300 Z" fill="none" stroke="var(--ink)" stroke-width="3"/>
+  <rect class="obj" x="140" y="66" width="76" height="28" rx="6"/>
+  <text x="178" y="56" text-anchor="middle" font-size="17" class="t-warn">R₁</text>
+  <rect class="obj" x="276" y="160" width="28" height="70" rx="6"/>
+  <text x="322" y="200" text-anchor="middle" font-size="17" class="t-warn">R₂</text>
+  <line x1="60" y1="168" x2="60" y2="212" stroke="none"/>
+  <rect x="44" y="170" width="32" height="6" rx="2" fill="var(--ink)"/>
+  <rect x="50" y="186" width="20" height="6" rx="2" fill="var(--ink)"/>
+  <rect x="44" y="202" width="32" height="6" rx="2" fill="var(--ink)"/>
+  <text x="20" y="196" font-size="16" class="t-soft">V</text>
+  <text x="178" y="252" text-anchor="middle" font-size="16" class="t-soft">電流 I はどこでも同じ</text>
+  <text x="178" y="278" text-anchor="middle" font-size="16" class="t-soft">電圧は V = V₁ + V₂</text>
+  <rect class="box" x="34" y="316" width="272" height="46" rx="10"/>
+  <text x="170" y="346" text-anchor="middle" font-size="20" font-weight="700" class="t-brand">R = R₁ + R₂</text>
+
+  <!-- parallel -->
+  <path d="M 370 200 L 370 80 L 610 80" fill="none" stroke="var(--ink)" stroke-width="3" opacity="0"/>
+  <path d="M 380 300 L 380 80 L 620 80 L 620 300 L 380 300" fill="none" stroke="var(--ink)" stroke-width="3" opacity="0"/>
+  <path d="M 390 80 L 620 80" fill="none" stroke="var(--ink)" stroke-width="3"/>
+  <path d="M 390 300 L 620 300" fill="none" stroke="var(--ink)" stroke-width="3"/>
+  <path d="M 390 80 L 390 300" fill="none" stroke="var(--ink)" stroke-width="3"/>
+  <path d="M 620 80 L 620 300" fill="none" stroke="var(--ink)" stroke-width="3"/>
+  <path d="M 505 80 L 505 300" fill="none" stroke="var(--ink)" stroke-width="3"/>
+  <rect class="obj" x="467" y="66" width="76" height="28" rx="6"/>
+  <text x="505" y="54" text-anchor="middle" font-size="17" class="t-warn">R₁</text>
+  <rect class="obj" x="467" y="286" width="76" height="28" rx="6"/>
+  <text x="505" y="336" text-anchor="middle" font-size="17" class="t-warn">R₂</text>
+  <rect x="374" y="170" width="32" height="6" rx="2" fill="var(--ink)"/>
+  <rect x="380" y="186" width="20" height="6" rx="2" fill="var(--ink)"/>
+  <rect x="374" y="202" width="32" height="6" rx="2" fill="var(--ink)"/>
+  <text x="352" y="196" font-size="16" class="t-soft">V</text>
+  <text x="590" y="190" text-anchor="middle" font-size="15" class="t-soft">同じV</text>
+  <text x="505" y="196" text-anchor="middle" font-size="15" class="t-soft">I = I₁ + I₂</text>
+  <rect class="box" x="344" y="348" width="282" height="28" rx="10"/>
+  <text x="485" y="369" text-anchor="middle" font-size="18" font-weight="700" class="t-teal">1/R = 1/R₁ + 1/R₂</text>
+</svg>`
+      }
+    ]
+  };
+
+  function figureHtml(f) {
+    return `<figure class="kj-fig" id="${f.id}">
+      <div class="kj-fig-head"><span class="kj-fig-kicker">🖼 SVG図解</span><figcaption class="kj-fig-title">${esc(f.title)}</figcaption></div>
+      <div class="kj-fig-svg">${f.svg}</div>
+      ${f.legend && f.legend.length ? `<ul class="kj-fig-legend">${f.legend.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${f.caption ? `<div class="kj-fig-cap">${esc(f.caption)}</div>` : ''}
+    </figure>`;
+  }
+
+
   /* ---------- 正規化ヘルパー ---------- */
   function txt(v) { return v == null ? '' : String(v).trim(); }
   function dash(v) { const s = txt(v); return (s === '—' || s === '-' || s === '－' || s === '−') ? '' : s; }
@@ -404,6 +672,7 @@
           <span class="pill">📐 公式 ${formulas.length}</span>
           <span class="pill">✏️ 演習 ${probs.length}問</span>
           <span class="pill">⚡ クイズ ${quizN}問</span>
+          ${(CHAPTER_FIGURES[ch.id] || []).length ? `<span class="pill">🖼 図解 ${(CHAPTER_FIGURES[ch.id] || []).length}点</span>` : ''}
           ${ch.missing ? `<span class="pill">📷 ${esc(ch.missing)}</span>` : ''}
         </div>
       </div>
@@ -437,6 +706,9 @@
           ${ch.parts.length > 1 && p.pages ? `<div class="ph-part-tag">${esc(p.pages)}</div>` : ''}
           ${p.summary.split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('')}
         </div>`).join('') || '<div class="empty">まとめがありません。</div>'}
+
+        ${(CHAPTER_FIGURES[ch.id] || []).length ? `<div class="ph-subhead" id="ph-figs-${ch.id}">🖼 図解でひと目で（SVG ${(CHAPTER_FIGURES[ch.id] || []).length}点）</div>
+        <div class="ph-figs">${(CHAPTER_FIGURES[ch.id] || []).map(figureHtml).join('')}</div>` : ''}
 
         <div class="ph-subhead" id="ph-formulas">📐 公式ボックス（${formulas.length}）</div>
         <div class="ph-formula-grid">${formulas.map(formulaCardHtml).join('') || '<div class="empty">この章の公式データはありません。</div>'}</div>

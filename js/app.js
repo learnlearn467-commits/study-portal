@@ -23,6 +23,8 @@
       { id: 'data', label: 'データ', icon: '⚙', route: '#/data' }
     ];
     tb.innerHTML = items.map(it => `<a class="tab ${it.id === activePath ? 'active' : ''} ${it.soon ? 'soon' : ''}" href="${it.route}">${it.icon ? `<span aria-hidden="true">${it.icon}</span>` : ''}${UI.esc(it.label)}${it.soon ? '<span class="dot" aria-hidden="true">●</span>' : ''}</a>`).join('');
+    const act = tb.querySelector('.tab.active');
+    if (act && act.scrollIntoView) { try { act.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { } }
   }
 
   function renderSoon(main, id) {
@@ -49,12 +51,14 @@
     let active = seg;
 
     document.body.classList.remove('quiz-focus');
+    document.body.classList.remove('bb-focus');
     main.classList.remove('in-quiz');
     try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
     if (seg === 'home' || seg === '') { renderTabbar('home'); renderDashboard(main); active = 'home'; }
     else if (seg === 'idioms') { renderTabbar('idioms'); renderIdioms(main, query); }
     else if (seg === 'grammar') { renderTabbar('grammar'); renderGrammar(main, query); }
-    else if (seg === 'leap') { renderTabbar('leap'); renderLeap(main, query); }
+    else if (seg === 'bonbon') { renderTabbar('bonbon'); renderBonbon(main, Object.assign({}, query, { __route: 1 })); }
+    else if (seg === 'leap') { renderTabbar('bonbon'); renderBonbon(main, Object.assign({}, query, { __route: 1 })); active = 'bonbon'; }
     else if (seg === 'syntax') { renderTabbar('syntax'); renderSyntax(main, query); }
     else if (seg === 'kobun') { renderTabbar('kobun'); renderKobun(main, query); }
     else if (seg === 'world') { renderTabbar('world'); renderWorld(main, query); }
@@ -65,9 +69,9 @@
     else if (seg === 'data') { renderTabbar('data'); renderData(main); }
     else if (seg === 'soon') { const id = parts[1] || ''; renderTabbar(id); renderSoon(main, id); }
     else { renderTabbar('home'); renderDashboard(main); active = 'home'; }
-    if (active === 'ranking') { document.title = '🏆 ランキング・みんな｜英語学習ポータル'; return; }
+    if (active === 'ranking') { document.title = '🏆 ランキング・みんな｜Study Portal'; return; }
     const sub = APP.getSubject(active);
-    document.title = (active === 'home' ? '英語学習ポータル' : (sub ? sub.name : active) + '｜英語学習ポータル');
+    document.title = (active === 'home' ? 'Study Portal' : (sub ? sub.name : active) + '｜Study Portal');
   }
 
   function boot() {

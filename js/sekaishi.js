@@ -37,6 +37,146 @@
   const CHAPTER_BY_ID = {};
   CHAPTER_LIST.forEach(c => { CHAPTER_BY_ID[c.id] = c; });
 
+  /* ---------- 図解（歴史地図3枚・年表SVG2点） ----------
+     地図は Wikimedia Commons のフリーライセンス画像（すべて HTTP 200 とライセンスを確認済み）。
+     出典リンク・ライセンスを図の下に明記する。 */
+  const CHAPTER_FIGURES = {
+    ch1: [
+      { type: 'map', id: 'ws-map-rome', title: '歴史地図① ローマ帝国の最大版図（117年・トラヤヌス帝のとき）', src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Roman_Empire_Trajan_117AD.png/1280px-Roman_Empire_Trajan_117AD.png', alt: 'ローマ帝国とその属国の地図（117年）', w: 1280, h: 815, caption: '赤がローマ帝国本土、ピンクが属国。地中海全体を「われらの海（マレ・ノストルム）」と呼ぶほどに広がった。', license: 'CC BY-SA 3.0', author: 'Tataryn', page: 'https://commons.wikimedia.org/wiki/File:Roman_Empire_Trajan_117AD.png', original: 'https://upload.wikimedia.org/wikipedia/commons/0/00/Roman_Empire_Trajan_117AD.png' },
+      { type: 'svg', id: 'ws-tl-ch1', title: '年表① 古代地中海世界 → ローマの流れ', caption: 'エジプト・メソポタミアの文明から、ポリス・ヘレニズムを経てローマ帝国へ。年号の並びごと覚える。', legend: ['BC3000頃 エジプト・メソポタミア文明 → BC8〜6c ポリス成立 → BC5c ペルシア戦争・アテネ民主政','BC4c アレクサンドロス東方遠征 → BC3〜1c ローマ共和政・ポエニ戦争 → BC27 帝政開始 → 395 東西分裂 → 476 西ローマ滅亡'], svg: `<svg class="kj-svg" viewBox="0 0 640 300" role="img" aria-label="古代地中海世界・ローマの年表タイムライン">
+  <defs>
+    <marker id="ws1-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand)"/></marker>
+  </defs>
+  <line x1="24" y1="146" x2="616" y2="146" stroke="var(--brand)" stroke-width="4" marker-end="url(#ws1-a)"/>
+  <circle cx="92" cy="146" r="8" fill="var(--brand)"/>
+  <text x="92" y="122" text-anchor="middle" font-size="16" font-weight="700" class="t-brand">BC3000頃</text>
+  <text x="92" y="176" text-anchor="middle" font-size="15">エジプト・</text>
+  <text x="92" y="196" text-anchor="middle" font-size="15">メソポタミア</text>
+  <text x="92" y="216" text-anchor="middle" font-size="15">文明の誕生</text>
+
+  <circle cx="176" cy="146" r="8" fill="var(--brand)"/>
+  <text x="176" y="122" text-anchor="middle" font-size="16" font-weight="700" class="t-brand">BC8〜6c</text>
+  <text x="176" y="176" text-anchor="middle" font-size="15">ポリス成立・</text>
+  <text x="176" y="196" text-anchor="middle" font-size="15">ギリシア植民</text>
+
+  <circle cx="262" cy="146" r="8" fill="var(--brand)"/>
+  <text x="262" y="122" text-anchor="middle" font-size="16" font-weight="700" class="t-brand">BC5c</text>
+  <text x="262" y="176" text-anchor="middle" font-size="15">ペルシア戦争・</text>
+  <text x="262" y="196" text-anchor="middle" font-size="15">アテネ民主政</text>
+
+  <circle cx="350" cy="146" r="8" fill="var(--brand)"/>
+  <text x="350" y="122" text-anchor="middle" font-size="16" font-weight="700" class="t-brand">BC4c</text>
+  <text x="350" y="176" text-anchor="middle" font-size="15">アレクサンドロス</text>
+  <text x="350" y="196" text-anchor="middle" font-size="15">東方遠征</text>
+
+  <circle cx="436" cy="146" r="8" fill="var(--brand)"/>
+  <text x="436" y="122" text-anchor="middle" font-size="16" font-weight="700" class="t-brand">BC3〜1c</text>
+  <text x="436" y="176" text-anchor="middle" font-size="15">ローマ共和政・</text>
+  <text x="436" y="196" text-anchor="middle" font-size="15">ポエニ戦争</text>
+
+  <circle cx="520" cy="146" r="8" fill="var(--brand)"/>
+  <text x="520" y="122" text-anchor="middle" font-size="16" font-weight="700" class="t-brand">BC27</text>
+  <text x="520" y="176" text-anchor="middle" font-size="15">ローマ帝政</text>
+  <text x="520" y="196" text-anchor="middle" font-size="15">（初代アウグストゥス）</text>
+
+  <circle cx="590" cy="146" r="8" fill="var(--brand)"/>
+  <text x="590" y="122" text-anchor="middle" font-size="16" font-weight="700" class="t-brand">395 / 476</text>
+  <text x="590" y="176" text-anchor="middle" font-size="15">東西分裂 →</text>
+  <text x="590" y="196" text-anchor="middle" font-size="15">西ローマ滅亡</text>
+
+  <rect class="box-teal" x="24" y="244" width="592" height="40" rx="10"/>
+  <text x="320" y="270" text-anchor="middle" font-size="15" class="t-teal">地中海世界 → ヘレニズム → ローマへ、文明の中心が東から西へ移っていく</text>
+</svg>` }
+    ],
+    ch2: [
+      { type: 'map', id: 'ws-map-silk', title: '歴史地図② 1世紀のシルクロードとユーラシアの交易路', src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Silk_Road_in_the_I_century_AD_-_en.svg/1280px-Silk_Road_in_the_I_century_AD_-_en.svg.png', alt: '1世紀頃のシルクロード交易路の地図', w: 1280, h: 752, caption: '漢の武帝の時代に張騫が西域へ派遣され、シルクロードが開かれた。中国の絹が地中海世界へ運ばれる。', license: 'CC BY-SA 4.0', author: 'Kaidor', page: 'https://commons.wikimedia.org/wiki/File:Silk_Road_in_the_I_century_AD_-_en.svg', original: 'https://upload.wikimedia.org/wikipedia/commons/3/37/Silk_Road_in_the_I_century_AD_-_en.svg' },
+      { type: 'svg', id: 'ws-tl-ch2', title: '年表② 中国王朝の交替（殷 → 清）', caption: '殷周秦漢・隋唐宋元明清の順を、時代の特色とセットでたどる。', legend: ['殷周秦漢 → 隋唐宋元明清 の順番で覚える','秦＝初の統一王朝（始皇帝）／漢＝武帝・シルクロード／唐＝長安・律令制／宋＝文治主義／元＝フビライ／明＝洪武帝／清＝満洲族'], svg: `<svg class="kj-svg" viewBox="0 0 640 320" role="img" aria-label="中国王朝の交替タイムライン（殷から清まで）">
+  <defs>
+    <marker id="ws2-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand-2)"/></marker>
+  </defs>
+  <line x1="20" y1="44" x2="620" y2="44" stroke="var(--brand-2)" stroke-width="3" marker-end="url(#ws2-a)"/>
+  <rect class="box" x="14" y="62" width="82" height="92" rx="10"/>
+  <text x="55" y="88" text-anchor="middle" font-size="19" font-weight="800" class="t-brand">殷</text>
+  <text x="55" y="110" text-anchor="middle" font-size="12" class="t-mute">BC17〜11c</text>
+  <text x="55" y="132" text-anchor="middle" font-size="12">甲骨文字</text>
+  <rect class="box" x="102" y="62" width="82" height="92" rx="10"/>
+  <text x="143" y="88" text-anchor="middle" font-size="19" font-weight="800" class="t-brand">周</text>
+  <text x="143" y="110" text-anchor="middle" font-size="12" class="t-mute">BC11〜3c</text>
+  <text x="143" y="132" text-anchor="middle" font-size="12">孔子・諸子</text>
+  <rect class="box" x="190" y="62" width="82" height="92" rx="10"/>
+  <text x="231" y="88" text-anchor="middle" font-size="19" font-weight="800" class="t-brand">秦</text>
+  <text x="231" y="110" text-anchor="middle" font-size="12" class="t-mute">BC221〜206</text>
+  <text x="231" y="132" text-anchor="middle" font-size="12">始皇帝・統一</text>
+  <rect class="box-teal" x="278" y="62" width="82" height="92" rx="10"/>
+  <text x="319" y="88" text-anchor="middle" font-size="19" font-weight="800" class="t-teal">漢</text>
+  <text x="319" y="110" text-anchor="middle" font-size="12" class="t-mute">BC202〜220</text>
+  <text x="319" y="132" text-anchor="middle" font-size="12">武帝・シルクロード</text>
+  <rect class="box" x="366" y="62" width="82" height="92" rx="10"/>
+  <text x="407" y="88" text-anchor="middle" font-size="16" font-weight="800" class="t-brand">魏晋南北朝</text>
+  <text x="407" y="110" text-anchor="middle" font-size="12" class="t-mute">220〜589</text>
+  <text x="407" y="132" text-anchor="middle" font-size="12">分裂・民族移動</text>
+  <rect class="box" x="454" y="62" width="82" height="92" rx="10"/>
+  <text x="495" y="88" text-anchor="middle" font-size="19" font-weight="800" class="t-brand">隋</text>
+  <text x="495" y="110" text-anchor="middle" font-size="12" class="t-mute">581〜618</text>
+  <text x="495" y="132" text-anchor="middle" font-size="12">科挙・大運河</text>
+  <rect class="box-teal" x="542" y="62" width="82" height="92" rx="10"/>
+  <text x="583" y="88" text-anchor="middle" font-size="19" font-weight="800" class="t-teal">唐</text>
+  <text x="583" y="110" text-anchor="middle" font-size="12" class="t-mute">618〜907</text>
+  <text x="583" y="132" text-anchor="middle" font-size="12">長安・律令</text>
+
+  <rect class="box" x="30" y="174" width="100" height="86" rx="10"/>
+  <text x="80" y="200" text-anchor="middle" font-size="19" font-weight="800" class="t-brand">宋</text>
+  <text x="80" y="222" text-anchor="middle" font-size="12" class="t-mute">960〜1279</text>
+  <text x="80" y="244" text-anchor="middle" font-size="12">文治主義・経済</text>
+  <rect class="box" x="160" y="174" width="100" height="86" rx="10"/>
+  <text x="210" y="200" text-anchor="middle" font-size="19" font-weight="800" class="t-brand">元</text>
+  <text x="210" y="222" text-anchor="middle" font-size="12" class="t-mute">1271〜1368</text>
+  <text x="210" y="244" text-anchor="middle" font-size="12">モンゴル・フビライ</text>
+  <rect class="box-teal" x="290" y="174" width="100" height="86" rx="10"/>
+  <text x="340" y="200" text-anchor="middle" font-size="19" font-weight="800" class="t-teal">明</text>
+  <text x="340" y="222" text-anchor="middle" font-size="12" class="t-mute">1368〜1644</text>
+  <text x="340" y="244" text-anchor="middle" font-size="12">洪武帝・鄭和</text>
+  <rect class="box" x="420" y="174" width="100" height="86" rx="10"/>
+  <text x="470" y="200" text-anchor="middle" font-size="19" font-weight="800" class="t-brand">清</text>
+  <text x="470" y="222" text-anchor="middle" font-size="12" class="t-mute">1636〜1912</text>
+  <text x="470" y="244" text-anchor="middle" font-size="12">満洲族・康煕帝</text>
+  <rect class="box-warn" x="540" y="174" width="88" height="86" rx="10"/>
+  <text x="584" y="206" text-anchor="middle" font-size="14" font-weight="800" class="t-warn">覚え方</text>
+  <text x="584" y="230" text-anchor="middle" font-size="12">殷周秦漢</text>
+  <text x="584" y="248" text-anchor="middle" font-size="12">隋唐宋元明清</text>
+
+  <rect class="box-teal" x="30" y="276" width="598" height="36" rx="10"/>
+  <text x="329" y="300" text-anchor="middle" font-size="14" class="t-teal">黄河・長江流域に生まれた文明 → 秦の統一 → 漢・唐の世界帝国 → 宋・元・明・清へ</text>
+</svg>` }
+    ],
+    ch3: [
+      { type: 'map', id: 'ws-map-europe814', title: '歴史地図③ 814年のヨーロッパ（フランク王国のカロリング朝）', src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Europe_814.jpg/1280px-Europe_814.jpg', alt: '814年頃のヨーロッパ地図（フランク王国・ビザンツ帝国など）', w: 1280, h: 1009, caption: 'カール大帝が治めたフランク王国が西ヨーロッパの大半を覆う。816年の大帝の死後、843年のヴェルダン条約で国は3つに分裂する。', license: 'Public domain', author: 'Charles Colbeck（歴史地図）', page: 'https://commons.wikimedia.org/wiki/File:Europe_814.jpg', original: 'https://upload.wikimedia.org/wikipedia/commons/7/76/Europe_814.jpg' }
+    ]
+  };
+
+  function histFigureHtml(f) {
+    if (f.type === 'map') {
+      return `<figure class="hist-fig" id="${f.id}">
+        <div class="kj-fig-head"><span class="kj-fig-kicker">🗺 歴史地図</span><figcaption class="kj-fig-title">${esc(f.title)}</figcaption></div>
+        <div class="hist-map-wrap"><img class="hist-map-img" src="${f.src}" alt="${esc(f.alt)}" width="${f.w}" height="${f.h}" loading="lazy" decoding="async"></div>
+        ${f.caption ? `<div class="hist-cap">${esc(f.caption)}</div>` : ''}
+        <div class="hist-map-meta">
+          <span class="lic">${esc(f.license)}</span>
+          <span>作者：${esc(f.author)}</span>
+          <span>出典：<a href="${f.page}" target="_blank" rel="noopener noreferrer">Wikimedia Commons「${esc(f.title.replace(/^歴史地図[①②③]\s*/, ''))}」</a></span>
+          <span><a href="${f.original}" target="_blank" rel="noopener noreferrer">元画像（高解像度）</a></span>
+        </div>
+      </figure>`;
+    }
+    return `<figure class="hist-fig" id="${f.id}">
+      <div class="kj-fig-head"><span class="kj-fig-kicker">🖼 SVG図解</span><figcaption class="kj-fig-title">${esc(f.title)}</figcaption></div>
+      <div class="kj-fig-svg">${f.svg}</div>
+      ${f.legend && f.legend.length ? `<ul class="kj-fig-legend">${f.legend.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${f.caption ? `<div class="kj-fig-cap">${esc(f.caption)}</div>` : ''}
+    </figure>`;
+  }
+
+
   /* 章ごとのテーマ表示順（slug） */
   const THEME_ORDER = {
     ch1: ['t1', 't2', 't3', 't4', 't5'],
@@ -405,6 +545,7 @@
           <span class="pill">🔤 ${chTerms}語句</span>
           <span class="pill">⚡ ${chQuiz}問</span>
           <span class="pill">📄 ${esc(ch.pages)}</span>
+          ${(CHAPTER_FIGURES[ch.id] || []).length ? `<span class="pill">🖼 地図・年表 ${(CHAPTER_FIGURES[ch.id] || []).length}点</span>` : ''}
         </div>
       </div>
 
@@ -422,6 +563,9 @@
           </div>
         </div>
       </div>
+
+      ${(CHAPTER_FIGURES[ch.id] || []).length ? `<div class="section-head-row" id="ws-figs-${ch.id}" style="margin-top:8px"><h2 class="section-title" style="font-size:18px">🖼 図解でひと目で（歴史地図・年表）</h2><span class="section-sub">${(CHAPTER_FIGURES[ch.id] || []).length}点</span></div>
+      <div class="hist-figs">${(CHAPTER_FIGURES[ch.id] || []).map(histFigureHtml).join('')}</div>` : ''}
 
       ${g ? renderThemeBlock(g) : '<div class="empty">この章のテーマがありません。</div>'}
 

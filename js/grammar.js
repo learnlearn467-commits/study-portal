@@ -186,6 +186,56 @@
       ${rs.map(r => ruleNoteHtml(r)).join('')}`;
   }
 
+  /* ---------- SVG図解（時制タイムライン） ---------- */
+  const GRAMMAR_FIG_TENSE = `<svg class="kj-svg" viewBox="0 0 640 400" role="img" aria-label="英語の時制タイムライン（現在・過去・未来と完了形・進行形）">
+  <defs>
+    <marker id="gr1-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand)"/></marker>
+    <marker id="gr1-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand-2)"/></marker>
+  </defs>
+  <line x1="24" y1="168" x2="616" y2="168" stroke="var(--brand)" stroke-width="3.5" marker-end="url(#gr1-r)"/>
+  <line class="dash" x1="320" y1="36" x2="320" y2="352"/>
+  <circle cx="112" cy="168" r="7" fill="var(--brand)"/>
+  <circle cx="320" cy="168" r="7" fill="var(--brand)"/>
+  <circle cx="526" cy="168" r="7" fill="var(--brand)"/>
+  <text x="112" y="196" text-anchor="middle" font-size="19" font-weight="700" class="t-brand">過去</text>
+  <text x="320" y="196" text-anchor="middle" font-size="19" font-weight="700" class="t-brand">現在</text>
+  <text x="526" y="196" text-anchor="middle" font-size="19" font-weight="700" class="t-brand">未来</text>
+
+  <rect class="box" x="28" y="42" width="168" height="76" rx="12"/>
+  <text x="112" y="70" text-anchor="middle" font-size="18" font-weight="700">過去形</text>
+  <text x="112" y="96" text-anchor="middle" font-size="19" class="t-brand">did / was</text>
+  <rect class="box-teal" x="232" y="42" width="176" height="76" rx="12"/>
+  <text x="320" y="70" text-anchor="middle" font-size="18" font-weight="700">現在形</text>
+  <text x="320" y="96" text-anchor="middle" font-size="19" class="t-teal">do / does</text>
+  <rect class="box" x="440" y="42" width="172" height="76" rx="12"/>
+  <text x="526" y="70" text-anchor="middle" font-size="18" font-weight="700">未来形</text>
+  <text x="526" y="96" text-anchor="middle" font-size="19" class="t-brand">will do</text>
+
+  <rect class="box-brand" x="28" y="222" width="168" height="72" rx="12"/>
+  <text x="112" y="250" text-anchor="middle" font-size="17" font-weight="700" class="t-brand">過去完了</text>
+  <text x="112" y="274" text-anchor="middle" font-size="16">had done</text>
+  <text x="112" y="290" text-anchor="middle" font-size="12" class="t-mute">過去のある時点より前</text>
+  <rect class="box-teal" x="232" y="222" width="176" height="72" rx="12"/>
+  <text x="320" y="250" text-anchor="middle" font-size="17" font-weight="700" class="t-teal">現在完了</text>
+  <text x="320" y="274" text-anchor="middle" font-size="16">have done</text>
+  <text x="320" y="290" text-anchor="middle" font-size="12" class="t-mute">過去と今をつなぐ</text>
+  <rect class="box-brand" x="440" y="222" width="172" height="72" rx="12"/>
+  <text x="526" y="250" text-anchor="middle" font-size="17" font-weight="700" class="t-brand">未来完了</text>
+  <text x="526" y="274" text-anchor="middle" font-size="16">will have done</text>
+  <text x="526" y="290" text-anchor="middle" font-size="12" class="t-mute">未来のある時点までに完了</text>
+
+  <path d="M 108 214 C 180 200, 250 200, 312 216" fill="none" stroke="var(--brand-2)" stroke-width="3" stroke-dasharray="5 4" marker-end="url(#gr1-b)"/>
+  <text x="210" y="212" text-anchor="middle" font-size="12" class="t-teal">過去 → 今</text>
+
+  <rect class="box-good" x="28" y="310" width="384" height="74" rx="12"/>
+  <text x="44" y="338" font-size="16" font-weight="700" class="t-good">進行形：be + doing（その時点で進行中）</text>
+  <text x="44" y="362" font-size="15" class="t-soft">I am reading now. ／ I was reading then.</text>
+  <rect class="box-warn" x="424" y="310" width="188" height="74" rx="12"/>
+  <text x="438" y="338" font-size="16" font-weight="700" class="t-warn">完了進行形</text>
+  <text x="438" y="362" font-size="16" class="t-soft">have been doing</text>
+  <text x="438" y="380" font-size="12" class="t-mute">ずっと続いている</text>
+</svg>`;
+
   function guideHtml() {
     const ch = state.guideCh;
     const c = G.chapters[ch];
@@ -205,8 +255,19 @@
           <span class="pill">📏 ルール ${rs.length}</span>
           <span class="pill">✏️ 基本例文 ${es.length}</span>
           <span class="pill">📖 講義ノートで流し読み</span>
+          <span class="pill">🖼 時制タイムライン図解</span>
         </div>
       </div>
+
+      <figure class="kj-fig en-fig" id="gr-fig-tense">
+        <div class="kj-fig-head"><span class="kj-fig-kicker">🖼 SVG図解</span><figcaption class="kj-fig-title">時制タイムライン — 過去・現在・未来と完了形／進行形</figcaption></div>
+        <div class="kj-fig-svg">${GRAMMAR_FIG_TENSE}</div>
+        <ul class="kj-fig-legend">
+          <li>基本時制：過去形 did ／ 現在形 do(does) ／ 未来形 will do</li>
+          <li>完了形：had done（過去完了）／ have done（現在完了＝過去と今をつなぐ）／ will have done（未来完了）</li>
+          <li>進行形：be + doing（その時点で進行中）／完了進行形：have been doing（ずっと続いている）</li>
+        </ul>
+      </figure>
 
       <section class="lecture-block">
         <h3>🎯 この章で問われること（阪大・共テ）</h3>
