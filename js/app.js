@@ -58,9 +58,11 @@
     else if (seg === 'syntax') { renderTabbar('syntax'); renderSyntax(main, query); }
     else if (seg === 'kobun') { renderTabbar('kobun'); renderKobun(main, query); }
     else if (seg === 'checklist') { renderTabbar('checklist'); renderChecklist(main); }
+    else if (seg === 'ranking') { renderTabbar('home'); if (typeof renderRanking === 'function') renderRanking(main, query); active = 'ranking'; }
     else if (seg === 'data') { renderTabbar('data'); renderData(main); }
     else if (seg === 'soon') { const id = parts[1] || ''; renderTabbar(id); renderSoon(main, id); }
     else { renderTabbar('home'); renderDashboard(main); active = 'home'; }
+    if (active === 'ranking') { document.title = '🏆 ランキング・みんな｜英語学習ポータル'; return; }
     const sub = APP.getSubject(active);
     document.title = (active === 'home' ? '英語学習ポータル' : (sub ? sub.name : active) + '｜英語学習ポータル');
   }

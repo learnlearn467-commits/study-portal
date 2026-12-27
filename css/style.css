@@ -680,3 +680,98 @@ ol, ul{padding-left:1.3em}
   .kb-filters .field{flex:1 1 100%}
 }
 @media (max-width:560px){ .page-head h1.kb-h1{font-size:21px; line-height:1.4} }
+
+/* ---------- 🏆 ランキング・みんな（合い言葉制・ニックネーム） ---------- */
+.rk-home-card{display:flex; align-items:center; gap:14px; margin-top:16px; padding:14px 18px; border-radius:18px; background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--surface)),var(--surface) 72%); border:1px solid var(--line); box-shadow:var(--shadow-sm); color:var(--ink); transition:border-color .12s, transform .12s}
+.rk-home-card:hover{border-color:var(--brand); transform:translateY(-1px); text-decoration:none}
+.rk-home-ic{flex:0 0 auto; width:46px; height:46px; display:grid; place-items:center; font-size:24px; border-radius:14px; background:var(--brand-soft)}
+.rk-home-tx{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; line-height:1.4}
+.rk-home-tx b{font-size:15.5px; font-weight:800; color:var(--ink)}
+.rk-home-tx small{font-size:12px; color:var(--ink-soft)}
+.rk-home-go{flex:0 0 auto; font-size:12.5px; font-weight:800; color:var(--brand-600); white-space:nowrap}
+
+.rk-join{max-width:640px; margin:0 auto}
+.rk-join .field{margin-top:14px}
+.rk-join-hero{display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:16px; background:var(--brand-soft); margin-bottom:4px}
+.rk-join-ic{font-size:28px; line-height:1; flex:0 0 auto}
+.rk-join-hero b{display:block; font-size:15px; color:var(--ink)}
+.rk-join-hero p{margin-top:3px; line-height:1.7}
+.rk-hint{margin-top:6px; line-height:1.7}
+.rk-emoji-field{display:flex; flex-direction:column; gap:6px; margin-top:14px; font-size:12.5px; font-weight:700; color:var(--ink-soft)}
+.rk-emoji-chips{gap:8px}
+.rk-emoji-chip{font-size:19px; padding:6px 12px; line-height:1.2}
+.rk-emoji-chip.active{background:var(--brand); border-color:var(--brand); color:#fff}
+.rk-err{margin-top:10px; padding:9px 12px; border-radius:10px; background:var(--bad-soft); color:var(--bad); font-size:13px; font-weight:700; line-height:1.6}
+.rk-local-note{margin-top:12px; padding:9px 12px; border-radius:10px; background:var(--warn-soft); color:var(--warn); line-height:1.7}
+
+.rk-room{padding:18px 20px}
+.rk-room-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap}
+.rk-room-kicker{font-size:11px; font-weight:800; letter-spacing:.05em; color:var(--ink-mute)}
+.rk-room-code{font-size:20px; font-weight:800; color:var(--brand-600); line-height:1.4; word-break:break-word}
+.rk-sync{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; padding:5px 11px; border-radius:999px; background:var(--bg-soft); color:var(--ink-soft); white-space:nowrap}
+.rk-sync.ok{background:var(--good-soft); color:var(--good)}
+.rk-sync.syncing{background:var(--brand-soft); color:var(--brand-600)}
+.rk-sync.err,.rk-sync.local{background:var(--warn-soft); color:var(--warn)}
+.rk-room-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+
+.rk-panel{margin-top:14px; padding:14px 16px; border-radius:16px; background:var(--surface-2); border:1px solid var(--line)}
+.rk-panel-danger{background:var(--bad-soft); border-color:color-mix(in srgb,var(--bad) 30%, var(--line))}
+.rk-panel-title{font-size:14px; font-weight:800; color:var(--ink); margin-bottom:8px}
+.rk-panel .field{margin-top:8px}
+.rk-panel p.small{line-height:1.75; color:var(--ink-soft)}
+
+.rk-me{margin-top:14px; padding:14px 18px; border-radius:18px; background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow-sm)}
+.rk-me-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.rk-emoji-lg{font-size:22px; line-height:1}
+.rk-me-head b{font-size:15.5px}
+.rk-me-tag{font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--brand); color:#fff}
+.rk-me-sub{margin-left:auto; font-weight:600}
+.rk-me-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:10px}
+.rk-me-cell{display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 4px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line)}
+.rk-me-cell b{font-size:17px; font-weight:800; color:var(--ink)}
+.rk-me-cell small{font-size:10.5px; color:var(--ink-mute); font-weight:700}
+
+.rk-tabs{display:flex; flex-wrap:wrap; gap:2px; margin-top:16px; width:100%; justify-content:flex-start}
+.rk-tabs button{padding:8px 12px; font-size:13px; white-space:nowrap}
+.rk-subj-chips{margin-top:10px}
+
+.rk-board{margin-top:12px; padding:16px 18px}
+.rk-board-head{display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+.rk-board-head b{font-size:15px}
+.rk-row{display:flex; align-items:center; gap:10px; padding:11px 10px; border-radius:14px; border-bottom:1px dashed var(--line)}
+.rk-row:last-child{border-bottom:none}
+.rk-row.top{background:var(--surface-2)}
+.rk-row.top-1{background:linear-gradient(90deg,color-mix(in srgb,var(--warn) 16%,var(--surface)),var(--surface) 80%)}
+.rk-row.self{border:1.5px solid var(--brand); background:var(--brand-soft)}
+.rk-row.dim{opacity:.72}
+.rk-rank{flex:0 0 auto; min-width:30px; text-align:center; font-size:16px; font-weight:800; color:var(--ink-soft)}
+.rk-row.top .rk-rank{font-size:20px}
+.rk-row-emoji{flex:0 0 auto; font-size:20px; line-height:1}
+.rk-row-name{flex:1 1 auto; min-width:0; font-size:14.5px; font-weight:700; color:var(--ink); word-break:break-word; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.rk-you{font-size:10px; font-weight:800; padding:1px 7px; border-radius:999px; background:var(--brand); color:#fff}
+.rk-local-tag{font-size:10px; font-weight:800; padding:1px 7px; border-radius:999px; background:var(--warn-soft); color:var(--warn); border:1px solid color-mix(in srgb,var(--warn) 30%, transparent)}
+.rk-row-val{flex:0 0 auto; text-align:right; line-height:1.2}
+.rk-row-val b{font-size:18px; font-weight:800; color:var(--ink)}
+.rk-row-val small{margin-left:2px; font-size:11.5px; color:var(--ink-soft); font-weight:700}
+.rk-row-sub{display:block; font-size:10.5px; color:var(--ink-mute); font-weight:700}
+.rk-unranked-title{margin:14px 0 4px; font-size:11.5px; font-weight:800; color:var(--ink-mute)}
+.rk-alone{margin-top:10px; line-height:1.7}
+.rk-note{margin-top:10px; line-height:1.7}
+
+@media (max-width:560px){
+  .rk-home-card{padding:12px 14px; gap:11px}
+  .rk-home-ic{width:40px; height:40px; font-size:21px}
+  .rk-home-tx b{font-size:14.5px}
+  .rk-room{padding:15px 15px}
+  .rk-room-code{font-size:18px}
+  .rk-room-actions .btn{flex:1 1 auto; min-width:calc(50% - 4px)}
+  .rk-me{padding:12px 14px}
+  .rk-me-sub{margin-left:0; flex-basis:100%}
+  .rk-me-cell b{font-size:15.5px}
+  .rk-tabs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px}
+  .rk-tabs button{padding:8px 4px; font-size:12px}
+  .rk-board{padding:14px 12px}
+  .rk-row{padding:10px 8px; gap:8px}
+  .rk-row-name{font-size:13.5px}
+  .rk-row-val b{font-size:16.5px}
+}

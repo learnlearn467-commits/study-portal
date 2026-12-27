@@ -100,6 +100,18 @@
     </div>`;
   }
 
+  function rankingCard() {
+    const room = (window.RankingUI && typeof RankingUI.activeRoom === 'function') ? RankingUI.activeRoom() : null;
+    return `<a class="rk-home-card" href="#/ranking" aria-label="ランキング・みんなを開く">
+      <span class="rk-home-ic" aria-hidden="true">🏆</span>
+      <span class="rk-home-tx">
+        <b>ランキング・みんな</b>
+        <small>${room ? `合い言葉「${UI.esc(room.code)}」で参加中 — 順位を見る` : '合い言葉を共有した友だちと、学習の記録をゆるくくらべる'}</small>
+      </span>
+      <span class="rk-home-go" aria-hidden="true">開く →</span>
+    </a>`;
+  }
+
   function render(main) {
     const st = APP.state();
     const today = APP.todayAnswered();
@@ -132,6 +144,8 @@
         <div class="row" style="margin-top:6px">${today >= goal ? '<span>✅ 今日の目標クリア！</span>' : `<span>あと ${goal - today} 問でクリア</span>`}<span>${pct}%</span></div>
       </div>
     </section>
+
+    ${rankingCard()}
 
     <div class="sec-title"><h2>📚 教科を選ぶ</h2><span class="small muted">📖 マジ講義でじっくり読む ／ ⚡ クイズで解いて確認</span></div>
     <div class="subject-grid">

@@ -36,6 +36,8 @@ english-study-portal/
 │   ├── syntax.js         マジ講義（概念ミニ講義・樹形図・用語集）・クイズ
 │   ├── checklist.js      試験・学習チェックリスト（追加・編集・削除）
 │   ├── data.js           データタブ（エクスポート/インポート/リセット/目標/テーマ）
+│   ├── firebase-config.js Firebase 公開設定（firebaseConfig）＋匿名認証/Firestore 接続＋SHA-256
+│   ├── ranking.js        🏆 ランキング・みんな（合い言葉制・ニックネーム）
 │   └── app.js            ハッシュルーター・タブバー
 ├── data/
 │   ├── leap.js           window.LEAP_DATA（2,300語）
@@ -83,6 +85,28 @@ english-study-portal/
   3. `index.html` に `<script>` を2行追加し、`app.js` のルーターに `else if (seg === 'kobun') renderKobun(main, query)` を1行足す。
   4. `store.js` の `SUBJECTS` で該当教科を `status:'active'`、`route:'#/kobun'`、`desc` を更新する。
 - 進行状況の保存先も `state.stats['kobun']` / `state.wrong['kobun']` と教科IDで自動的に分かれる。
+
+## 🏆 ランキング・みんな（合い言葉制・Firebase）
+
+- ホームの「🏆 ランキング・みんな」カード、または `#/ranking` から開きます。
+- **参加**：ニックネーム（1〜20文字）・アイコン絵文字（10個から1つ）・合い言葉（4〜24文字、英数字／ひらがな／漢字など）を入れるだけ。ログイン画面はありません（Firebase の匿名認証を自動発行）。
+- **送るデータ**：ニックネーム・絵文字・学習の集計数字（総回答数・正解数・今週の回答数・連続日数・教科別の回答数と正解数）・最終学習日時のみ。メールアドレス・端末情報・個人情報は一切送りません。
+- **合い言葉の扱い**：前後の空白を除き、NFKC 正規化・小文字化・空白除去したうえで SHA-256 ハッシュ（64桁 hex）を計算し、それを Firestore のルームID（`rooms/{roomId}/members/{匿名uid}`）にしています。合い言葉そのものはクラウドに送りません（端末内の localStorage にだけ保存）。
+- **ランキングの種類**：総回答数／今週の回答数（月曜はじまり）／連続学習日数（ストリーク）／正答率（10問以上回答した人だけが順位対象）／教科別（イディオム・文法・LEAP・統語論・古文）。1〜3位はメダル、自分の行はハイライト。
+- **同期**：クイズ・カードで1問答えるたびに、2.5秒のデバウンス付きで自動送信。ページを開いたときと「🔄 今すぐ同期」でも送信。ルーム切替（複数ルームに参加可）・プロフィール編集・退室（クラウドの自分の記録を削除）に対応。
+- **オフライン / `file://`**：Firebase SDK は CDN から必要時のみ動的 import。読み込めないときは「ローカル専用モード」で自分の記録だけ表示し、エラーで落ちません（クラウド同期は https の公開ページで有効）。
+- **Firebase 側の設定（無料 Spark プラン）**：
+  - プロジェクト `ryota-study-portal`（Google Analytics・Gemini オフ）
+  - Cloud Firestore（Standard エディション、`asia-northeast1` 東京、本番ルール）
+  - Authentication：匿名（Anonymous）のみ有効。承認済みドメインに `learnlearn467-commits.github.io` を追加
+  - Web アプリ `study-portal-web` の公開 `firebaseConfig` を `js/firebase-config.js` に記載（apiKey はクライアント公開前提の識別子。秘密鍵・サービスアカウント JSON は作成・保存しません）
+- **セキュリティルール概要**（Firestore → ルール）：
+  - `rooms/{roomId}/members/{memberId}` のみ許可（それ以外は既定で拒否）
+  - 読み取り：匿名認証済みの人のみ
+  - 作成・更新：`request.auth.uid == memberId`（本人のドキュメントのみ）かつ `roomId` が 64桁 hex（SHA-256）形式、かつ本文のフィールドを厳格に検証（`keys().hasOnly([...])`、ニックネーム1〜20文字、絵文字1〜8文字、各数値は 0〜上限の整数、`subjects` は5教科のみ・`correct <= answered`）
+  - 削除：本人のみ（退室ボタン）
+- **無料枠メモ（Spark）**：Firestore は 1日あたり読み取り 5万回・書き込み 2万回・削除 2万回、保存 1GiB、ネットワーク 10GiB/月まで無料。参加者は1人1ドキュメント（数百バイト）なので、友人同士の利用ではまず無料枠に収まります。課金（Blaze）へのアップグレードは不要・未設定です。
+- **ランキング設定の保存先**：学習状態（`esp_state_v1`）とは別に `esp_ranking_v1` へ保存（既存の進捗・クイズ機能には触れません）。
 
 ## 読み取りに関する注意（推測と確定の区別）
 
