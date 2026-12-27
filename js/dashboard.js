@@ -40,6 +40,11 @@
       lecture: ['#/physics?tab=lecture', '📖 マジ講義'],
       quiz: ['#/physics?tab=quiz', '⚡ クイズ'],
       subs: [['#/physics?tab=card', '🃏 公式カード'], ['#/physics?tab=list', '🔍 演習・公式検索']]
+    },
+    civics: {
+      lecture: ['#/civics?tab=lecture', '📖 マジ講義'],
+      quiz: ['#/civics?tab=quiz', '⚡ クイズ'],
+      subs: [['#/civics?tab=list', '🔍 用語・判例検索']]
     }
   };
 
@@ -95,6 +100,17 @@
           if (q) label = q.question.slice(0, 18);
           else if (f) label = '📐 ' + f.name;
           else if (p) label = p.label + (p.title ? ' ' + p.title : '');
+          else label = id;
+        } else label = id;
+      } else if (subjectId === 'civics') {
+        const kd = window.KOKYO_DATA;
+        if (kd) {
+          const q = kd.QUIZ_BY_KEY[id];
+          const t = kd.TERM_BY_KEY[id];
+          const c = kd.CASE_BY_KEY[id];
+          if (q) label = q.question.slice(0, 18);
+          else if (t) label = '🔑 ' + t.term;
+          else if (c) label = '⚖️ ' + c.name;
           else label = id;
         } else label = id;
       } else label = id;
