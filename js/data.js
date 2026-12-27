@@ -1,0 +1,112 @@
+/* ============================================================
+   data.js — 学習データ（エクスポート/インポート/リセット）と設定
+   ============================================================ */
+(function () {
+  'use strict';
+
+  function render(main) {
+    const st = APP.state();
+    const total = APP.totalAnswered();
+
+    main.innerHTML = `
+      <div class="page-head">
+        <div><div class="kicker">DATA & SETTINGS</div><h1>⚙ 学習データ・設定</h1><p>進捗のバックアップ、目標の変更、テーマ切替。</p></div>
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h2 style="font-size:16px">🎯 今日の学習目標</h2>
+          <p class="small soft mt8">1日の目標問題数。ホームのプログレスバーに反映されます。</p>
+          <div class="controls mt12" style="margin-bottom:0">
+            <label class="field grow">目標（問）
+              <input type="number" id="setGoal" min="5" max="500" step="5" value="${st.settings.goal || 30}">
+            </label>
+            <button class="btn primary" id="saveGoal" type="button">保存</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 style="font-size:16px">🎨 テーマ</h2>
+          <p class="small soft mt8">自動は端末のダークモードに追従します。</p>
+          <div class="seg mt12" id="themeSeg">
+            ${[['auto', '自動'], ['light', 'ライト'], ['dark', 'ダーク']].map(([k, l]) => `<button data-th="${k}" class="${st.settings.theme === k ? 'active' : ''}" type="button">${l}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt16">
+        <h2 style="font-size:16px">💾 バックアップ（エクスポート / インポート）</h2>
+        <p class="small soft mt8">学習履歴はこのブラウザの localStorage に入っています。JSON で保存・復元できます。</p>
+        <div class="btn-row mt12">
+          <button class="btn primary" id="btnExport" type="button">⬇ JSONでエクスポート</button>
+          <label class="btn" style="cursor:pointer">⬆ JSONをインポート<input type="file" id="fileImport" accept="application/json,.json" hidden></label>
+        </div>
+        <details class="acc mt12">
+          <summary>現在のデータ概要</summary>
+          <div class="acc-body">
+            総学習数：${total} 問 ／ 総合正答率：${APP.accuracy() === null ? '—' : APP.accuracy() + '%'}<br>
+            ${APP.SUBJECTS.map(s => { const x = APP.subjectStats(s.id); return `${s.icon} ${UI.esc(s.name)}：${x.answered}問（${UI.fmtPct(x.correct, x.answered)}）`; }).join('<br>')}<br>
+            チェックリスト：${st.checklist.length} 件（完了 ${st.checklist.filter(c => c.done).length}）
+          </div>
+        </details>
+      </div>
+
+      <div class="card mt16">
+        <h2 style="font-size:16px">🧩 科目レジストリ</h2>
+        <p class="small soft mt8">このポータルは「1教科＝1モジュール」を登録する方式です。素材が届いた教科は、空のまま準備中カードとして並んでいます（ダミー問題は入れていません）。</p>
+        <div class="list mt12">
+          ${APP.SUBJECTS.map(s => `<div class="row-item" style="align-items:center">
+            <span class="idx" style="font-size:16px;background:transparent;color:inherit">${s.icon}</span>
+            <div class="body"><div class="en">${UI.esc(s.name)} ${s.status === 'active' ? '<span class="badge good">稼働中</span>' : '<span class="badge warn">準備中</span>'}</div><div class="ja">${UI.esc(s.desc || '')}</div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card mt16">
+        <h2 style="font-size:16px">♻ リセット</h2>
+        <p class="small soft mt8">「進捗リセット」は学習記録・苦手キュー・連続日数を消します（チェックリストと設定は残します）。</p>
+        <div class="btn-row mt12">
+          <button class="btn danger" id="btnResetStats" type="button">学習進捗だけリセット</button>
+          <button class="btn danger" id="btnResetAll" type="button">すべて初期化</button>
+        </div>
+      </div>
+
+      <div class="card mt16">
+        <h2 style="font-size:16px">📘 収録データ</h2>
+        <div class="small soft mt8" style="line-height:1.9">
+          ・厳選イディオム500：${window.IDIOM_DATA ? window.IDIOM_DATA.items.length : 0} 項目＋手書きメモ ${window.IDIOM_DATA ? window.IDIOM_DATA.handwritten.length : 0} 項目<br>
+          ・英文法：章 ${window.GRAMMAR_DATA ? window.GRAMMAR_DATA.chapters.length : 0} ／ルール ${window.GRAMMAR_DATA ? window.GRAMMAR_DATA.rules.length : 0} ／基本例文 ${window.GRAMMAR_DATA ? window.GRAMMAR_DATA.examples.length : 0} ／正誤バンク ${window.GRAMMAR_JUDGE ? window.GRAMMAR_JUDGE.length : 0}<br>
+          ・LEAP英単語：${window.LEAP_DATA ? window.LEAP_DATA.length : 0} 語<br>
+          ・統語論ラボ：樹形図 ${window.SYNTAX_DATA ? window.SYNTAX_DATA.trees.length : 0} セット ／概念カード ${window.SYNTAX_DATA ? window.SYNTAX_DATA.cards.length : 0} ／クイズ ${window.SYNTAX_DATA ? window.SYNTAX_DATA.quiz.length : 0} 問<br>
+          ・スキップ：第10章「接続詞」（p.294–325・例文424–472）
+        </div>
+      </div>`;
+
+    UI.qs('#saveGoal', main).addEventListener('click', () => {
+      const v = Math.max(5, Math.min(500, parseInt(UI.qs('#setGoal', main).value, 10) || 30));
+      st.settings.goal = v; APP.save(); UI.toast('目標を ' + v + ' 問にしました');
+    });
+    main.querySelectorAll('#themeSeg button').forEach(b => b.addEventListener('click', () => {
+      st.settings.theme = b.dataset.th; APP.save(); UI.applyTheme();
+      main.querySelectorAll('#themeSeg button').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    UI.qs('#btnExport', main).addEventListener('click', () => {
+      const blob = new Blob([APP.exportJSON()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `study-portal-backup-${APP.todayStr()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      UI.toast('エクスポートしました');
+    });
+    UI.qs('#fileImport', main).addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { try { APP.importJSON(rd.result); UI.applyTheme(); UI.toast('インポートしました'); render(main); } catch (err) { alert('インポートに失敗しました: ' + err.message); } };
+      rd.readAsText(f);
+    });
+    UI.qs('#btnResetStats', main).addEventListener('click', () => { if (confirm('学習進捗（記録・苦手キュー・連続日数）をリセットします。よろしいですか？')) { APP.resetStats(); UI.toast('リセットしました'); render(main); } });
+    UI.qs('#btnResetAll', main).addEventListener('click', () => { if (confirm('すべてのデータ（チェックリスト・設定含む）を初期化します。よろしいですか？')) { APP.resetAll(); APP.load(); UI.applyTheme(); UI.toast('初期化しました'); render(main); } });
+  }
+
+  window.renderData = render;
+})();
