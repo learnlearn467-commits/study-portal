@@ -31,6 +31,7 @@
   }
 
   let state = defaultState();
+  let cloudSuppress = false; /* リセット時はクラウドへ push しない（クラウドの記録は消さない） */
 
   function load() {
     try {
@@ -55,6 +56,9 @@
   function save() {
     state.updated = new Date().toISOString();
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ }
+    if (!cloudSuppress) {
+      try { if (window.CloudSync && CloudSync.onLocalChange) CloudSync.onLocalChange('state'); } catch (e) { /* ignore */ }
+    }
   }
 
   function seedChecklist() {
@@ -210,9 +214,16 @@
   function resetStats() {
     const keepCheck = state.checklist, keepSettings = state.settings;
     state = defaultState(); state.checklist = keepCheck; state.settings = keepSettings;
-    save();
+    cloudSuppress = true;
+    try { save(); } finally { cloudSuppress = false; }
+    try { if (window.CloudSync && CloudSync.onLocalReset) CloudSync.onLocalReset(); } catch (e) { /* ignore */ }
   }
-  function resetAll() { state = defaultState(); state.checklist = seedChecklist(); save(); }
+  function resetAll() {
+    state = defaultState(); state.checklist = seedChecklist();
+    cloudSuppress = true;
+    try { save(); } finally { cloudSuppress = false; }
+    try { if (window.CloudSync && CloudSync.onLocalReset) CloudSync.onLocalReset(); } catch (e) { /* ignore */ }
+  }
 
   /* ---------- 科目レジストリ ----------
      新しい教科を足すときは SUBJECTS に 1 件追加するだけ。

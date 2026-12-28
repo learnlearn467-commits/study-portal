@@ -190,6 +190,100 @@
     return sha256Fallback(bytes);
   }
 
+  /* ---------- 端末間クラウド同期（rooms/{roomId}/sync/{profileKey}）----------
+     ・同じ「合い言葉＋ニックネーム」の端末は別々の匿名UIDになるため、
+       roomId（合い言葉のSHA-256）＋profileKey（合い言葉とニックネームから作るSHA-256）
+       の場所に 1 つの同期ドキュメントを共有する。
+     ・データは JSON 文字列として保存し、1 ドキュメント上限（1MB）を確実に超えないよう
+       150,000 文字ごとに分割。1 つ目は本体 data、2 つ目以降は parts/{i} に置く。
+     ・読み取り→マージ→書き込みはトランザクションで行い、同時更新でも相手のデータを消さない。 */
+  const SYNC_CHUNK_CHARS = 150000;
+  const SYNC_MAX_PARTS = 80;
+
+  function splitChunks(text, size) {
+    const out = [];
+    for (let i = 0; i < text.length; i += size) out.push(text.slice(i, i + size));
+    if (!out.length) out.push('');
+    return out;
+  }
+
+  async function syncTransaction(roomId, profileKey, decide) {
+    await init();
+    const { fsMod } = mods;
+    const baseRef = fsMod.doc(db, 'rooms', roomId, 'sync', profileKey);
+    const partsCol = fsMod.collection(db, 'rooms', roomId, 'sync', profileKey, 'parts');
+    return await withTimeout(fsMod.runTransaction(db, async (tx) => {
+      const snap = await tx.get(baseRef);
+      let remote = null;
+      if (snap.exists()) {
+        const m = snap.data() || {};
+        const nParts = Math.max(0, Math.min(SYNC_MAX_PARTS, Number(m.parts) || 0));
+        let text = String(m.data == null ? '' : m.data);
+        for (let i = 1; i <= nParts; i++) {
+          const ps = await tx.get(fsMod.doc(partsCol, String(i)));
+          if (!ps.exists()) throw new Error('sync remote incomplete: missing part ' + i);
+          text += String((ps.data() || {}).data == null ? '' : ps.data().data);
+        }
+        remote = { text: text, updatedAt: Number(m.updatedAt) || 0, parts: nParts };
+      }
+      const decision = await decide(remote);
+      if (decision && decision.action === 'write') {
+        const chunks = splitChunks(String(decision.text || ''), SYNC_CHUNK_CHARS);
+        const nParts = chunks.length - 1;
+        if (nParts > SYNC_MAX_PARTS) throw new Error('sync payload too large');
+        const oldParts = snap.exists() ? Math.max(0, Math.min(SYNC_MAX_PARTS, Number((snap.data() || {}).parts) || 0)) : 0;
+        tx.set(baseRef, {
+          v: 1,
+          updatedAt: Math.floor(Number(decision.updatedAt) || Date.now()),
+          parts: nParts,
+          data: chunks[0]
+        });
+        for (let i = 1; i <= nParts; i++) {
+          tx.set(fsMod.doc(partsCol, String(i)), { v: 1, data: chunks[i] });
+        }
+        for (let i = nParts + 1; i <= oldParts; i++) {
+          tx.delete(fsMod.doc(partsCol, String(i)));
+        }
+      }
+      return { exists: !!remote, wrote: !!(decision && decision.action === 'write'), updatedAt: remote ? remote.updatedAt : 0 };
+    }), 25000, 'sync');
+  }
+
+  /* クラウド上の同期データを削除（テスト後始末・将来の「クラウド同期を消す」用） */
+  async function deleteSyncData(roomId, profileKey) {
+    await init();
+    const { fsMod } = mods;
+    const baseRef = fsMod.doc(db, 'rooms', roomId, 'sync', profileKey);
+    const partsCol = fsMod.collection(db, 'rooms', roomId, 'sync', profileKey, 'parts');
+    const snap = await withTimeout(fsMod.getDoc(baseRef), REQUEST_TIMEOUT_MS, 'getSync');
+    if (!snap.exists()) return false;
+    const nParts = Math.max(0, Math.min(SYNC_MAX_PARTS, Number((snap.data() || {}).parts) || 0));
+    const batch = fsMod.writeBatch(db);
+    for (let i = 1; i <= nParts; i++) batch.delete(fsMod.doc(partsCol, String(i)));
+    batch.delete(baseRef);
+    await withTimeout(batch.commit(), REQUEST_TIMEOUT_MS, 'deleteSync');
+    return true;
+  }
+
+  /* 読み取りのみ（検査・デバッグ用） */
+  async function readSyncData(roomId, profileKey) {
+    await init();
+    const { fsMod } = mods;
+    const baseRef = fsMod.doc(db, 'rooms', roomId, 'sync', profileKey);
+    const partsCol = fsMod.collection(db, 'rooms', roomId, 'sync', profileKey, 'parts');
+    const snap = await withTimeout(fsMod.getDoc(baseRef), REQUEST_TIMEOUT_MS, 'getSync');
+    if (!snap.exists()) return null;
+    const m = snap.data() || {};
+    const nParts = Math.max(0, Math.min(SYNC_MAX_PARTS, Number(m.parts) || 0));
+    let text = String(m.data == null ? '' : m.data);
+    for (let i = 1; i <= nParts; i++) {
+      const ps = await withTimeout(fsMod.getDoc(fsMod.doc(partsCol, String(i))), REQUEST_TIMEOUT_MS, 'getSyncPart');
+      if (!ps.exists()) throw new Error('sync remote incomplete: missing part ' + i);
+      text += String((ps.data() || {}).data == null ? '' : ps.data().data);
+    }
+    return { text: text, updatedAt: Number(m.updatedAt) || 0, parts: nParts };
+  }
+
   window.RankingCloud = {
     config: FIREBASE_CONFIG,
     available: usable,
@@ -199,6 +293,10 @@
     listMembers,
     deleteMe,
     sha256Hex,
+    syncTransaction,
+    deleteSyncData,
+    readSyncData,
+    SYNC_CHUNK_CHARS,
     _sha256Fallback: sha256Fallback
   };
 })();

@@ -2301,3 +2301,31 @@ button.bb-hm{display:flex; flex-direction:column; align-items:flex-start; justif
   .bb-kpi-cards{grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
   .bb-hm-grid{grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px}
 }
+
+/* ============================================================
+   ☁️ クラウド同期（ヘッダーの状態表示＋設定画面の同期カード）
+   ============================================================ */
+.tb-sync{position:relative; width:auto; padding:0 10px; gap:5px; font-size:11px; font-weight:800; font-family:inherit}
+.tb-sync-tx{white-space:nowrap; line-height:1}
+.tb-sync::after{content:''; position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; background:#94a3b8; box-shadow:0 0 0 2px #0f172a}
+.tb-sync[data-sync="ok"]::after{background:#34d399}
+.tb-sync[data-sync="syncing"]::after{background:#fbbf24; animation:tbSyncPulse 1s ease-in-out infinite}
+.tb-sync[data-sync="error"]::after{background:#f87171}
+.tb-sync[data-sync="idle"]::after{background:#60a5fa}
+@keyframes tbSyncPulse{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){ .tb-sync[data-sync="syncing"]::after{animation:none} }
+@media (max-width:760px){
+  .tb-sync{width:26px; height:28px; padding:0; font-size:12px}
+  .tb-sync-tx{display:none}
+  /* ヘッダーに同期ボタンを足しても、教科名（ホーム等）が省略されすぎないよう微調整 */
+  .topbar .topbar-inner{padding:7px 4px; gap:2px}
+  .tb-left{gap:2px}
+  .tb-right{gap:2px}
+  .tb-home{padding:0 5px}
+  .tb-pill{padding:0 5px}
+  .tb-ic{width:28px; height:28px; font-size:13px}
+  .tb-user{width:28px}
+  .tb-subj{padding:0 5px; gap:4px}
+}
+.sync-card .acc-row b{white-space:normal}
+.sync-card .sync-msg{margin-top:var(--sp-2)}

@@ -190,6 +190,7 @@
         loggedIn = true;
         pending = false;
         hideGate();
+        notifyCloudAuth();
         try { if (window.UI && UI.toast) UI.toast('ようこそ、' + authObj.nickname + 'さん！'); } catch (e) { /* ignore */ }
         /* ログイン後はホーム（全教科の達成率）へ */
         if (location.hash && location.hash !== '#/home' && location.hash !== '#/') {
@@ -224,6 +225,10 @@
     if (lb) lb.hidden = false;
   }
 
+  function notifyCloudAuth() {
+    try { if (window.CloudSync && CloudSync.onAuthChanged) CloudSync.onAuthChanged(); } catch (e) { /* ignore */ }
+  }
+
   function logout(force) {
     if (!loggedIn) return false;
     if (force !== true) {
@@ -246,6 +251,7 @@
     saveAuth(next);
     loggedIn = false;
     showGate({ passphrase: next.passphrase, nickname: next.nickname });
+    notifyCloudAuth();
     try { if (window.UI && UI.toast) UI.toast('ログアウトしました（学習記録はそのまま）'); } catch (e) { /* ignore */ }
     return true;
   }
@@ -270,10 +276,12 @@
               a.roomId = res.room.id || a.roomId;
               a.nickname = (rankingState() || {}).nickname || a.nickname;
               saveAuth(a);
+              notifyCloudAuth();
             }
           }).catch(function () { });
         } catch (e) { /* ignore */ }
       }
+      notifyCloudAuth();
       return;
     }
 
@@ -309,6 +317,7 @@
             }).catch(function () { });
           } catch (e) { /* ignore */ }
         }
+        notifyCloudAuth();
         return;
       }
       loggedIn = false;

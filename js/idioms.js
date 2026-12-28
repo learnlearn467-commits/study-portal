@@ -25,7 +25,8 @@
       ex: String(x.ex || '').trim(),
       exJa: String(x.exJa || '').trim(),
       custom: true,
-      createdAt: Number(x.createdAt) || Date.now()
+      createdAt: Number(x.createdAt) || Date.now(),
+      updatedAt: Number(x.updatedAt) || Number(x.createdAt) || Date.now()
     };
   }
   function nextCustomNo() {
@@ -50,21 +51,27 @@
     } catch (e) { CUSTOM = []; }
     rebuildEvery();
   }
-  function saveCustom() { try { localStorage.setItem(IKEY, JSON.stringify(CUSTOM)); } catch (e) { /* ignore */ } }
+  function saveCustom() {
+    try { localStorage.setItem(IKEY, JSON.stringify(CUSTOM)); } catch (e) { /* ignore */ }
+    try { if (window.CloudSync && CloudSync.onLocalChange) CloudSync.onLocalChange('idiomsCustom'); } catch (e) { /* ignore */ }
+  }
   function addCustom(d) {
-    const x = normalizeCustom(Object.assign({}, d, { id: 'm' + (nextCustomNo()), createdAt: Date.now() }));
+    const nowMs = Date.now();
+    const x = normalizeCustom(Object.assign({}, d, { id: 'm' + (nextCustomNo()), createdAt: nowMs, updatedAt: nowMs }));
     if (!x.en || !x.ja) return null;
     CUSTOM.push(x); rebuildEvery(); saveCustom(); return x;
   }
   function updateCustom(id, d) {
     const i = CUSTOM.findIndex(x => String(x.id) === String(id)); if (i < 0) return null;
-    const next = normalizeCustom(Object.assign({}, CUSTOM[i], d, { id: CUSTOM[i].id, createdAt: CUSTOM[i].createdAt }));
+    const next = normalizeCustom(Object.assign({}, CUSTOM[i], d, { id: CUSTOM[i].id, createdAt: CUSTOM[i].createdAt, updatedAt: Date.now() }));
     if (!next.en || !next.ja) return null;
     CUSTOM[i] = next; rebuildEvery(); saveCustom(); return next;
   }
   function removeCustom(id) {
+    const gone = CUSTOM.find(x => String(x.id) === String(id)) || null;
     CUSTOM = CUSTOM.filter(x => String(x.id) !== String(id));
     rebuildEvery(); saveCustom();
+    try { if (window.CloudSync && CloudSync.onCustomDelete) CloudSync.onCustomDelete('idioms', gone); } catch (e) { /* ignore */ }
   }
   loadCustom();
 

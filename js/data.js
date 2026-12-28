@@ -32,6 +32,19 @@
           </div>
           <p class="small muted mt8">ログアウトしても学習記録（進捗・チェックリスト）は消えません。クラウド上の記録を削除するときはランキング画面の「🚪 退室」から。</p>
         </div>
+        <div class="card sync-card" id="cloudSyncCard">
+          <h2 style="font-size:16px">☁️ クラウド同期（iPhone ⇄ iPad ⇄ PC）</h2>
+          <p class="small soft mt8">同じ「合い言葉＋ニックネーム」でログインした端末同士が、学習の進捗・＋αマイ単語・＋αマイ熟語を自動で合体します。どちらかの端末の記録を消すことはありません（和集合・最大値の非破壊マージ）。</p>
+          <div class="acc-rows mt12">
+            <div class="acc-row"><span>同期状態</span><b data-sync-status>—</b></div>
+            <div class="acc-row"><span>最終同期</span><b data-sync-last>—</b></div>
+            <div class="acc-row"><span>同期内容</span><b data-sync-detail>—</b></div>
+          </div>
+          <div class="btn-row mt12">
+            <button class="btn primary small" id="btnSyncNow" type="button">🔄 今すぐ同期</button>
+          </div>
+          <p class="small muted sync-msg" data-sync-msg></p>
+        </div>
         <div class="card">
           <h2 style="font-size:16px">🎯 今日の学習目標</h2>
           <p class="small soft mt8">1日の目標問題数。ホームのプログレスバーに反映されます。</p>
@@ -89,7 +102,7 @@
 
       <div class="card mt16">
         <h2 style="font-size:16px">♻ リセット</h2>
-        <p class="small soft mt8">「進捗リセット」は学習記録・苦手キュー・連続日数を消します（チェックリストと設定は残します）。「すべて初期化」でも、自分で追加した「＋α マイ単語・マイ熟語」は残ります。</p>
+        <p class="small soft mt8">「進捗リセット」は学習記録・苦手キュー・連続日数を消します（チェックリストと設定は残します）。「すべて初期化」でも、自分で追加した「＋α マイ単語・マイ熟語」は残ります。<br>※ クラウド同期中、リセットはこの端末だけに反映されます。クラウドの記録は消さず、次の同期で復元されます（他の端末の記録を消さないため）。</p>
         <div class="btn-row mt12">
           <button class="btn danger" id="btnResetStats" type="button">学習進捗だけリセット</button>
           <button class="btn danger" id="btnResetAll" type="button">すべて初期化</button>
@@ -115,7 +128,7 @@
 
     UI.qs('#saveGoal', main).addEventListener('click', () => {
       const v = Math.max(5, Math.min(500, parseInt(UI.qs('#setGoal', main).value, 10) || 30));
-      st.settings.goal = v; APP.save(); UI.toast('目標を ' + v + ' 問にしました');
+      st.settings.goal = v; st.settings.goalAt = Date.now(); APP.save(); UI.toast('目標を ' + v + ' 問にしました');
     });
     main.querySelectorAll('#themeSeg button').forEach(b => b.addEventListener('click', () => {
       st.settings.theme = b.dataset.th; APP.save(); UI.applyTheme();
@@ -154,6 +167,7 @@
             if (window.BONBON_PLUS) BONBON_PLUS.reload();
             if (window.IDIOM_PLUS) IDIOM_PLUS.reload();
           }
+          try { if (window.CloudSync && CloudSync.onLocalChange) CloudSync.onLocalChange('import'); } catch (e) { /* ignore */ }
           UI.applyTheme(); UI.toast('インポートしました'); render(main);
         } catch (err) { alert('インポートに失敗しました: ' + err.message); }
       };
@@ -161,6 +175,15 @@
     });
     UI.qs('#btnResetStats', main).addEventListener('click', () => { if (confirm('学習進捗（記録・苦手キュー・連続日数）をリセットします。よろしいですか？')) { APP.resetStats(); UI.toast('リセットしました'); render(main); } });
     UI.qs('#btnResetAll', main).addEventListener('click', () => { if (confirm('すべてのデータ（チェックリスト・設定含む）を初期化します。よろしいですか？')) { APP.resetAll(); APP.load(); UI.applyTheme(); UI.toast('初期化しました'); render(main); } });
+    const syncBtn = UI.qs('#btnSyncNow', main);
+    if (syncBtn) syncBtn.addEventListener('click', async () => {
+      syncBtn.disabled = true;
+      let r = null;
+      try { r = await (window.CloudSync && CloudSync.manualSync ? CloudSync.manualSync() : Promise.resolve({ ok: false })); } catch (e) { r = { ok: false }; }
+      syncBtn.disabled = false;
+      try { if (window.CloudSync && CloudSync.paintStatus) CloudSync.paintStatus(); } catch (e) { /* ignore */ }
+    });
+    try { if (window.CloudSync && CloudSync.paintStatus) CloudSync.paintStatus(); } catch (e) { /* ignore */ }
   }
 
   window.renderData = render;

@@ -244,7 +244,8 @@
       tipsType: '',
       stage: 0,
       custom: true,
-      createdAt: Number(x.createdAt) || Date.now()
+      createdAt: Number(x.createdAt) || Date.now(),
+      updatedAt: Number(x.updatedAt) || Number(x.createdAt) || Date.now()
     };
   }
   function loadCustom() {
@@ -265,9 +266,11 @@
   }
   function saveCustom() {
     try { localStorage.setItem(CKEY, JSON.stringify(CUSTOM)); } catch (e) { /* ignore */ }
+    try { if (window.CloudSync && CloudSync.onLocalChange) CloudSync.onLocalChange('bonbonCustom'); } catch (e) { /* ignore */ }
   }
   function addCustom(d) {
-    const w = normalizeCustom(Object.assign({}, d, { id: maxWordId() + 1, createdAt: Date.now() }));
+    const nowMs = Date.now();
+    const w = normalizeCustom(Object.assign({}, d, { id: maxWordId() + 1, createdAt: nowMs, updatedAt: nowMs }));
     if (!w.word || !w.meaning) return null;
     CUSTOM.push(w); CMAP[String(w.id)] = w;
     saveCustom(); rebuildPools();
@@ -275,7 +278,7 @@
   }
   function updateCustom(id, d) {
     const w = CMAP[String(id)]; if (!w) return null;
-    const next = normalizeCustom(Object.assign({}, w, d, { id: w.id, createdAt: w.createdAt }));
+    const next = normalizeCustom(Object.assign({}, w, d, { id: w.id, createdAt: w.createdAt, updatedAt: Date.now() }));
     if (!next.word || !next.meaning) return null;
     Object.keys(w).forEach(k => delete w[k]);
     Object.assign(w, next);
@@ -285,9 +288,11 @@
   }
   function removeCustom(id) {
     const k = String(id);
+    const gone = CUSTOM.find(w => String(w.id) === k) || null;
     CUSTOM = CUSTOM.filter(w => String(w.id) !== k);
     delete CMAP[k];
     saveCustom(); rebuildPools();
+    try { if (window.CloudSync && CloudSync.onCustomDelete) CloudSync.onCustomDelete('bonbon', gone); } catch (e) { /* ignore */ }
   }
   loadCustom();
 
