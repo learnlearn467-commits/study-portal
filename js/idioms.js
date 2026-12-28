@@ -588,14 +588,19 @@
     return '';
   }
 
-  function renderList(host, main) {
-    const q = state.search.trim();
+  function listFiltered() {
     let list = listPool();
+    const q = state.search.trim();
     if (q) {
       const ql = q.toLowerCase();
       list = list.filter(x => (x.en + ' ' + x.ja + ' ' + (x.eq || '')).toLowerCase().includes(ql));
     }
+    return list;
+  }
+
+  function renderList(host, main) {
     const lRanges = [['all', `すべて（${EVERY.length}）`], ...rangeDefs().slice(1)];
+    // 検索<input>は静的部分に1回だけ描き、結果リスト(#idiomList)だけを差し替える
     host.innerHTML = `
       <div class="bb-plus-bar">
         <button type="button" class="btn primary" id="idiomAddCustomList">＋ マイ熟語を追加</button>
@@ -603,10 +608,17 @@
       </div>
       <div class="lecture-block">
         <div class="chips mb12">${lRanges.map(([k, l]) => `<button class="chip ${state.listRange === k ? 'active' : ''}" type="button" data-lrange="${k}">${l}</button>`).join('')}</div>
-        <input type="search" id="idiomSearch" placeholder="英語・日本語で検索（例：granted、腹を立てる）" value="${esc(q)}" aria-label="イディオムを検索">
-        <div class="small muted mt8">${list.length} 件表示 ・ 「🧭 前置詞」を押すとマジ講義のイメージ解説へ飛べます</div>
-        <div class="list mt12" id="idiomList">
-          ${list.map(x => `<div class="row-item">
+        <input type="search" id="idiomSearch" placeholder="英語・日本語で検索（例：granted、腹を立てる）" value="${esc(state.search)}" aria-label="イディオムを検索" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <div class="small muted mt8" id="idiomCount"></div>
+        <div class="list mt12" id="idiomList"></div>
+      </div>`;
+    const listEl = UI.qs('#idiomList', host);
+    const countEl = UI.qs('#idiomCount', host);
+    const paintList = () => {
+      const q = state.search.trim();
+      const list = listFiltered();
+      countEl.textContent = `${list.length} 件表示 ・ 「🧭 前置詞」を押すとマジ講義のイメージ解説へ飛べます`;
+      listEl.innerHTML = list.map(x => `<div class="row-item">
             <span class="idx">${label(x)}</span>
             <div class="body">
               <div class="en">${UI.hl(x.en, q)}${x.custom ? ' <span class="badge good">＋α マイ熟語</span>' : ''}</div>
@@ -617,35 +629,31 @@
               <div class="chips" style="margin-top:var(--sp-2)">${passBadgeHtml(x)}${prepsIn(x.en).map(p => `<button class="chip" style="padding:0 var(--sp-3);font-size:var(--fs-caption)" type="button" data-openprep="${p}">🧭 ${p} のイメージ</button>`).join('')}${verbIn(x.en) ? `<button class="chip" style="padding:0 var(--sp-3);font-size:var(--fs-caption)" type="button" data-openverb="${verbIn(x.en)}">🏃 ${verbIn(x.en)} のイメージ</button>` : ''}</div>
             </div>
             <div class="acts">${starButton(x)}${x.custom ? `<button class="star" type="button" data-iedit="${esc(String(x.id))}">✏️ 編集</button><button class="star" type="button" data-idel="${esc(String(x.id))}">🗑 削除</button>` : ''}</div>
-          </div>`).join('') || '<div class="empty">見つかりませんでした</div>'}
-        </div>
-      </div>`;
-    const sb = UI.qs('#idiomSearch', host);
-    sb.addEventListener('input', () => {
-      state.search = sb.value; const pos = sb.selectionStart;
-      renderList(host, main);
-      const s2 = UI.qs('#idiomSearch', host); s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) { }
-    });
+          </div>`).join('') || '<div class="empty">見つかりませんでした</div>';
+      UI.qsa('[data-iedit]', listEl).forEach(btn => btn.addEventListener('click', () => openCustomModal(main, btn.dataset.iedit)));
+      UI.qsa('[data-idel]', listEl).forEach(btn => btn.addEventListener('click', () => {
+        const x = CUSTOM.find(c => String(c.id) === String(btn.dataset.idel)); if (!x) return;
+        if (!confirm('マイ熟語「' + x.en + '」を削除しますか？（追加した熟語だけ消えます）')) return;
+        removeCustom(x.id);
+        UI.toast('「' + x.en + '」を削除しました');
+        render(main);
+      }));
+      UI.qsa('[data-star]', listEl).forEach(btn => btn.addEventListener('click', () => {
+        const on = APP.toggleFlag('idioms', btn.dataset.star);
+        btn.classList.toggle('on', on); btn.textContent = on ? '★ 苦手' : '☆ 苦手';
+      }));
+      UI.qsa('[data-openprep]', listEl).forEach(btn => btn.addEventListener('click', () => {
+        state.tab = 'guide'; state.guideTarget = 'prep-' + btn.dataset.openprep; render(main);
+      }));
+      UI.qsa('[data-openverb]', listEl).forEach(btn => btn.addEventListener('click', () => {
+        state.tab = 'guide'; state.guideTarget = 'verb-' + btn.dataset.openverb; render(main);
+      }));
+    };
+    paintList();
+    // IME未確定中は描画スキップ・確定時に1回だけ描画（input自体は再生成しない）
+    UI.bindSearchInput(UI.qs('#idiomSearch', host), (v) => { state.search = v; paintList(); });
     UI.qs('#idiomAddCustomList', host).addEventListener('click', () => openCustomModal(main));
-    UI.qsa('[data-iedit]', host).forEach(btn => btn.addEventListener('click', () => openCustomModal(main, btn.dataset.iedit)));
-    UI.qsa('[data-idel]', host).forEach(btn => btn.addEventListener('click', () => {
-      const x = CUSTOM.find(c => String(c.id) === String(btn.dataset.idel)); if (!x) return;
-      if (!confirm('マイ熟語「' + x.en + '」を削除しますか？（追加した熟語だけ消えます）')) return;
-      removeCustom(x.id);
-      UI.toast('「' + x.en + '」を削除しました');
-      render(main);
-    }));
     UI.qsa('[data-lrange]', host).forEach(b => b.addEventListener('click', () => { state.listRange = b.dataset.lrange; renderList(host, main); }));
-    UI.qsa('[data-star]', host).forEach(btn => btn.addEventListener('click', () => {
-      const on = APP.toggleFlag('idioms', btn.dataset.star);
-      btn.classList.toggle('on', on); btn.textContent = on ? '★ 苦手' : '☆ 苦手';
-    }));
-    UI.qsa('[data-openprep]', host).forEach(btn => btn.addEventListener('click', () => {
-      state.tab = 'guide'; state.guideTarget = 'prep-' + btn.dataset.openprep; render(main);
-    }));
-    UI.qsa('[data-openverb]', host).forEach(btn => btn.addEventListener('click', () => {
-      state.tab = 'guide'; state.guideTarget = 'verb-' + btn.dataset.openverb; render(main);
-    }));
   }
 
   /* ============================================================

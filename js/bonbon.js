@@ -1533,7 +1533,7 @@
       <section class="bb-panel">
         <div class="bb-panel-h"><h3>📖 単語帳・語源マップ</h3><small>全${allWords().length}語（＋α含む）を検索</small></div>
         <div class="bb-search-row">
-          <input type="search" id="bbSearch" placeholder="単語・日本語訳・番号・語源・頻出表現で検索...（例：shine、輝く、347）" value="${esc(state.listQ)}" aria-label="単語を検索">
+          <input type="search" id="bbSearch" placeholder="単語・日本語訳・番号・語源・頻出表現で検索...（例：shine、輝く、347）" value="${esc(state.listQ)}" aria-label="単語を検索" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
           <select id="bbListStage" class="bb-select" aria-label="Stageで絞る">
             <option value="all">全Stage</option>
             ${STAGES.map(s => `<option value="${s.id}" ${state.listStage === String(s.id) ? 'selected' : ''}>${esc(s.label)}（${s.from}–${s.to}）</option>`).join('')}
@@ -1552,10 +1552,8 @@
     redrawList();
     document.getElementById('bbAddWordList').addEventListener('click', () => openCustomModal(main));
     const inp = document.getElementById('bbSearch');
-    inp.addEventListener('input', () => {
-      state.listQ = inp.value; state.listLimit = 50; redrawList();
-      try { inp.focus(); const p = inp.value.length; inp.setSelectionRange(p, p); } catch (e) { }
-    });
+    // IME未確定中は描画スキップ・確定時に1回だけ描画（input自体は再生成しない）
+    UI.bindSearchInput(inp, (v) => { state.listQ = v; state.listLimit = 50; redrawList(); });
     document.getElementById('bbListStage').addEventListener('change', e => {
       state.listStage = e.target.value; state.listLimit = 50;
       redrawList();

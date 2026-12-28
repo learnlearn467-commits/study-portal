@@ -323,7 +323,7 @@
       <div class="sec-title" id="gNotes"><h2>📚 講義ノート（ルール${rs.length}・全章から検索OK）</h2><span class="small muted">各ルールの「関連例文を見る」で確認</span></div>
       <div class="lecture-block" id="gNotesBlock">
         <div class="notes-search" style="margin-bottom:12px">
-          <input type="search" id="gGuideQ" placeholder="講義ノートを検索（例：the、関係代名詞、仮定、as …）— 全章から探します" value="${UI.esc(state.guideQ)}" aria-label="講義ノートを検索">
+          <input type="search" id="gGuideQ" placeholder="講義ノートを検索（例：the、関係代名詞、仮定、as …）— 全章から探します" value="${UI.esc(state.guideQ)}" aria-label="講義ノートを検索" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         </div>
         <div id="gNotesBody">${notesBodyHtml()}</div>
       </div>
@@ -360,12 +360,11 @@
   function bindNotes(host, main) {
     const body = UI.qs('#gNotesBody', host);
     const qInp = UI.qs('#gGuideQ', host);
-    if (qInp) qInp.addEventListener('input', () => {
-      state.guideQ = qInp.value;
-      const pos = qInp.selectionStart;
+    // IME未確定中は描画スキップ・確定時に1回だけ描画（input自体は再生成しない）
+    if (qInp) UI.bindSearchInput(qInp, (v) => {
+      state.guideQ = v;
       body.innerHTML = notesBodyHtml();
       bindNoteActions(body, host, main);
-      try { qInp.focus(); qInp.setSelectionRange(pos, pos); } catch (e) { }
     });
     bindNoteActions(body, host, main);
   }
@@ -506,12 +505,13 @@
     host.innerHTML = `
       <div class="lecture-block" style="margin-bottom:var(--sp-5)">
         <div class="chips mb12">${chs.map(([k, l]) => `<button class="chip ${state.refCh === k ? 'active' : ''}" data-rch="${k}" type="button">${UI.esc(l)}</button>`).join('')}</div>
-        <input type="search" id="refQ" placeholder="キーワード検索（例：the、関係代名詞、as、仮定…）" value="${UI.esc(state.refQ)}" aria-label="ルールと例文を検索">
+        <input type="search" id="refQ" placeholder="キーワード検索（例：the、関係代名詞、as、仮定…）" value="${UI.esc(state.refQ)}" aria-label="ルールと例文を検索" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
       </div>
       <div id="refBody">${refHtml()}</div>`;
     host.querySelectorAll('[data-rch]').forEach(b => b.addEventListener('click', () => { state.refCh = b.dataset.rch; renderRefTab(host); }));
     const inp = UI.qs('#refQ', host);
-    inp.addEventListener('input', () => { state.refQ = inp.value; UI.qs('#refBody', host).innerHTML = refHtml(); });
+    // IME未確定中は描画スキップ・確定時に1回だけ描画（input自体は再生成しない）
+    UI.bindSearchInput(inp, (v) => { state.refQ = v; UI.qs('#refBody', host).innerHTML = refHtml(); });
   }
 
   /* ============================================================

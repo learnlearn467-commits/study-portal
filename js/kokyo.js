@@ -1071,7 +1071,7 @@
 
     host.innerHTML = `<div class="lecture-block" style="margin-bottom:16px">
         <label class="setup-label" for="kjSearch" style="margin-bottom:8px">🔍 用語・判例を横断検索（1,019語＋判例17）</label>
-        <input type="search" id="kjSearch" placeholder="例：法の支配、公共の福祉、違憲審査権、尊属殺、公開市場操作、比較優位" value="${esc(state.search)}" aria-label="公共の用語・判例を検索">
+        <input type="search" id="kjSearch" placeholder="例：法の支配、公共の福祉、違憲審査権、尊属殺、公開市場操作、比較優位" value="${esc(state.search)}" aria-label="公共の用語・判例を検索" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <details class="acc kj-list-filters" ${(state.listFiltersOpen || filterActive) ? 'open' : ''}>
           <summary><span>🎯 単元・種類でしぼる</span>${filterActive ? `<small class="kj-filter-state">${esc(filterState)}</small>` : ''}</summary>
           <div class="acc-body">
@@ -1096,8 +1096,9 @@
     const wrap = UI.qs('#kjListWrap', host);
     wrap.innerHTML = listHtml(); bindListWrap(wrap, main);
     const sb = UI.qs('#kjSearch', host);
-    if (sb) sb.addEventListener('input', () => {
-      state.search = sb.value; state.limit = 60;
+    // IME未確定中は描画スキップ・確定時に1回だけ描画（input自体は再生成しない）
+    if (sb) UI.bindSearchInput(sb, (v) => {
+      state.search = v; state.limit = 60;
       wrap.innerHTML = listHtml(); bindListWrap(wrap, main);
     });
     const fd = UI.qs('.kj-list-filters', host);

@@ -11,6 +11,32 @@
   UI.qs = (sel, root) => (root || document).querySelector(sel);
   UI.qsa = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
+  /* ---------- 検索欄のIME対応（全教科共通） ----------
+     - 検索 <input> 要素自体は再描画しない前提。値の変化だけを onApply(value) に渡す。
+     - 日本語IMEや iPhone の10キー入力では英語も未確定（コンポジション）状態のまま input が来るため、
+       compositionstart〜compositionend の間は描画をスキップし、確定時に1回だけ反映する。
+     - input ハンドラ内で focus() / setSelectionRange() は絶対に呼ばない（未確定バッファ・キャレットが壊れるため）。
+  */
+  UI.bindSearchInput = function (inp, onApply) {
+    if (!inp) return;
+    let composing = false;
+    let last = inp.value;
+    const apply = () => {
+      const v = inp.value;
+      if (v === last) return;   // compositionend 直後の重複 input でも描画は1回だけ
+      last = v;
+      onApply(v);
+    };
+    inp.addEventListener('compositionstart', () => { composing = true; });
+    inp.addEventListener('compositionend', () => { composing = false; apply(); });
+    inp.addEventListener('input', (e) => {
+      if (composing || (e && e.isComposing)) return;
+      apply();
+    });
+    // 未確定のままフォーカスが外れた場合の保険
+    inp.addEventListener('blur', () => { if (composing) { composing = false; apply(); } });
+  };
+
   UI.shuffle = function (a) {
     const arr = a.slice();
     for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }

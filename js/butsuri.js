@@ -1102,7 +1102,7 @@
 
     host.innerHTML = `<div class="lecture-block" style="margin-bottom:16px">
         <label class="setup-label" for="phSearch" style="margin-bottom:8px">🔍 公式・演習を横断検索</label>
-        <input type="search" id="phSearch" placeholder="例：浮力、比熱、オームの法則、電磁誘導、半減期、問100" value="${esc(state.search)}" aria-label="物理基礎の公式・演習を検索">
+        <input type="search" id="phSearch" placeholder="例：浮力、比熱、オームの法則、電磁誘導、半減期、問100" value="${esc(state.search)}" aria-label="物理基礎の公式・演習を検索" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <details class="acc ph-list-filters" ${(state.listFiltersOpen || filterActive) ? 'open' : ''}>
           <summary><span>🎯 章・種類でしぼる</span>${filterActive ? `<small class="ph-filter-state">${esc(filterState)}</small>` : ''}</summary>
           <div class="acc-body">
@@ -1127,8 +1127,9 @@
     const wrap = UI.qs('#phListWrap', host);
     wrap.innerHTML = listHtml(); bindListWrap(wrap, main);
     const sb = UI.qs('#phSearch', host);
-    if (sb) sb.addEventListener('input', () => {
-      state.search = sb.value; state.limit = 60;
+    // IME未確定中は描画スキップ・確定時に1回だけ描画（input自体は再生成しない）
+    if (sb) UI.bindSearchInput(sb, (v) => {
+      state.search = v; state.limit = 60;
       wrap.innerHTML = listHtml(); bindListWrap(wrap, main);
     });
     const fd = UI.qs('.ph-list-filters', host);

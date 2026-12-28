@@ -237,34 +237,47 @@
     ['all', 'すべて'],
     ['c1', '① 構成素'], ['c2', '② Xバー'], ['c3', '③ θ役割'], ['c4', '④ 束縛'], ['c5', '⑤ 移動'], ['c6', '⑥ 曖昧性'], ['c7', '⑦ 文法の見方']
   ];
-  function renderGlossary(host) {
+  function glossaryFiltered() {
     const q = state.glossQ.trim().toLowerCase();
-    const list = (SG.glossary || []).filter(it => {
+    return (SG.glossary || []).filter(it => {
       if (state.glossTag !== 'all' && !(it.see || []).includes(state.glossTag)) return false;
       if (!q) return true;
       return ((it.term || '') + ' ' + (it.yomi || '') + ' ' + (it.en || '') + ' ' + (it.body || '')).toLowerCase().includes(q);
     });
+  }
+  function renderGlossary(host) {
+    // 検索<input>は静的部分に1回だけ描き、件数と用語リスト(#glossList)だけを差し替える
     host.innerHTML = `<div class="lecture">
       <div class="guide-hero" style="padding:var(--sp-4) var(--sp-5)">
         <div class="gh-kicker">📚 用語集 GLOSSARY</div>
         <h2 style="font-size:20px">分からない言葉に出会ったらここへ</h2>
         <p class="tagline" style="font-size:14px">${(SG.glossary || []).length}語。読み方（よみ）と短い説明つき。検索して、関連するミニ講義へ飛べます。</p>
       </div>
-      <div class="glossary-search"><input type="search" id="glossQ" placeholder="用語を検索（例：c統御、痕跡、theta、補部…）" value="${UI.esc(state.glossQ)}" aria-label="用語を検索"></div>
+      <div class="glossary-search"><input type="search" id="glossQ" placeholder="用語を検索（例：c統御、痕跡、theta、補部…）" value="${UI.esc(state.glossQ)}" aria-label="用語を検索" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
       <div class="glossary-tags">${TAG_LABELS.map(([k, l]) => `<button class="chip ${state.glossTag === k ? 'active' : ''}" type="button" data-gtag="${k}">${l}</button>`).join('')}</div>
-      <div class="small muted mb12">${list.length} 語</div>
-      <div class="glossary-list">
-        ${list.map(it => `<div class="gloss-item">
+      <div class="small muted mb12" id="glossCount"></div>
+      <div class="glossary-list" id="glossList"></div>
+    </div>`;
+    const listEl = UI.qs('#glossList', host);
+    const countEl = UI.qs('#glossCount', host);
+    const paintList = () => {
+      const list = glossaryFiltered();
+      countEl.textContent = `${list.length} 語`;
+      listEl.innerHTML = list.map(it => `<div class="gloss-item">
           <div class="gt"><b>${UI.esc(it.term)}</b>${it.yomi ? `<span class="gy">（${UI.esc(it.yomi)}）</span>` : ''}${it.en ? `<span class="gen">${UI.esc(it.en)}</span>` : ''}</div>
           <div class="gb">${UI.esc(it.body)}</div>
           ${it.see && it.see.length ? `<div class="gsee">${it.see.map(cid => { const idx = D.cards.findIndex(c => c.id === cid); if (idx < 0) return ''; return `<button type="button" data-seecard="${idx}">📖 ミニ講義「${idx + 1}. ${UI.esc(D.cards[idx].title.split('（')[0])}」を読む →</button>`; }).join('')}</div>` : ''}
-        </div>`).join('') || '<div class="empty">見つかりませんでした。</div>'}
-      </div>
-    </div>`;
-    const inp = UI.qs('#glossQ', host);
-    inp.addEventListener('input', () => { state.glossQ = inp.value; const pos = inp.selectionStart; renderGlossary(host); const i2 = UI.qs('#glossQ', host); i2.focus(); try { i2.setSelectionRange(pos, pos); } catch (e) { } });
-    host.querySelectorAll('[data-gtag]').forEach(b => b.addEventListener('click', () => { state.glossTag = b.dataset.gtag; renderGlossary(host); }));
-    host.querySelectorAll('[data-seecard]').forEach(b => b.addEventListener('click', () => { state.lecSub = 'cards'; state.cardIdx = +b.dataset.seecard; renderLecture(UI.qs('#synBody')); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+        </div>`).join('') || '<div class="empty">見つかりませんでした。</div>';
+      listEl.querySelectorAll('[data-seecard]').forEach(b => b.addEventListener('click', () => { state.lecSub = 'cards'; state.cardIdx = +b.dataset.seecard; renderLecture(UI.qs('#synBody')); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+    };
+    paintList();
+    // IME未確定中は描画スキップ・確定時に1回だけ描画（input自体は再生成しない）
+    UI.bindSearchInput(UI.qs('#glossQ', host), (v) => { state.glossQ = v; paintList(); });
+    host.querySelectorAll('[data-gtag]').forEach(b => b.addEventListener('click', () => {
+      state.glossTag = b.dataset.gtag;
+      host.querySelectorAll('[data-gtag]').forEach(x => x.classList.toggle('active', x === b));
+      paintList();
+    }));
   }
 
   /* ============================================================

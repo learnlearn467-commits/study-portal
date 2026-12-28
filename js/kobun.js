@@ -944,12 +944,12 @@
     return entries;
   }
 
-  function listHtml() {
+  // 検索<input>は含めず、結果部分だけを描く（inputは再描画で作り直さない）
+  function listResultsHtml() {
     const q = state.search.trim();
     const all = listFiltered();
     const shown = all.slice(0, state.limit);
-    return `<input type="search" id="kSearch" placeholder="横断検索（例：をかし、源氏物語、紫式部、まゐる、出家）" value="${esc(state.search)}" aria-label="古文を検索">
-      <div class="small muted mt8">${all.length} 件ヒット${all.length > shown.length ? `（上位 ${shown.length} 件を表示）` : ''}</div>
+    return `<div class="small muted mt8">${all.length} 件ヒット${all.length > shown.length ? `（上位 ${shown.length} 件を表示）` : ''}</div>
       <div class="list mt12">
         ${shown.map(e => `<div class="row-item">
           <span class="idx">${esc(e.mark)}</span>
@@ -966,19 +966,15 @@
       ${all.length > shown.length ? `<div class="center mt12"><button class="btn small" id="kMore" type="button">もっと見る（＋60）</button></div>` : ''}`;
   }
 
-  function bindListWrap(wrap, main) {
-    const sb = UI.qs('#kSearch', wrap);
-    if (sb) sb.addEventListener('input', () => {
-      state.search = sb.value; state.limit = 60;
-      const pos = sb.selectionStart;
-      wrap.innerHTML = listHtml(); bindListWrap(wrap, main);
-      const s2 = UI.qs('#kSearch', wrap);
-      s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) { }
-    });
-    const more = UI.qs('#kMore', wrap);
-    if (more) more.addEventListener('click', () => { state.limit += 60; wrap.innerHTML = listHtml(); bindListWrap(wrap, main); });
-    UI.qsa('[data-open]', wrap).forEach(b => b.addEventListener('click', () => openInLecture(b.dataset.open, main)));
-    bindStars(wrap);
+  function bindListResults(box, main) {
+    const more = UI.qs('#kMore', box);
+    if (more) more.addEventListener('click', () => { state.limit += 60; paintListResults(box, main); });
+    UI.qsa('[data-open]', box).forEach(b => b.addEventListener('click', () => openInLecture(b.dataset.open, main)));
+    bindStars(box);
+  }
+
+  function paintListResults(box, main) {
+    box.innerHTML = listResultsHtml(); bindListResults(box, main);
   }
 
   function openInLecture(spec, main) {
@@ -1022,16 +1018,21 @@
         <div class="chips">${chipsHtml([['all', `すべて（${W.length + J_ITEMS.length + B.length}）`], ['word', `📜 古文単語（${W.length}）`], ['joshiki', `📚 古文常識（${J_ITEMS.length}）`], ['bungaku', `📖 文学史（${B.length}）`]], state.listType, 'data-ltype')}</div>
         <div class="kb-filters mt12">${filters}</div>
       </div>
-      <div class="lecture-block" id="kListWrap"></div>`;
+      <div class="lecture-block">
+        <input type="search" id="kSearch" placeholder="横断検索（例：をかし、源氏物語、紫式部、まゐる、出家）" value="${esc(state.search)}" aria-label="古文を検索" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <div id="kListResults"></div>
+      </div>`;
 
-    const wrap = UI.qs('#kListWrap', host);
-    wrap.innerHTML = listHtml(); bindListWrap(wrap, main);
+    const box = UI.qs('#kListResults', host);
+    paintListResults(box, main);
     UI.qsa('[data-ltype]', host).forEach(b => b.addEventListener('click', () => {
       state.listType = b.dataset.ltype; state.limit = 60; state.search = ''; renderListTab(host, main);
     }));
+    // IME未確定中は描画スキップ・確定時に1回だけ描画（input自体は再生成しない）
+    UI.bindSearchInput(UI.qs('#kSearch', host), (v) => { state.search = v; state.limit = 60; paintListResults(box, main); });
     const bindSel = (id, prop) => {
       const el = UI.qs(id, host);
-      if (el) el.addEventListener('change', () => { state[prop] = el.value; state.limit = 60; wrap.innerHTML = listHtml(); bindListWrap(wrap, main); });
+      if (el) el.addEventListener('change', () => { state[prop] = el.value; state.limit = 60; paintListResults(box, main); });
     };
     bindSel('#kListCh', 'listCh'); bindSel('#kListLv', 'listLevel'); bindSel('#kListJ', 'listJ');
     bindSel('#kListEra', 'listEra'); bindSel('#kListGenre', 'listGenre');

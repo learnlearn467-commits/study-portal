@@ -890,12 +890,12 @@
     return out;
   }
 
-  function listHtml() {
+  // 検索<input>は含めず、結果部分だけを描く（inputは再描画で作り直さない）
+  function listResultsHtml() {
     const q = state.search.trim();
     const all = listFiltered();
     const shown = all.slice(0, state.limit);
-    return `<input type="search" id="wsSearch" placeholder="横断検索（例：ハンムラビ、十字軍、ペリー、イスラーム、関ヶ原）" value="${esc(state.search)}" aria-label="世界史・歴史総合を検索">
-      <div class="small muted mt8">${all.length} 件ヒット${all.length > shown.length ? `（上位 ${shown.length} 件を表示）` : ''}</div>
+    return `<div class="small muted mt8">${all.length} 件ヒット${all.length > shown.length ? `（上位 ${shown.length} 件を表示）` : ''}</div>
       <div class="list mt12">
         ${shown.map(({ t, th, ch, meta }) => `<div class="row-item">
           <span class="idx">${t.ti + 1}</span>
@@ -912,19 +912,15 @@
       ${all.length > shown.length ? `<div class="center mt12"><button class="btn small" id="wsMore" type="button">もっと見る（＋60）</button></div>` : ''}`;
   }
 
-  function bindListWrap(wrap, main) {
-    const sb = UI.qs('#wsSearch', wrap);
-    if (sb) sb.addEventListener('input', () => {
-      state.search = sb.value; state.limit = 60;
-      const pos = sb.selectionStart;
-      wrap.innerHTML = listHtml(); bindListWrap(wrap, main);
-      const s2 = UI.qs('#wsSearch', wrap);
-      s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) { }
-    });
-    const more = UI.qs('#wsMore', wrap);
-    if (more) more.addEventListener('click', () => { state.limit += 60; wrap.innerHTML = listHtml(); bindListWrap(wrap, main); });
-    UI.qsa('[data-open]', wrap).forEach(b => b.addEventListener('click', () => openInLecture(b.dataset.open, main)));
-    bindStars(wrap);
+  function bindListResults(box, main) {
+    const more = UI.qs('#wsMore', box);
+    if (more) more.addEventListener('click', () => { state.limit += 60; paintListResults(box, main); });
+    UI.qsa('[data-open]', box).forEach(b => b.addEventListener('click', () => openInLecture(b.dataset.open, main)));
+    bindStars(box);
+  }
+
+  function paintListResults(box, main) {
+    box.innerHTML = listResultsHtml(); bindListResults(box, main);
   }
 
   function openInLecture(ti, main) {
@@ -954,15 +950,20 @@
           </div>
         </div>
       </div>
-      <div class="lecture-block" id="wsListWrap"></div>`;
+      <div class="lecture-block">
+        <input type="search" id="wsSearch" placeholder="横断検索（例：ハンムラビ、十字軍、ペリー、イスラーム、関ヶ原）" value="${esc(state.search)}" aria-label="世界史・歴史総合を検索" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <div id="wsListResults"></div>
+      </div>`;
 
-    const wrap = UI.qs('#wsListWrap', host);
-    wrap.innerHTML = listHtml(); bindListWrap(wrap, main);
+    const box = UI.qs('#wsListResults', host);
+    paintListResults(box, main);
     UI.qsa('[data-wslch]', host).forEach(b => b.addEventListener('click', () => {
       state.listChapter = b.dataset.wslch; state.listTheme = 'all'; state.limit = 60; renderListTab(host, main);
     }));
+    // IME未確定中は描画スキップ・確定時に1回だけ描画（input自体は再生成しない）
+    UI.bindSearchInput(UI.qs('#wsSearch', host), (v) => { state.search = v; state.limit = 60; paintListResults(box, main); });
     const tsel = UI.qs('#wsListTheme', host);
-    if (tsel) tsel.addEventListener('change', () => { state.listTheme = tsel.value; state.limit = 60; wrap.innerHTML = listHtml(); bindListWrap(wrap, main); });
+    if (tsel) tsel.addEventListener('change', () => { state.listTheme = tsel.value; state.limit = 60; paintListResults(box, main); });
     const rev = UI.qs('[data-wslistrev]', host);
     if (rev) rev.addEventListener('click', () => { state.listReview = !state.listReview; state.limit = 60; renderListTab(host, main); });
   }
