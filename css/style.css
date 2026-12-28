@@ -1911,3 +1911,126 @@ body.bb-focus .bb-hero, body.bb-focus .bb-tabs{display:none}
   .prog-bar i, .prog-sec-bar i, .pc-meter i{transition:none}
 }
 .quiz-progress i{background:linear-gradient(90deg,#14b8a6,#38bdf8)}
+
+/* ============================================================
+   ログイン画面（合い言葉＋ニックネーム・起動時ゲート）
+   ダークネイビー×ティールのフルスクリーン。ライト/ダーク対応。
+   ============================================================ */
+.icon-btn[hidden]{display:none !important}
+body.login-locked{overflow:hidden}
+.login-gate{
+  /* Light theme (default): deep navy × teal splash */
+  --lg-bg1:#081a2b; --lg-bg2:#0d3541; --lg-bg3:#061c27;
+  --lg-card:rgba(8,21,35,.86); --lg-card-border:rgba(94,234,212,.26);
+  --lg-ink:#f0fdfa; --lg-ink-soft:#b2d4da; --lg-mute:#86adb7;
+  --lg-field:rgba(255,255,255,.06); --lg-field-border:rgba(148,233,220,.24); --lg-field-focus:rgba(45,212,191,.95);
+  --lg-teal:#2dd4bf; --lg-teal2:#38bdf8; --lg-teal-ink:#032b29;
+  --lg-glow:rgba(45,212,191,.3);
+  --lg-err:#fecaca; --lg-err-bg:rgba(185,28,28,.28);
+  position:fixed; inset:0; z-index:300; display:flex; align-items:flex-start; justify-content:center;
+  padding:max(var(--sp-5),env(safe-area-inset-top,0px)) var(--sp-4) max(var(--sp-6),env(safe-area-inset-bottom,0px));
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  color:var(--lg-ink); font-family:var(--font-sans);
+  background:
+    radial-gradient(120% 80% at 15% 0%, rgba(45,212,191,.20) 0%, transparent 55%),
+    radial-gradient(110% 90% at 100% 100%, rgba(56,189,248,.18) 0%, transparent 55%),
+    linear-gradient(160deg, var(--lg-bg1) 0%, var(--lg-bg2) 52%, var(--lg-bg3) 100%);
+}
+html[data-theme="dark"] .login-gate{
+  --lg-bg1:#030812; --lg-bg2:#071f27; --lg-bg3:#02070d;
+  --lg-card:rgba(6,15,27,.9); --lg-card-border:rgba(94,234,212,.22);
+  --lg-ink:#e9fffb; --lg-ink-soft:#a6cad1; --lg-mute:#78a0aa;
+  --lg-field:rgba(255,255,255,.05); --lg-field-border:rgba(148,233,220,.2); --lg-field-focus:rgba(94,234,212,.95);
+  --lg-glow:rgba(45,212,191,.24);
+}
+@media (prefers-color-scheme: dark){
+  html[data-theme="auto"] .login-gate{
+    --lg-bg1:#030812; --lg-bg2:#071f27; --lg-bg3:#02070d;
+    --lg-card:rgba(6,15,27,.9); --lg-card-border:rgba(94,234,212,.22);
+    --lg-ink:#e9fffb; --lg-ink-soft:#a6cad1; --lg-mute:#78a0aa;
+    --lg-field:rgba(255,255,255,.05); --lg-field-border:rgba(148,233,220,.2); --lg-field-focus:rgba(94,234,212,.95);
+    --lg-glow:rgba(45,212,191,.24);
+  }
+}
+.lg-bg{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0}
+.lg-bg::before{content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(125,211,252,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(125,211,252,.07) 1px, transparent 1px); background-size:44px 44px; -webkit-mask-image:radial-gradient(ellipse at 50% 38%, #000 8%, transparent 72%); mask-image:radial-gradient(ellipse at 50% 38%, #000 8%, transparent 72%)}
+.lg-orb{position:absolute; border-radius:50%; filter:blur(6px); opacity:.6; animation:lgFloat 9s ease-in-out infinite alternate}
+.lg-orb.a{width:min(62vw,540px); aspect-ratio:1; left:-16%; top:-22%; background:radial-gradient(circle at 38% 38%, rgba(45,212,191,.6), rgba(13,148,136,.12) 55%, transparent 72%)}
+.lg-orb.b{width:min(56vw,480px); aspect-ratio:1; right:-18%; bottom:-24%; background:radial-gradient(circle at 58% 42%, rgba(56,189,248,.48), rgba(14,116,144,.1) 55%, transparent 72%); animation-delay:-3s}
+.lg-orb.c{width:min(32vw,280px); aspect-ratio:1; right:10%; top:6%; background:radial-gradient(circle at 50% 50%, rgba(251,191,36,.3), transparent 68%); animation-delay:-6s}
+.lg-card{
+  position:relative; z-index:1; width:100%; max-width:440px; margin:auto;
+  background:var(--lg-card); border:1px solid var(--lg-card-border); border-radius:26px;
+  padding:clamp(22px, 5.2vw, 34px);
+  box-shadow:0 34px 80px -22px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.04) inset, 0 0 52px -10px var(--lg-glow);
+  backdrop-filter:blur(18px) saturate(125%); -webkit-backdrop-filter:blur(18px) saturate(125%);
+  animation:lgIn .5s var(--ease) both;
+}
+.lg-card::before{content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; background:linear-gradient(140deg, rgba(94,234,212,.6), transparent 32%, transparent 66%, rgba(56,189,248,.45)); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite:exclude; pointer-events:none}
+.lg-brand{display:flex; align-items:center; gap:10px; margin-bottom:18px}
+.lg-logo{width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-weight:900; font-size:19px; color:var(--lg-teal-ink); background:linear-gradient(135deg, var(--lg-teal), var(--lg-teal2)); box-shadow:0 8px 22px -6px var(--lg-glow), 0 0 0 1px rgba(255,255,255,.28) inset; flex:0 0 auto}
+.lg-brand-tx{display:flex; flex-direction:column; line-height:1.2; min-width:0}
+.lg-brand-tx strong{font-size:15px; font-weight:800; letter-spacing:.02em; color:var(--lg-ink)}
+.lg-brand-tx small{font-size:10.5px; font-weight:600; color:var(--lg-ink-soft); letter-spacing:.04em; margin-top:2px}
+.lg-kicker{font-size:10.5px; font-weight:800; letter-spacing:.24em; color:var(--lg-teal); margin-bottom:8px}
+.lg-title{margin:0 0 10px; font-size:clamp(22px, 5.6vw, 27px); font-weight:800; line-height:1.34; letter-spacing:.005em; color:var(--lg-ink)}
+.lg-title span{color:#5eead4; background:linear-gradient(92deg, #5eead4 0%, #7dd3fc 56%, #fde68a 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent}
+.lg-desc{margin:0 0 20px; font-size:13px; line-height:1.72; color:var(--lg-ink-soft)}
+.lg-form{display:flex; flex-direction:column; gap:14px}
+.lg-field{display:flex; flex-direction:column; gap:7px}
+.lg-label{display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:800; letter-spacing:.03em; color:var(--lg-ink-soft)}
+.lg-label small{margin-left:auto; font-size:10.5px; font-weight:600; letter-spacing:0; color:var(--lg-mute)}
+.lg-ic{font-size:14px; line-height:1}
+.lg-field input{
+  width:100%; min-height:52px; border-radius:14px; border:1.5px solid var(--lg-field-border);
+  background:var(--lg-field); color:var(--lg-ink); font-size:16px; font-weight:600; padding:0 16px;
+  font-family:inherit; outline:none;
+  transition:border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.lg-field input::placeholder{color:var(--lg-mute); font-weight:500; opacity:.8}
+.lg-field input:focus{border-color:var(--lg-field-focus); box-shadow:0 0 0 4px rgba(45,212,191,.22), 0 0 26px -6px var(--lg-glow); background:rgba(255,255,255,.085)}
+.lg-field input:disabled{opacity:.6}
+.lg-err{font-size:12.5px; font-weight:700; color:var(--lg-err); background:var(--lg-err-bg); border:1px solid rgba(248,113,113,.45); border-radius:10px; padding:9px 12px; line-height:1.5}
+.lg-err[hidden]{display:none}
+.lg-submit{
+  position:relative; overflow:hidden; margin-top:4px; display:flex; align-items:center; justify-content:center; gap:10px;
+  width:100%; min-height:56px; border:none; border-radius:16px; cursor:pointer; font-family:inherit;
+  font-size:16px; font-weight:800; letter-spacing:.02em; color:var(--lg-teal-ink);
+  background:linear-gradient(100deg, #5eead4 0%, #2dd4bf 42%, #38bdf8 100%);
+  box-shadow:0 14px 32px -10px rgba(45,212,191,.72), 0 0 0 1px rgba(255,255,255,.26) inset;
+  transition:transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.lg-submit::after{content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); transform:skewX(-18deg); animation:lgShine 3.6s ease-in-out infinite}
+.lg-submit:hover:not([disabled]){filter:brightness(1.06); transform:translateY(-1px); box-shadow:0 18px 38px -10px rgba(45,212,191,.85), 0 0 0 1px rgba(255,255,255,.34) inset}
+.lg-submit:active:not([disabled]){transform:translateY(1px) scale(.995)}
+.lg-submit:disabled{opacity:.72; cursor:wait}
+.lg-submit-tx, .lg-submit-arrow{position:relative; z-index:1}
+.lg-submit-arrow{font-size:18px; transition:transform .2s var(--ease)}
+.lg-submit:hover:not([disabled]) .lg-submit-arrow{transform:translateX(4px)}
+.lg-foot{margin:16px 0 0; font-size:11px; line-height:1.68; color:var(--lg-mute)}
+.login-gate.lg-shake .lg-card{animation:lgShake .32s var(--ease)}
+@keyframes lgIn{from{opacity:0; transform:translateY(14px) scale(.985)} to{opacity:1; transform:none}}
+@keyframes lgFloat{from{transform:translate3d(0,0,0) scale(1)} to{transform:translate3d(0,-18px,0) scale(1.05)}}
+@keyframes lgShine{0%,55%{left:-60%} 80%,100%{left:130%}}
+@keyframes lgShake{0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)}}
+@media (max-width:400px){
+  .login-gate{padding-left:var(--sp-3); padding-right:var(--sp-3)}
+  .lg-card{padding:22px 18px; border-radius:22px}
+  .lg-field input{font-size:16px}
+}
+@media (max-height:640px){
+  .lg-card{margin-top:0; margin-bottom:0}
+  .lg-brand{margin-bottom:12px}
+  .lg-desc{margin-bottom:14px}
+}
+@media (prefers-reduced-motion: reduce){
+  .lg-orb{animation:none}
+  .lg-card{animation:none}
+  .lg-submit::after{animation:none; display:none}
+  .login-gate.lg-shake .lg-card{animation:none}
+}
+
+/* 設定画面：ログイン情報カード */
+.acc-rows{display:flex; flex-direction:column; gap:8px}
+.acc-row{display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:8px 12px; font-size:12.5px; color:var(--ink-soft)}
+.acc-row b{color:var(--ink); font-size:13.5px; word-break:break-all; text-align:right}

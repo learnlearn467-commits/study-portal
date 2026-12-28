@@ -204,7 +204,10 @@
         const label = q.word || stripHtml(q.prompt).slice(0, 28);
         FX.burst(cx, cy, { combo: combo, mastered: isNew });
         FX.combo(combo);
+        if (FX.se) { if (isNew) FX.se.mastered(); else FX.se.correct(combo); }
         if (isNew) FX.mastered(label);
+      } else if (!correct && window.FX && FX.se) {
+        FX.se.wrong(i < 0 ? 'dontknow' : 'wrong');
       }
       const passLine = need > 1
         ? `<div class="ec-pass">${after >= need ? (isNew ? `🎉 合格 ${after}/${need} ・ 習得済みになりました！` : `✅ 習得済み（${after}/${need}）`) : `📌 合格 ${after}/${need} ・ あと${need - after}回で習得`}</div>`
@@ -227,6 +230,7 @@
     function renderResult() {
       clearKeys();
       const n = qs.length, pct = Math.round(correctCount / n * 100);
+      if (window.FX && FX.se) FX.se.complete(pct);
       const secs = Math.round((Date.now() - startTime) / 1000);
       const msg = pct >= 90 ? '最高！この調子 🎉' : pct >= 70 ? 'いい感じ！👍' : pct >= 50 ? '半分クリア。あと少し 💪' : 'ここは復習リストに入れておこう 📝';
       const passNote = need > 1
@@ -295,6 +299,8 @@
 
     function render() {
       if (i >= order.length) {
+        const deckPct = (marks.good + marks.bad) ? Math.round(marks.good / (marks.good + marks.bad) * 100) : 0;
+        if (window.FX && FX.se) FX.se.complete(deckPct);
         host.innerHTML = `<div class="result-card">
           <div class="kicker">SESSION COMPLETE</div>
           <h2 class="result-title">カード完了</h2>
@@ -344,6 +350,8 @@
         marks.good++;
         APP.recordAnswer(subject, c.key, true);
         const after = APP.passCount(subject, c.key);
+        const justMastered = need > 1 && before < need && after >= need;
+        if (window.FX && FX.se) { if (justMastered) FX.se.mastered(); else FX.se.correct(1); }
         if (need > 1) {
           if (before < need && after >= need) {
             newlyMastered++;
@@ -358,6 +366,7 @@
       UI.qs('#dBad', host).addEventListener('click', () => {
         marks.bad++;
         APP.recordAnswer(subject, c.key, false);
+        if (window.FX && FX.se) FX.se.wrong('wrong');
         if (need > 1) {
           const pc2 = APP.passCount(subject, c.key);
           UI.toast('合格 ' + pc2 + '/' + need + ' のまま（あと' + (need - pc2) + '回で習得）');

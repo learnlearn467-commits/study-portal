@@ -70,10 +70,17 @@
     else if (seg === 'data') { renderTabbar('data'); renderData(main); }
     else if (seg === 'soon') { const id = parts[1] || ''; renderTabbar(id); renderSoon(main, id); }
     else { renderTabbar('home'); renderDashboard(main); active = 'home'; }
-    if (active === 'ranking') { document.title = '🏆 ランキング・みんな｜Study Portal'; return; }
-    const sub = APP.getSubject(active);
-    document.title = (active === 'home' ? 'Study Portal' : (sub ? sub.name : active) + '｜Study Portal');
+    if (active === 'ranking') { document.title = '🏆 ランキング・みんな｜Study Portal'; }
+    else {
+      const sub = APP.getSubject(active);
+      document.title = (active === 'home' ? 'Study Portal' : (sub ? sub.name : active) + '｜Study Portal');
+    }
+    if (window.PortalAuth && typeof PortalAuth.gateOpen === 'function' && PortalAuth.gateOpen()) {
+      document.title = 'ログイン｜Study Portal';
+    }
   }
+
+  window.PortalRoute = route;
 
   function boot() {
     APP.load();
@@ -94,6 +101,7 @@
   // 将来教科を追加するための公開 API
   window.EnglishPortal = {
     registerSubject: APP.registerSubject,
+    route: route,
     go: (hash) => { location.hash = hash; }
   };
 

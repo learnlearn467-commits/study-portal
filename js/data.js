@@ -7,6 +7,12 @@
   function render(main) {
     const st = APP.state();
     const total = APP.totalAnswered();
+    const auth = (window.PortalAuth && PortalAuth.get) ? (PortalAuth.get() || {}) : {};
+    const room = (window.RankingUI && RankingUI.activeRoom) ? RankingUI.activeRoom() : null;
+    const rState = (window.RankingUI && RankingUI.state) ? (RankingUI.state() || {}) : {};
+    const acctPass = auth.passphrase || (room && room.code) || '';
+    const acctNick = auth.nickname || rState.nickname || '未設定';
+    const sfxOn = (window.FX && FX.sfxEnabled) ? FX.sfxEnabled() : true;
 
     main.innerHTML = `
       <div class="page-head">
@@ -14,6 +20,18 @@
       </div>
 
       <div class="grid g2">
+        <div class="card" id="accountCard">
+          <h2 style="font-size:16px">👤 ログイン情報（合い言葉・ニックネーム）</h2>
+          <p class="small soft mt8">同じ合い言葉を共有した仲間と、ランキングの部屋でつながります。</p>
+          <div class="acc-rows mt12">
+            <div class="acc-row"><span>🔑 合い言葉</span><b>${UI.esc(acctPass || '—')}</b></div>
+            <div class="acc-row"><span>👤 ニックネーム</span><b>${UI.esc(acctNick)}</b></div>
+          </div>
+          <div class="btn-row mt12">
+            <button class="btn danger small" id="btnLogout" type="button" data-logout>🚪 ログアウト（合い言葉・ニックネーム変更）</button>
+          </div>
+          <p class="small muted mt8">ログアウトしても学習記録（進捗・チェックリスト）は消えません。クラウド上の記録を削除するときはランキング画面の「🚪 退室」から。</p>
+        </div>
         <div class="card">
           <h2 style="font-size:16px">🎯 今日の学習目標</h2>
           <p class="small soft mt8">1日の目標問題数。ホームのプログレスバーに反映されます。</p>
@@ -29,6 +47,14 @@
           <p class="small soft mt8">自動は端末のダークモードに追従します。</p>
           <div class="seg mt12" id="themeSeg">
             ${[['auto', '自動'], ['light', 'ライト'], ['dark', 'ダーク']].map(([k, l]) => `<button data-th="${k}" class="${st.settings.theme === k ? 'active' : ''}" type="button">${l}</button>`).join('')}
+          </div>
+        </div>
+        <div class="card" id="seCard">
+          <h2 style="font-size:16px">🔊 効果音・演出</h2>
+          <p class="small soft mt8">クイズの正解音・コンボ音・ファンファーレを切り替えます。演出モード（荘厳／通常／オフ）とも連動します。</p>
+          <div class="btn-row mt12">
+            ${window.FX ? FX.toggleHtml() : ''}
+            <button class="btn small" id="btnSfxToggle" type="button" data-sfx-toggle>${sfxOn ? '🔊 効果音 ON' : '🔇 効果音 OFF'}</button>
           </div>
         </div>
       </div>

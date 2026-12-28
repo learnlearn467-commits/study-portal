@@ -220,6 +220,25 @@
     return { ok: true, room: room, isNew: isNew };
   }
 
+  /* ログイン画面（合い言葉＋ニックネーム）から呼ぶ用：ルーム参加＋プロフィール設定を一括で。
+     クラウド同期はバックグラウンドで行い、オフラインでもログイン自体は成功させる。 */
+  async function enterRoom(rawCode, rawNickname) {
+    const nickVal = String(rawNickname == null ? '' : rawNickname).trim();
+    if (!nickVal) return { ok: false, error: 'ニックネームを入れてね' };
+    if (Array.from(nickVal).length > 20) return { ok: false, error: 'ニックネームは20文字まで' };
+    const res = await joinRoom(rawCode);
+    if (!res.ok) return res;
+    R.nickname = nickVal;
+    if (!R.emoji || EMOJIS.indexOf(R.emoji) < 0) R.emoji = EMOJIS[0];
+    saveR();
+    try {
+      if (cloudAvailable()) {
+        syncNow().then(() => { renderIfRanking(); }).catch(() => { });
+      }
+    } catch (e) { /* オフラインでもログインは成功させる */ }
+    return res;
+  }
+
   async function leaveActiveRoom() {
     const room = activeRoom();
     if (!room) return;
@@ -702,6 +721,7 @@
     resetView: () => { view.panel = null; },
     normalizeCode: normalizeCode,
     isValidCode: isValidCode,
+    enterRoom: enterRoom,
     shareText: shareText,
     _syncNow: syncNow,
     _reload: reloadActiveRoom,

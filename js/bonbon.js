@@ -886,7 +886,10 @@
       s.newlyMastered = (s.newlyMastered || 0) + 1;
       s.masteredKeys.push(q.key);
     }
-    beep(correct);
+    if (window.FX && FX.se && B.settings.sfx) {
+      if (correct) { if (isNewMastered) FX.se.mastered(); else FX.se.correct(s.combo); }
+      else FX.se.wrong(verdict === 'dontknow' ? 'dontknow' : 'wrong');
+    }
 
     // 対戦のHP計算
     let battleLine = '';
@@ -981,6 +984,10 @@
     const s = state.session; if (!s) { renderQuizTab(body, main); return; }
     const total = Math.max(1, s.answeredCount);
     const pct = total ? Math.round(s.correct / total * 100) : 0;
+    if (window.FX && FX.se && B.settings.sfx) {
+      if (s.battle) { if (s.battle.hpAi <= 0) FX.se.complete(100); else if (s.battle.hpPlayer <= 0) FX.se.wrong('wrong'); }
+      else FX.se.complete(pct);
+    }
     const secs = Math.round((Date.now() - s.startAt) / 1000);
     const msg = s.battle
       ? (s.battle.hpAi <= 0 ? '🏆 勝利！AIを倒した！' : (s.battle.hpPlayer <= 0 ? '💥 敗北…もう一回挑戦しよう' : '対戦終了！'))
@@ -1088,6 +1095,10 @@
     const d = state.cardDeck;
     try { document.body.classList.add('bb-focus'); } catch (e) { }
     if (d.idx >= d.order.length) {
+      if (window.FX && FX.se && B.settings.sfx) {
+        const doneAll = d.good + d.bad;
+        FX.se.complete(doneAll ? Math.round(d.good / doneAll * 100) : 100);
+      }
       body.innerHTML = `<div class="bb-result bb-panel">
         <div class="bb-result-kicker">SESSION COMPLETE</div>
         <h2 class="bb-result-title">カード完了</h2>
@@ -1143,7 +1154,11 @@
       const before = APP.passCount(SUBJECT, String(w.id));
       if (good) d.good++; else d.bad++;
       const after = markResult(w.id, good);
-      beep(good);
+      const justMastered = good && before < NEED && after >= NEED;
+      if (window.FX && FX.se && B.settings.sfx) {
+        if (good) { if (justMastered) FX.se.mastered(); else FX.se.correct(1); }
+        else FX.se.wrong('wrong');
+      }
       if (good) {
         if (before < NEED && after >= NEED) {
           d.newlyMastered = (d.newlyMastered || 0) + 1;
