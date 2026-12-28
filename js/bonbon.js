@@ -218,6 +218,10 @@
   }
   function quizPool() { return filterPool(state); }
   function cardPool() { return filterPool(state); }
+  /* 忘却曲線SRS：「今日の復習」対象（一度学習済みで復習期限が今日以前）の語数 */
+  function dueWordCount() {
+    try { return APP.dueKeys(SUBJECT, allWords().map(w => String(w.id))).length; } catch (e) { return 0; }
+  }
 
   /* 選択肢の抽出元（全語分をキャッシュして使い回す。全問出題でも軽い） */
   let MEAN_POOL = [], WORD_POOL = [];
@@ -512,6 +516,7 @@
       else if (t === 'home') state.tab = 'home';
     }
     if (query && query.mode === 'review') { state.tab = 'quiz'; state.filter = 'wrong'; state.autoStartReview = true; }
+    if (query && query.mode === 'due') { state.tab = 'quiz'; state.stage = 'all'; state.from = ''; state.to = ''; state.pos = 'all'; state.tipsType = 'all'; state.filter = 'due'; state.autoStartReview = true; }
     if (query && query.range) {
       const mm = String(query.range).match(/^(\d+)-(\d+)$/);
       if (mm) { state.from = mm[1]; state.to = mm[2]; state.stage = 'all'; state.tab = 'quiz'; }
@@ -521,6 +526,7 @@
 
     const mastered = allWords().filter(isMastered).length;
     const heroPct = pctPair(mastered, allWords().length);
+    const dueN = dueWordCount();
     main.innerHTML = `
       <section class="bb-hero">
         <div class="bb-hero-orb a" aria-hidden="true"></div>
@@ -533,6 +539,7 @@
             <span class="bb-hpill">📚 ${allWords().length}語</span>
             <span class="bb-hpill">📊 習得率 ${heroPct.text}</span>
             <span class="bb-hpill">🎯 習得 ${mastered} / ${allWords().length}</span>
+            <span class="bb-hpill srs-hpill" id="bbDuePill">🧠 今日の復習 <b>${dueN}</b>問</span>
             <button type="button" class="bb-hpill bb-hpill-btn" id="bbAddWordHome">＋ マイ単語を追加（＋α ${CUSTOM.length}語）</button>
             <span class="bb-hpill">🔥 ${streakDays()}日連続</span>
             ${window.FX ? FX.toggleHtml('bb-fxbtn') : ''}
@@ -599,6 +606,7 @@
     const acc = ss.answered ? Math.round(ss.correct / ss.answered * 100) : null;
     const today = bonbonDaily(APP.todayStr());
     const streak = streakDays();
+    const dueN = dueWordCount();
     const rate = 1000 + mastered * 3 + learning + streak * 10;
     let nick = '';
     try {
@@ -723,6 +731,7 @@
         </div>
         <div class="bb-cta-row">
           <button type="button" class="bb-btn primary big" id="bbGoStudy">▷ ソロ学習へ</button>
+          <button type="button" class="bb-btn ghost big" id="bbGoDue" ${dueN ? '' : 'disabled'}>🧠 今日の復習を始める (${dueN})</button>
           <button type="button" class="bb-btn ghost big" id="bbQuickReview" ${review ? '' : 'disabled'}>↺ 要復習だけ即復習 (${review})</button>
           <button type="button" class="bb-btn ghost big" id="bbGoBattle">⚔ 対戦アリーナ</button>
         </div>
@@ -793,6 +802,8 @@
     document.getElementById('bbGoCards') && document.getElementById('bbGoCards').addEventListener('click', () => { state.tab = 'card'; state.cardDeck = null; render(main); });
     const qr = document.getElementById('bbQuickReview');
     if (qr) qr.addEventListener('click', () => { state.filter = 'wrong'; state.stage = 'all'; state.from = ''; state.to = ''; state.pos = 'all'; state.tipsType = 'all'; state.tab = 'quiz'; state.autoStartReview = true; render(main); });
+    const gd = document.getElementById('bbGoDue');
+    if (gd) gd.addEventListener('click', () => { state.filter = 'due'; state.stage = 'all'; state.from = ''; state.to = ''; state.pos = 'all'; state.tipsType = 'all'; state.tab = 'quiz'; state.session = null; state.autoStartReview = true; render(main); });
     body.querySelectorAll('[data-bbblock]').forEach(b => b.addEventListener('click', () => {
       const v = b.dataset.bbblock;
       state.pos = 'all'; state.tipsType = 'all'; state.filter = 'all'; state.tab = 'quiz'; state.autoStartReview = false;
@@ -833,7 +844,7 @@
       if (!confirm('ぼんぼんの合格カウント・設定・正誤/苦手の記録をリセットします。よろしいですか？（＋α マイ単語は残ります）')) return;
       B = defaultB(); saveB();
       const st2 = APP.state();
-      ['stats', 'wrong', 'seen', 'flag', 'pass'].forEach(k => { if (st2[k] && st2[k][SUBJECT]) delete st2[k][SUBJECT]; });
+      ['stats', 'wrong', 'seen', 'flag', 'pass', 'srs'].forEach(k => { if (st2[k] && st2[k][SUBJECT]) delete st2[k][SUBJECT]; });
       APP.save();
       UI.toast('ぼんぼんの記録をリセットしました'); render(main);
     });
@@ -901,6 +912,7 @@
     if (state.session) { renderSession(body, main); return; }
     const pool = quizPool();
     const cnt = UI.resolveCount(pool.length, state.quizCount);
+    const dueN = dueWordCount();
     const modes = [
       ['en-ja', '英 → 日', '英語 → 日本語（4択）'],
       ['ja-en', '日 → 英', '日本語 → 英語（4択）'],
@@ -910,6 +922,10 @@
     body.innerHTML = `<div class="bb-plus-bar">
         <button type="button" class="bb-btn primary" id="bbAddWordQuiz">＋ マイ単語を追加</button>
         <span>＋α マイ単語 <b>${CUSTOM.length}</b> 語 ・ 授業で出た単語を足して、そのままクイズ・カード・単語帳で回せるよ</span>
+      </div>
+      <div class="srs-due-row${dueN ? ' has' : ''}" data-due-subject="bonbon" data-due-count="${dueN}">
+        <span class="srs-pill">🧠 今日の復習：<b>${dueN}</b>問</span>
+        ${dueN ? '<button type="button" class="bb-btn primary small srs-go" id="bbDueStart">▶ 今日の復習を始める</button>' : '<span class="small muted srs-due-done">今日の復習は完了 ✨</span>'}
       </div>
       <div class="bb-setup-grid">
       <section class="bb-panel">
@@ -949,14 +965,21 @@
     body.querySelectorAll('[data-qcount]').forEach(b => b.addEventListener('click', () => { state.quizCount = b.dataset.qcount === 'all' ? 'all' : Number(b.dataset.qcount); redraw(); }));
     document.getElementById('bbShuffle').addEventListener('change', e => { state.shuffle = e.target.checked; });
     document.getElementById('bbqPoolCount').textContent = `対象 ${pool.length} 語`;
+    const bd = document.getElementById('bbDueStart');
+    if (bd) bd.addEventListener('click', () => {
+      state.filter = 'due'; state.stage = 'all'; state.from = ''; state.to = ''; state.pos = 'all'; state.tipsType = 'all';
+      const p = quizPool(); if (!p.length) { UI.toast('今日の復習はありません'); return; }
+      startSession(body, main, { pool: p, mode: state.quizMode === 'typing' ? 'en-ja' : state.quizMode, count: UI.resolveCount(p.length, state.quizCount), title: 'ぼんぼん ・ 今日の復習' });
+    });
     document.getElementById('bbStart').addEventListener('click', () => {
       const p = quizPool(); if (!p.length) { UI.toast('この条件に単語がありません'); return; }
       startSession(body, main, { pool: p, mode: state.quizMode, count: UI.resolveCount(p.length, state.quizCount), title: 'ぼんぼん ソロ学習' });
     });
     if (state.autoStartReview) {
       state.autoStartReview = false;
-      if (pool.length) startSession(body, main, { pool: pool, mode: state.quizMode === 'typing' ? 'en-ja' : state.quizMode, count: UI.resolveCount(pool.length, state.quizCount), title: 'ぼんぼん ・ 間違えたやつ' });
-      else UI.toast('该当する単語はまだありません');
+      const ttl = state.filter === 'due' ? 'ぼんぼん ・ 今日の復習' : (state.filter === 'flag' ? 'ぼんぼん ・ ★苦手' : 'ぼんぼん ・ 間違えたやつ');
+      if (pool.length) startSession(body, main, { pool: pool, mode: state.quizMode === 'typing' ? 'en-ja' : state.quizMode, count: UI.resolveCount(pool.length, state.quizCount), title: ttl });
+      else UI.toast('該当する単語はまだありません');
     }
   }
 
@@ -1202,6 +1225,7 @@
         <div class="bb-fb-head">${head}${correct && s.combo >= 3 ? ` <span class="bb-fb-combo">${s.combo} COMBO!</span>` : ''}</div>
         ${correctLine}${typedLine}
         ${passLine}
+        ${UI.srsLineHtml(SUBJECT, String(q.key))}
         ${s.battle ? `<div class="bb-battle-line">⚔️ ${esc(battleLine)}</div>` : ''}
         <div class="bb-fb-detail">${detailHtml(w)}</div>
         ${s.battle ? battleBarHtml(s) : ''}
@@ -1505,6 +1529,7 @@
         ${shown.map(w => {
           const mastered = isMastered(w);
           const pcnt = mstreak(w.id);
+          const srsLb = APP.nextReviewLabel(SUBJECT, String(w.id));
           return `<details class="bb-word">
             <summary>
               <span class="bb-wid">${w.custom ? '＋' : ''}${w.id}</span>
@@ -1512,7 +1537,7 @@
                 <span class="bb-ww">${q ? UI.hl(w.word, q) : esc(w.word)} <span class="bb-d-pron">${esc(w.pron)}</span></span>
                 <span class="bb-wm">${q ? UI.hl(meaningText(w), q) : esc(meaningText(w))}</span>
               </span>
-              <span class="bb-wtags">${w.custom ? '<span class="bb-tag brand">＋α マイ単語</span>' : ''}<span class="bb-tag">${esc(w.pos)}</span>${w.tipsType ? `<span class="bb-tag brand">${esc(w.tipsType)}</span>` : ''}${mastered ? '<span class="bb-tag good">習得 3/3</span>' : (pcnt > 0 ? `<span class="bb-tag brand">習得中 ${pcnt}/3</span>` : '')}</span>
+              <span class="bb-wtags">${w.custom ? '<span class="bb-tag brand">＋α マイ単語</span>' : ''}<span class="bb-tag">${esc(w.pos)}</span>${w.tipsType ? `<span class="bb-tag brand">${esc(w.tipsType)}</span>` : ''}${mastered ? '<span class="bb-tag good">習得 3/3</span>' : (pcnt > 0 ? `<span class="bb-tag brand">習得中 ${pcnt}/3</span>` : '')}${srsLb ? `<span class="bb-tag srs-tag">🧠 ${esc(srsLb)}</span>` : ''}</span>
             </summary>
             <div class="bb-wbody">
               ${detailHtml(w)}

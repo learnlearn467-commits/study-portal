@@ -24,6 +24,7 @@
       flag: {},         // { subjectId: { itemKey: true } }  ← 「苦手」手動マーク
       seen: {},         // { subjectId: { itemKey: true } }
       pass: {},         // { subjectId: { itemKey: 合格回数(1〜need) } } ← 3回合格で習得（単語・熟語）
+      srs: {},          // { subjectId: { itemKey: { stage: 0..5, due: 'YYYY-MM-DD', last: 'YYYY-MM-DD' } } } ← 忘却曲線SRS
       streak: { last: null, count: 0 },
       checklist: null,
       updated: null
@@ -46,6 +47,7 @@
         state.wrong = (s.wrong && typeof s.wrong === 'object') ? s.wrong : {};
         state.flag = (s.flag && typeof s.flag === 'object') ? s.flag : {};
         state.seen = (s.seen && typeof s.seen === 'object') ? s.seen : {};
+        state.srs = (s.srs && typeof s.srs === 'object' && !Array.isArray(s.srs)) ? s.srs : {};
         state.daily = (s.daily && typeof s.daily === 'object') ? s.daily : {};
       }
     } catch (e) { state = defaultState(); }
@@ -120,6 +122,118 @@
     return buildProgress(id, [], [], {});
   }
 
+  /* ---------- 忘却曲線SRS（SM-2風・エビングハウス間隔テーブル） ----------
+     esp_state_v1.srs = { subjectId: { itemKey: { stage, due, last } } }
+       - stage 0 = 今日（即復習） / 1 = 1日後 / 2 = 3日後 / 3 = 7日後 / 4 = 14日後 / 5 = 30日後（上限）
+       - 正解: stage = min(5, (cur.stage ?? 0) + 1), due = today + INTERVALS[stage]
+       - 誤答（分からない含む）: stage = 0, due = today
+       - 未学習（記録なし）は due に入れない
+     srs キーが無い旧データでも壊れない後方互換。 ---------- */
+  const SRS_MAX = 5;
+  const SRS_INTERVALS = [0, 1, 3, 7, 14, 30];
+  function dateStrAdd(dstr, delta) {
+    const p = String(dstr).split('-').map(Number);
+    const dt = new Date(p[0], (p[1] || 1) - 1, (p[2] || 1) + delta);
+    const y = dt.getFullYear(), m = String(dt.getMonth() + 1).padStart(2, '0'), d = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  function dateDiffDays(from, to) {
+    const pa = String(from).split('-').map(Number), pb = String(to).split('-').map(Number);
+    const a = new Date(pa[0], (pa[1] || 1) - 1, pa[2] || 1);
+    const b = new Date(pb[0], (pb[1] || 1) - 1, pb[2] || 1);
+    return Math.round((b - a) / 86400000);
+  }
+  function srsAll() {
+    if (!state.srs || typeof state.srs !== 'object' || Array.isArray(state.srs)) state.srs = {};
+    return state.srs;
+  }
+  function srsOf(subjectId) {
+    const m = srsAll()[subjectId];
+    return (m && typeof m === 'object') ? m : null;
+  }
+  function srsRecord(subjectId, key) {
+    const m = srsOf(subjectId);
+    if (!m) return null;
+    const r = m[String(key)];
+    return (r && typeof r === 'object' && r.due) ? r : null;
+  }
+  function updateSrs(subjectId, itemKey, correct) {
+    if (subjectId == null || itemKey === undefined || itemKey === null) return null;
+    const all = srsAll();
+    const m = all[subjectId] || (all[subjectId] = {});
+    const k = String(itemKey);
+    const cur = m[k] || null;
+    const today = todayStr();
+    let stage, due;
+    if (correct) {
+      const curStage = (cur && Number.isFinite(Number(cur.stage))) ? Number(cur.stage) : 0;
+      stage = Math.min(SRS_MAX, curStage + 1);
+      due = dateStrAdd(today, SRS_INTERVALS[stage]);
+    } else {
+      stage = 0;
+      due = today;
+    }
+    m[k] = { stage: stage, due: due, last: today };
+    return m[k];
+  }
+  /* 復習期限が今日以前か。1引数なら subjectId（その教科で1件でも期限切れ）または key（全教科から探す） */
+  function isDue(subjectId, key) {
+    const today = todayStr();
+    if (key === undefined) {
+      const sub = srsOf(subjectId);
+      if (sub) return Object.keys(sub).some(k => { const r = sub[k]; return r && r.due && r.due <= today; });
+      const k = String(subjectId);
+      const all = srsAll();
+      return Object.keys(all).some(s => { const r = all[s] && all[s][k]; return r && r.due && r.due <= today; });
+    }
+    const r = srsRecord(subjectId, key);
+    return !!(r && r.due <= today);
+  }
+  /* subjectId 内で期限が今日以前のキー一覧（keys を渡すとその集合に限定） */
+  function dueKeys(subjectId, keys) {
+    const today = todayStr();
+    const m = srsOf(subjectId) || {};
+    const has = k => { const r = m[k]; return !!(r && r.due && r.due <= today); };
+    if (keys) return Array.from(new Set((keys || []).map(String))).filter(has);
+    return Object.keys(m).filter(has);
+  }
+  /* dueCount(subjectId, keys?) / dueCount(keys?) の両対応 */
+  function dueCount(subjectId, keys) {
+    if (Array.isArray(subjectId)) {
+      const today = todayStr();
+      const all = srsAll();
+      const ks = Array.from(new Set(subjectId.map(String)));
+      let n = 0;
+      ks.forEach(k => { Object.keys(all).forEach(s => { const r = all[s] && all[s][k]; if (r && r.due && r.due <= today) n++; }); });
+      return n;
+    }
+    return dueKeys(subjectId, keys).length;
+  }
+  /* 次回復習の情報 { stage, due, last, days, label(今日/明日/3日後), daysLabel(今日/1日後/3日後), max } */
+  function nextReviewInfo(subjectId, key) {
+    const r = srsRecord(subjectId, key);
+    if (!r) return null;
+    const today = todayStr();
+    const days = dateDiffDays(today, r.due);
+    const stage = Math.max(0, Math.min(SRS_MAX, Number(r.stage) || 0));
+    const label = days <= 0 ? '今日' : (days === 1 ? '明日' : days + '日後');
+    const daysLabel = days <= 0 ? '今日' : days + '日後';
+    return { stage: stage, due: r.due, last: r.last || null, days: days, label: label, daysLabel: daysLabel, max: SRS_MAX };
+  }
+  function nextReviewLabel(subjectId, key) {
+    if (key === undefined) {
+      const k = String(subjectId);
+      const all = srsAll();
+      for (const s of Object.keys(all)) {
+        const r = all[s] && all[s][k];
+        if (r && r.due) return nextReviewLabel(s, k);
+      }
+      return null;
+    }
+    const info = nextReviewInfo(subjectId, key);
+    return info ? info.label : null;
+  }
+
   function recordAnswer(subjectId, itemKey, correct) {
     const t = todayStr();
     const s = state.stats[subjectId] || (state.stats[subjectId] = { answered: 0, correct: 0 });
@@ -151,6 +265,8 @@
         w.miss++; w.ts = Date.now();
         state.wrong[subjectId][k] = w;
       }
+      /* 忘却曲線SRS：正解で段階アップ、誤答（分からない含む）で stage 0・今日に戻す */
+      updateSrs(subjectId, itemKey, !!correct);
     }
     // streak
     const yest = todayStr(new Date(Date.now() - 86400000));
@@ -172,7 +288,15 @@
   function toggleFlag(subjectId, itemKey) {
     state.flag[subjectId] = state.flag[subjectId] || {};
     const k = String(itemKey);
-    if (state.flag[subjectId][k]) delete state.flag[subjectId][k]; else state.flag[subjectId][k] = true;
+    if (state.flag[subjectId][k]) {
+      delete state.flag[subjectId][k];
+    } else {
+      state.flag[subjectId][k] = true;
+      /* ★苦手に登録したら、復習期限が先になっていれば今日へ引き戻す（一度も学習していない項目は対象外） */
+      const m = srsOf(subjectId);
+      const r = m && m[k];
+      if (r && r.due && r.due > todayStr()) r.due = todayStr();
+    }
     save();
     return !!state.flag[subjectId][k];
   }
@@ -208,6 +332,7 @@
     state = Object.assign(defaultState(), s);
     state.settings = Object.assign({ theme: 'auto', goal: 30 }, s.settings || {});
     state.streak = Object.assign({ last: null, count: 0 }, s.streak || {});
+    state.srs = (s.srs && typeof s.srs === 'object' && !Array.isArray(s.srs)) ? s.srs : {};
     if (!state.checklist) state.checklist = seedChecklist();
     save();
   }
@@ -256,6 +381,8 @@
     recordAnswer, addWrongItem, toggleFlag, wrongList,
     todayAnswered, todayData, totalAnswered, totalCorrect, accuracy, subjectStats,
     passNeed, passCount, pctOf, buildProgress, registerProgress, progressOf,
+    SRS_MAX, SRS_INTERVALS, dateStrAdd, dateDiffDays,
+    srsAll, srsOf, srsRecord, updateSrs, isDue, dueKeys, dueCount, nextReviewInfo, nextReviewLabel,
     addCheck, toggleCheck, removeCheck, editCheck,
     exportJSON, importJSON, resetStats, resetAll,
     SUBJECTS, registerSubject, getSubject, activeSubjects, plannedSubjects

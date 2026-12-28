@@ -69,6 +69,7 @@
     const need = APP.passNeed(subjectId);
     const defs = [
       { id: 'all', label: 'すべて' },
+      { id: 'due', label: '🧠 今日の復習' },
       { id: 'todo', label: need > 1 ? '未達成' : '未達成(未正解)' },
       { id: 'wrong', label: '間違えたやつ' }
     ];
@@ -126,6 +127,7 @@
   UI.filterMatch = function (subjectId, key, filterId) {
     if (!filterId || filterId === 'all') return true;
     const k = String(key);
+    if (filterId === 'due') return APP.isDue(subjectId, k);
     if (filterId === 'flag') return UI.isFlagged(subjectId, k);
     if (filterId === 'wrong') {
       const w = (APP.state().wrong || {})[subjectId] || {};
@@ -139,18 +141,19 @@
   };
   UI.filterHintHtml = function (subjectId, opts) {
     const need = APP.passNeed(subjectId);
+    const dueNote = '「🧠 今日の復習」は一度学習した項目のうち、忘却曲線の復習期限が今日以前にきた項目だけ（未着手は入りません。★苦手に登録すると期限を今日に引き戻します）。';
     const flagNote = (opts && opts.flag) ? '「★ 苦手」は☆/★ボタンで登録した項目だけに絞り込みます。' : '';
     if (need > 1) {
-      return '「未達成」はまだ1回もクイズしていない項目（未着手）。「習得中(1〜2/' + need + ')」は合格1〜' + (need - 1) + '回（あと1〜' + (need - 1) + '回で習得）。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。' + flagNote;
+      return '「未達成」はまだ1回もクイズしていない項目（未着手）。「習得中(1〜2/' + need + ')」は合格1〜' + (need - 1) + '回（あと1〜' + (need - 1) + '回で習得）。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。' + dueNote + flagNote;
     }
-    return '「未達成(未正解)」はまだ1回も正解していない項目（1回正解で達成）。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。' + flagNote;
+    return '「未達成(未正解)」はまだ1回も正解していない項目（1回正解で達成）。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。' + dueNote + flagNote;
   };
   UI.applyFilter = function (subjectId, items, keyFn, filterId) {
     if (!filterId || filterId === 'all') return items;
     return items.filter(it => UI.filterMatch(subjectId, keyFn ? keyFn(it) : it.key, filterId));
   };
   UI.filterCounts = function (subjectId, keys) {
-    const out = { all: 0, todo: 0, wrong: 0, learning: 0, flag: 0 };
+    const out = { all: 0, due: 0, todo: 0, wrong: 0, learning: 0, flag: 0 };
     const need = APP.passNeed(subjectId);
     const w = (APP.state().wrong || {})[subjectId] || {};
     const fl = (APP.state().flag || {})[subjectId] || {};
@@ -161,6 +164,7 @@
       seen.add(k);
       out.all++;
       const c = APP.passCount(subjectId, k);
+      if (APP.isDue(subjectId, k)) out.due++;
       if (need > 1) { if (!UI.isAttempted(subjectId, k)) out.todo++; }
       else if (c < need) out.todo++;
       if (need > 1 && c > 0 && c < need) out.learning++;
@@ -201,6 +205,26 @@
 
   UI.fmtPct = (c, a) => (a ? Math.round(c / a * 100) + '%' : '—');
 
+  /* ---------- 忘却曲線SRSの共通表示パーツ ---------- */
+  /* クイズ解説内の1行バッジ：「次回の復習：1日後（段階 1/5）」 */
+  UI.srsLineHtml = function (subjectId, key) {
+    let info = null;
+    try { info = APP.nextReviewInfo(subjectId, String(key)); } catch (e) { info = null; }
+    if (!info) return '';
+    return `<div class="ec-srs" data-srs-stage="${info.stage}" data-srs-due="${UI.esc(info.due)}">🧠 次回の復習：<b>${UI.esc(info.daysLabel)}</b>（段階 ${info.stage}/${info.max}）</div>`;
+  };
+  /* 教科ページ上部（プログレスパネル直下）の「🧠 今日の復習：N問」ピル＋即開始ボタン */
+  UI.dueBannerHtml = function (subjectId) {
+    let n = 0;
+    try { n = APP.dueCount(subjectId); } catch (e) { n = 0; }
+    const href = (window.PORTAL_DUE_HREF && window.PORTAL_DUE_HREF[subjectId]) || null;
+    return `<div class="srs-due-row${n ? ' has' : ''}" data-due-subject="${UI.esc(subjectId)}" data-due-count="${n}">` +
+      `<span class="srs-pill">🧠 今日の復習：<b>${n}</b>問</span>` +
+      (n ? (href ? `<a class="btn small primary srs-go" href="${href}">▶ 今日の復習を始める</a>` : '<span class="small muted srs-due-note">クイズの「🧠 今日の復習」フィルタから復習できます</span>')
+        : '<span class="small muted srs-due-done">今日の復習は完了 ✨</span>') +
+      '</div>';
+  };
+
   function stripHtml(s) {
     return String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
   }
@@ -227,7 +251,7 @@
         '<div class="prog-sec-head"><span class="prog-sec-label">' + UI.esc(s.label) + '</span><span class="prog-sec-num">' + s.done + '/' + s.total + (s.total ? '（' + s.pctText + '）' : '') + '</span></div>' +
         '<div class="prog-sec-bar"><i style="width:' + s.barPct + '%"></i></div>' +
         '</div>').join('') + '</div>' : '') +
-      '</section>';
+      '</section>' + UI.dueBannerHtml(subjectId);
   };
 
   /* ---------- 統一モードバー（📖 マジ講義 / ⚡ クイズ / …） ---------- */
@@ -388,6 +412,7 @@
           <div class="ec-head">${correct ? '✅ 正解！' : (i < 0 ? '🤔 分からない → 要復習に記録' : '❌ ざんねん…')}${correct && combo >= 3 ? ` <span class="ec-combo">${combo} COMBO!</span>` : ''}</div>
           <div class="ec-body">${q.explain || ''}</div>
           ${passLine}
+          ${UI.srsLineHtml(subject, q.key)}
           ${q.hint ? `<div class="ec-hint">💡 ${q.hint}</div>` : ''}
           ${flagToggle ? `<div class="ec-flag">${UI.flagBtnHtml(subject, q.key, { title: '苦手マーク' })}</div>` : ''}
         </div>

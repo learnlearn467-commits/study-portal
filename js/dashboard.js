@@ -185,6 +185,34 @@
     </a>`;
   }
 
+  /* ---------- 🧠 今日の復習（忘却曲線SRS）カード ---------- */
+  function dueCardHtml() {
+    const active = APP.activeSubjects();
+    const rows = active.map(s => ({ s, n: APP.dueCount(s.id) })).filter(x => x.n > 0);
+    const total = rows.reduce((a, x) => a + x.n, 0);
+    if (!total) {
+      return `<section class="srs-home-card done" aria-label="今日の復習">
+        <div class="srs-home-head">
+          <span class="srs-home-title">🧠 今日の復習（合計 <b>0</b>問）</span>
+          <span class="srs-home-note">忘却曲線SRS</span>
+        </div>
+        <p class="srs-home-msg">今日の復習はすべて完了！✨</p>
+      </section>`;
+    }
+    const hrefMap = window.PORTAL_DUE_HREF || {};
+    const badges = rows.map(x => {
+      const href = hrefMap[x.s.id] || (x.s.route + '?tab=quiz');
+      return `<a class="srs-subj-badge" href="${href}" aria-label="${UI.esc(x.s.name)}の今日の復習 ${x.n}問を始める"><span class="srs-sb-ic" aria-hidden="true">${x.s.icon}</span><span class="srs-sb-name">${UI.esc(x.s.short || x.s.name)}</span><b class="srs-sb-n">${x.n}</b><span class="srs-sb-go" aria-hidden="true">▶</span></a>`;
+    }).join('');
+    return `<section class="srs-home-card has" aria-label="今日の復習" data-srs-total="${total}">
+      <div class="srs-home-head">
+        <span class="srs-home-title">🧠 今日の復習（合計 <b>${total}</b>問）</span>
+        <span class="srs-home-note">忘却曲線から今日が期限の項目 ・ タップで直行</span>
+      </div>
+      <div class="srs-home-badges">${badges}</div>
+    </section>`;
+  }
+
   function render(main) {
     const st = APP.state();
     const today = APP.todayAnswered();
@@ -215,6 +243,8 @@
     const off = C * (1 - pct / 100);
 
     const html = `
+    ${dueCardHtml()}
+
     <div class="hero-bento">
       <section class="hero hero-stage">
         <div class="hero-orb-1" aria-hidden="true"></div>

@@ -164,6 +164,11 @@
   }
 
   // 将来教科を追加するための公開 API
+  /* 忘却曲線SRS「今日の復習」へ直行できる教科のディープリンク（ホーム・教科ヘッダーの即開始ボタン用） */
+  window.PORTAL_DUE_HREF = {
+    idioms: '#/idioms?mode=due',
+    bonbon: '#/bonbon?mode=due'
+  };
   window.EnglishPortal = {
     registerSubject: APP.registerSubject,
     route: route,

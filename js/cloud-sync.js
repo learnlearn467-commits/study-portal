@@ -247,6 +247,7 @@
       flag: {},
       seen: {},
       pass: {},
+      srs: {},
       streak: { last: null, count: 0 },
       checklist: [],
       updated: null
@@ -255,7 +256,7 @@
   function normState(s) {
     const o = Object.assign(emptyState(), (s && typeof s === 'object') ? s : {});
     o.settings = Object.assign({ theme: 'auto', goal: 30 }, (o.settings && typeof o.settings === 'object') ? o.settings : {});
-    ['stats', 'daily', 'wrong', 'flag', 'seen', 'pass'].forEach(function (k) {
+    ['stats', 'daily', 'wrong', 'flag', 'seen', 'pass', 'srs'].forEach(function (k) {
       if (!o[k] || typeof o[k] !== 'object') o[k] = {};
     });
     if (!o.streak || typeof o.streak !== 'object') o.streak = { last: null, count: 0 };
@@ -326,6 +327,42 @@
         fin[k] = o;
       });
       if (Object.keys(fin).length) out[subj] = fin;
+    });
+    return out;
+  }
+  /* 忘却曲線SRS（esp_state_v1.srs）の非破壊マージ：
+     - リモートのキーは remap（＋αマイ単語の振り直し）を適用してから突き合わせる。
+     - 同じキーは「より新しい last」を採用。last が同じなら stage が大きい方（未学習でない方）を採用。 */
+  function normSrsRecord(v) {
+    if (!v || typeof v !== 'object') return null;
+    const due = String(v.due || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return null;
+    const stage = Math.max(0, Math.min(5, Math.floor(num(v.stage))));
+    const last = /^\d{4}-\d{2}-\d{2}$/.test(String(v.last || '')) ? String(v.last) : '';
+    return { stage: stage, due: due, last: last };
+  }
+  function pickSrs(a, b) {
+    const la = a.last || '', lb = b.last || '';
+    if (la !== lb) return la > lb ? a : b;
+    if ((a.stage || 0) !== (b.stage || 0)) return (a.stage || 0) > (b.stage || 0) ? a : b;
+    if (a.due !== b.due) return a.due > b.due ? a : b;
+    return a;
+  }
+  function mergeSrs(l, r, remap) {
+    const out = {};
+    const subs = new Set([...Object.keys(l || {}), ...Object.keys(r || {})]);
+    subs.forEach(function (subj) {
+      const m = {};
+      function add(k, v) {
+        const rec = normSrsRecord(v);
+        if (!rec) return;
+        m[k] = m[k] ? pickSrs(m[k], rec) : rec;
+      }
+      const lm = (l && l[subj]) || {};
+      Object.keys(lm).forEach(function (k) { add(String(k), lm[k]); });
+      const rm = (r && r[subj]) || {};
+      Object.keys(rm).forEach(function (k) { add(String(translate(remap, subj, k)), rm[k]); });
+      if (Object.keys(m).length) out[subj] = m;
     });
     return out;
   }
@@ -427,6 +464,7 @@
     const seen = mergeBoolMap(L.seen, R.seen, remap);
     const flag = mergeBoolMap(L.flag, R.flag, remap);
     const wrong = mergeWrong(L.wrong, R.wrong, remap);
+    const srs = mergeSrs(L.srs, R.srs, remap);
     const stats = mergeStats(L.stats, R.stats, daily);
     const streak = computeStreak(daily);
     const checklist = mergeChecklist(L.checklist, R.checklist);
@@ -442,7 +480,7 @@
     if (lGoalAt || rGoalAt) settings.goalAt = Math.max(lGoalAt, rGoalAt); else delete settings.goalAt;
     return Object.assign({}, L, {
       v: 1, settings: settings, stats: stats, daily: daily, wrong: wrong, flag: flag,
-      seen: seen, pass: pass, streak: streak, checklist: checklist,
+      seen: seen, pass: pass, srs: srs, streak: streak, checklist: checklist,
       updated: new Date(nowMs || Date.now()).toISOString()
     });
   }
@@ -836,6 +874,7 @@
     _readRemote: readRemote,
     _mergePayloads: mergePayloads,
     _mergeState: mergeState,
+    _mergeSrs: mergeSrs,
     _mergeCustomList: mergeCustomList,
     _contentOf: contentOf,
     _parseRemote: parseRemote,
