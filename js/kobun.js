@@ -1056,6 +1056,7 @@
         <div><div class="kicker">KOBUN ・ JAPANESE</div><h1 class="kb-h1">📜 古文単語300・常識・文学史</h1><p>古文単語 ${W.length}語＋古文常識 ${J_ITEMS.length}項目（一問一答 ${PAIRS.length}ペア）＋日本文学史 ${B.length}作品。<b>マジ講義</b>で読んで、<b>クイズ</b>で確認。</p></div>
       </div>
       ${UI.modebar(modes, state.tab)}
+      <div class="prog-slot">${UI.progressPanel('kobun')}</div>
       <div id="kBody"></div>`;
 
     const body = UI.qs('#kBody', main);
@@ -1073,6 +1074,20 @@
     } else if (state.tab === 'card') renderCardTab(body, main);
     else renderListTab(body, main);
   }
+
+  /* ---------- 達成率プロバイダ（古文単語300＋常識一問一答156＋文学史109、1回正解で達成） ---------- */
+  APP.registerProgress('kobun', function () {
+    const wKeys = W.map(w => 'w-' + w.id);
+    const jKeys = PAIRS.map(p => 'j-' + p.id);
+    const bKeys = B.map(b => 'b-' + b.id);
+    const sections = CHAPTERS.map(c => ({
+      id: 'wch' + c, label: '古文単語 ' + CH_CHIP[c],
+      keys: W.filter(w => Number(w.chapter) === Number(c)).map(w => 'w-' + w.id)
+    }));
+    sections.push({ id: 'joshiki', label: '古文常識 一問一答', keys: jKeys });
+    sections.push({ id: 'bungaku', label: '日本文学史', keys: bKeys });
+    return APP.buildProgress('kobun', wKeys.concat(jKeys, bKeys), sections, { unit: '項目' });
+  });
 
   window.renderKobun = render;
 })();

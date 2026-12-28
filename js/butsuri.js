@@ -1160,6 +1160,7 @@
         <div><div class="kicker">PHYSICS ・ 物理基礎</div><h1 class="kb-h1">🧲 物理基礎</h1><p>第06〜12章（全7章）。<b>公式73</b>・<b>演習107問</b>・<b>クイズ252問</b>。<b>マジ講義</b>で読んで、<b>クイズ</b>で確認。</p></div>
       </div>
       ${UI.modebar(modes, state.tab)}
+      <div class="prog-slot">${UI.progressPanel('physics')}</div>
       <div id="phBody"></div>`;
 
     const body = UI.qs('#phBody', main);
@@ -1177,6 +1178,18 @@
     } else if (state.tab === 'card') renderCardTab(body, main);
     else renderListTab(body, main);
   }
+
+  /* ---------- 達成率プロバイダ（公式73＋クイズ252、1回正解／わかったで達成） ---------- */
+  APP.registerProgress('physics', function () {
+    const fKeys = FORMULAS.map(f => String(f.key));
+    const qKeys = QUIZZES.map(q => String(q.key));
+    const sections = CHAPTER_LIST.map(c => ({
+      id: c.id,
+      label: c.no + ' ' + c.title,
+      keys: FORMULAS.filter(f => f.chapter === c.id).map(f => String(f.key)).concat(QUIZZES.filter(q => q.chapter === c.id).map(q => String(q.key)))
+    }));
+    return APP.buildProgress('physics', fKeys.concat(qKeys), sections, { unit: '項目' });
+  });
 
   window.renderPhysics = render;
   window.BUTSURI_DATA = {

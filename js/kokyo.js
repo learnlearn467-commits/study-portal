@@ -1130,6 +1130,7 @@
         <div><div class="kicker">CIVICS ・ 公共</div><h1 class="kb-h1">🏛️ 公共</h1><p>単元①〜⑮＋補講（p.16〜203・全188ページ）。<b>用語1,019</b>・<b>比較表160</b>・<b>判例17</b>・<b>チェック問題23</b>・<b>クイズ482問</b>・<b>SVG図解6点</b>。<b>マジ講義</b>で読んで、<b>クイズ</b>で確認。</p></div>
       </div>
       ${UI.modebar(modes, state.tab)}
+      <div class="prog-slot">${UI.progressPanel('civics')}</div>
       <div id="kjBody"></div>`;
 
     const body = UI.qs('#kjBody', main);
@@ -1146,6 +1147,17 @@
       }
     } else renderListTab(body, main);
   }
+
+  /* ---------- 達成率プロバイダ（クイズ482問、1回正解で達成） ---------- */
+  APP.registerProgress('civics', function () {
+    const qKeys = QUIZZES.map(q => String(q.key));
+    const sections = UNIT_DEFS.map(u => ({
+      id: u.id,
+      label: u.chip,
+      keys: QUIZZES.filter(q => q.unit === u.id).map(q => String(q.key))
+    }));
+    return APP.buildProgress('civics', qKeys, sections, { unit: '問' });
+  });
 
   window.renderCivics = render;
   window.KOKYO_DATA = {

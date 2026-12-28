@@ -52,6 +52,7 @@
 
     document.body.classList.remove('quiz-focus');
     document.body.classList.remove('bb-focus');
+    document.body.classList.remove('bb-route');
     main.classList.remove('in-quiz');
     try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
     if (seg === 'home' || seg === '') { renderTabbar('home'); renderDashboard(main); active = 'home'; }

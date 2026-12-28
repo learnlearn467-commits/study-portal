@@ -33,16 +33,32 @@
     return Object.keys(m).sort((a, b) => m[b] - m[a]).map(k => ({ name: k, count: m[k] }));
   })();
 
-  /* ---------- ぼんぼん専用の学習設定・習得ストリーク ---------- */
+  /* ---------- ぼんぼん専用の学習設定・合格カウント（3回合格で習得） ---------- */
+  const NEED = 3;                     // 単語は3回合格で「習得」（固定）
   function defaultB() {
     return {
       v: 1,
-      streak: {},                       // { wordId: 連続正解数 }
-      settings: { need: 2, autoPron: false, sfx: true, fx: 'リッチ' },
+      streak: {},                       // { wordId: 合格回数 }（互換用に同期）
+      settings: { need: NEED, autoPron: false, sfx: true, fx: 'リッチ' },
       updated: null
     };
   }
   let B = defaultB();
+  function migratePass() {
+    /* 旧 B.streak（連続正解数）を APP の合格カウント（esp_state_v1.pass.bonbon）へ移行。
+       既存ユーザーの学習記録を壊さないよう、多い方を採用して 3 で頭打ち。 */
+    try {
+      const st = APP.state();
+      if (!st.pass || typeof st.pass !== 'object') st.pass = {};
+      const pb = st.pass[SUBJECT] || (st.pass[SUBJECT] = {});
+      let changed = false;
+      Object.keys(B.streak || {}).forEach(k => {
+        const v = Math.min(NEED, Number(B.streak[k]) || 0);
+        if (v > (Number(pb[k]) || 0)) { pb[k] = v; changed = true; }
+      });
+      if (changed) APP.save();
+    } catch (e) { /* ignore */ }
+  }
   function loadB() {
     try {
       const raw = localStorage.getItem(BKEY);
@@ -50,10 +66,11 @@
         const s = JSON.parse(raw);
         B = Object.assign(defaultB(), s);
         B.streak = Object.assign({}, s.streak || {});
-        B.settings = Object.assign({ need: 2, autoPron: false, sfx: true, fx: 'リッチ' }, s.settings || {});
-        if (B.settings.need !== 2 && B.settings.need !== 3) B.settings.need = 2;
+        B.settings = Object.assign({ need: NEED, autoPron: false, sfx: true, fx: 'リッチ' }, s.settings || {});
       }
     } catch (e) { B = defaultB(); }
+    B.settings.need = NEED;
+    migratePass();
     applyFx();
     return B;
   }
@@ -64,16 +81,23 @@
   function applyFx() {
     try { document.body.setAttribute('data-bbfx', B.settings.fx || 'リッチ'); } catch (e) { }
   }
-  function mstreak(id) { return B.streak[String(id)] || 0; }
-  function isMastered(w) { return mstreak(w.id) >= B.settings.need; }
+  function mstreak(id) {
+    const k = String(id);
+    const c = APP.passCount(SUBJECT, k);
+    if (c) return c;
+    return Math.min(NEED, Number(B.streak[k]) || 0);
+  }
+  function isMastered(w) { return mstreak(w.id) >= NEED; }
   function reviewSet() { return new Set(APP.wrongList(SUBJECT).map(x => String(x.key))); }
+  function pctPair(done, total) { return APP.pctOf(done, total); }
 
   function markResult(id, correct) {
     const k = String(id);
-    if (correct) B.streak[k] = (B.streak[k] || 0) + 1;
-    else delete B.streak[k];
-    saveB();
     APP.recordAnswer(SUBJECT, id, correct);
+    const c = APP.passCount(SUBJECT, k);
+    if (c > 0) B.streak[k] = c; else delete B.streak[k];
+    saveB();
+    return c;
   }
 
   /* ---------- 小物 ---------- */
@@ -285,11 +309,21 @@
     { id: 'battle', icon: '⚔️', label: '対戦' },
     { id: 'ranking', icon: '🏆', label: 'ランキング' }
   ];
+  /* モバイル下部固定ナビ（動画のとおり親指操作しやすい6タブ） */
+  const BNAV = [
+    { id: 'home', icon: '🏠', label: 'ホーム' },
+    { id: 'quiz', icon: '🎓', label: '学習' },
+    { id: 'card', icon: '🗂', label: 'カード' },
+    { id: 'list', icon: '📖', label: '単語帳' },
+    { id: 'battle', icon: '⚔️', label: '対戦' },
+    { id: 'ranking', icon: '🏆', label: '順位' }
+  ];
 
   function render(main, query) {
     loadB();
     clearKey();
-    try { document.body.classList.remove('bb-focus'); } catch (e) { }
+    try { const ae = document.activeElement; if (ae && ae !== document.body && main && main.contains(ae) && ae.blur) ae.blur(); } catch (e) { }
+    try { document.body.classList.remove('bb-focus'); document.body.classList.add('bb-route'); } catch (e) { }
     if (query && query.__route && !query.tab && !query.mode && !query.range && !query.stage) {
       state.tab = 'home'; state.session = null; state.cardDeck = null;
     }
@@ -310,6 +344,7 @@
     sanitizeRanges();
 
     const mastered = DATA.filter(isMastered).length;
+    const heroPct = pctPair(mastered, DATA.length);
     main.innerHTML = `
       <section class="bb-hero">
         <div class="bb-hero-orb a" aria-hidden="true"></div>
@@ -317,18 +352,23 @@
         <div class="bb-hero-main">
           <div class="bb-hero-kicker">🎈 BONBON VOCAB ARENA ・ 全2,000語</div>
           <h1>ぼんぼんでてくる英単語</h1>
-          <p class="bb-hero-desc">Stage 1〜3・全2,000語。ホームで習得度を見ながら、ソロ学習・カード・単語帳で回す。連続${B.settings.need}回正解で「習得」。</p>
+          <p class="bb-hero-desc">Stage 1〜3・全2,000語。ホームで達成率を見ながら、ソロ学習・カード・単語帳で回す。<b>3回合格で「習得」</b>。</p>
           <div class="bb-hero-pills">
             <span class="bb-hpill">📚 2,000語</span>
+            <span class="bb-hpill">📊 達成率 ${heroPct.text}</span>
             <span class="bb-hpill">🎯 習得 ${mastered} / ${DATA.length}</span>
             <span class="bb-hpill">🔥 ${streakDays()}日連続</span>
+            ${window.FX ? FX.toggleHtml('bb-fxbtn') : ''}
           </div>
         </div>
       </section>
       <div class="bb-tabs" role="tablist" aria-label="ぼんぼんのモード">
         ${TABS.map(t => `<button type="button" role="tab" aria-selected="${state.tab === t.id}" class="bb-tab ${state.tab === t.id ? 'on' : ''}" data-bbtab="${t.id}"><span aria-hidden="true">${t.icon}</span>${esc(t.label)}</button>`).join('')}
       </div>
-      <div id="bbBody"></div>`;
+      <div id="bbBody"></div>
+      <nav class="bb-bottom-nav" aria-label="ぼんぼんのモード（下部ナビ）">
+        ${BNAV.map(t => `<button type="button" class="bb-bnav-item ${state.tab === t.id ? 'on' : ''}" aria-current="${state.tab === t.id ? 'page' : 'false'}" data-bbtab="${t.id}"><span class="ic" aria-hidden="true">${t.icon}</span><span>${esc(t.label)}</span></button>`).join('')}
+      </nav>`;
 
     main.querySelectorAll('[data-bbtab]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.bbtab === 'ranking') { location.hash = '#/ranking'; return; }
@@ -365,7 +405,8 @@
   function renderHome(body, main) {
     const total = DATA.length;
     const mastered = DATA.filter(isMastered).length;
-    const pct = total ? Math.round(mastered / total * 100) : 0;
+    const pctInfo = pctPair(mastered, total);
+    const pctText = pctInfo.text;
     const rv = reviewSet();
     let review = 0, learning = 0;
     DATA.forEach(w => {
@@ -377,32 +418,35 @@
     const acc = ss.answered ? Math.round(ss.correct / ss.answered * 100) : null;
     const today = bonbonDaily(APP.todayStr());
 
-    // リング
+    // リング（達成率：3回合格で習得した語の割合）
     const R = 42, C = 2 * Math.PI * R;
-    const off = C * (1 - pct / 100);
+    const off = C * (1 - Math.min(100, pctInfo.bar) / 100);
 
     // 14日推移
     const days14 = lastNDates(14);
     const series = days14.map(d => ({ d: d, n: (APP.state().daily[d] && Number((APP.state().daily[d].bySubject || {})[SUBJECT])) || 0 }));
     const maxN = Math.max(1, ...series.map(x => x.n));
 
-    // 100語ヒートマップ
+    // 100語ヒートマップ（3回合格で習得した語の割合）
     const blocks = [];
     for (let b = 0; b < 20; b++) {
       const a = b * 100 + 1, z = b * 100 + 100;
       const ws = DATA.slice(a - 1, z);
       const m = ws.filter(isMastered).length;
-      const p = ws.length ? Math.round(m / ws.length * 100) : 0;
-      const cls = p <= 0 ? 'lv0' : p < 25 ? 'lv1' : p < 70 ? 'lv2' : p < 100 ? 'lv3' : 'lv4';
-      blocks.push(`<button type="button" class="bb-hm ${cls}" data-bbblock="${a}-${z}" title="#${a}–#${z} 習得 ${m}/${ws.length} (${p}%)"><span>${a}</span><small>${p}%</small></button>`);
+      const l = ws.filter(w => mstreak(w.id) > 0 && !isMastered(w)).length;
+      const pi = pctPair(m, ws.length);
+      const rawP = ws.length ? m / ws.length * 100 : 0;
+      const cls = rawP <= 0 ? 'lv0' : rawP < 25 ? 'lv1' : rawP < 70 ? 'lv2' : rawP < 100 ? 'lv3' : 'lv4';
+      blocks.push(`<button type="button" class="bb-hm ${cls}" data-bbblock="${a}-${z}" title="#${a}–#${z} 達成率 ${pi.text}（習得 ${m} / 習得中 ${l} / 全${ws.length}語）"><span>${a}</span><small>${pi.text}</small></button>`);
     }
 
     // Stage 別
     const stageRows = STAGES.map(st => {
       const ws = DATA.filter(w => w.stage === st.id);
       const m = ws.filter(isMastered).length;
-      const p = ws.length ? Math.round(m / ws.length * 100) : 0;
-      return `<div class="bb-bar-row"><div class="bb-bar-head"><span><b>${esc(st.label)}</b> <small>#${st.from}–#${st.to}</small></span><span>${m} / ${ws.length} 語（${p}%）</span></div><div class="bb-bar"><i style="width:${p}%"></i></div></div>`;
+      const l = ws.filter(w => mstreak(w.id) > 0 && !isMastered(w)).length;
+      const pi = pctPair(m, ws.length);
+      return `<div class="bb-bar-row"><div class="bb-bar-head"><span><b>${esc(st.label)}</b> <small>#${st.from}–#${st.to}</small></span><span>${m} / ${ws.length} 語（${pi.text}）${l ? ` <small class="bb-bar-sub">習得中 ${l}</small>` : ''}</span></div><div class="bb-bar"><i style="width:${pi.bar}%"></i></div></div>`;
     }).join('');
 
     // 品詞別
@@ -410,8 +454,9 @@
       const ws = DATA.filter(w => w.pos === p);
       if (!ws.length) return '';
       const m = ws.filter(isMastered).length;
-      const pc = Math.round(m / ws.length * 100);
-      return `<div class="bb-bar-row"><div class="bb-bar-head"><span><b>${esc(p)}</b></span><span>${m} / ${ws.length} 語（${pc}%）</span></div><div class="bb-bar"><i class="teal" style="width:${pc}%"></i></div></div>`;
+      const l = ws.filter(w => mstreak(w.id) > 0 && !isMastered(w)).length;
+      const pi = pctPair(m, ws.length);
+      return `<div class="bb-bar-row"><div class="bb-bar-head"><span><b>${esc(p)}</b></span><span>${m} / ${ws.length} 語（${pi.text}）${l ? ` <small class="bb-bar-sub">習得中 ${l}</small>` : ''}</span></div><div class="bb-bar"><i class="teal" style="width:${pi.bar}%"></i></div></div>`;
     }).join('');
 
     // 90日カレンダー
@@ -432,12 +477,13 @@
                 <circle cx="50" cy="50" r="${R}" class="bb-ring-track"/>
                 <circle cx="50" cy="50" r="${R}" class="bb-ring-fill" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
               </svg>
-              <div class="bb-ring-center"><b>${pct}%</b><small>習得率</small></div>
+              <div class="bb-ring-center"><b>${pctText}</b><small>達成率</small></div>
             </div>
             <div class="bb-status-info">
               <div class="bb-status-kicker">あなたの学習ステータス</div>
               <div class="bb-status-big"><b>${mastered}</b> / ${total} 語 習得</div>
               <div class="bb-status-mini">
+                <span>達成率: <b>${pctText}</b></span>
                 <span>今日: <b>${today.answered}</b> 問</span>
                 <span>正答率: <b>${acc === null ? '—' : acc + '%'}</b></span>
                 <span>連続: <b>${streakDays()}</b> 日</span>
@@ -450,8 +496,8 @@
             <button type="button" class="bb-btn ghost" id="bbGoCards">🃏 カード</button>
           </div>
           <div class="bb-kpis">
-            <div class="bb-kpi good"><div class="k">習得済み</div><div class="v">${mastered}<small>語</small></div><div class="s">連続${B.settings.need}回正解で達成</div></div>
-            <div class="bb-kpi"><div class="k">学習中</div><div class="v">${learning}<small>語</small></div><div class="s">あと${B.settings.need - 1}回前後で習得</div></div>
+            <div class="bb-kpi good"><div class="k">習得済み</div><div class="v">${mastered}<small>語</small></div><div class="s">3回合格で達成</div></div>
+            <div class="bb-kpi"><div class="k">習得中</div><div class="v">${learning}<small>語</small></div><div class="s">合格1〜2回（あと1〜2回で習得）</div></div>
             <div class="bb-kpi bad"><div class="k">要復習</div><div class="v">${review}<small>語</small></div><div class="s">${review ? '間違えた語・苦手マーク' : '要復習なし'}</div></div>
             <div class="bb-kpi mute"><div class="k">未学習</div><div class="v">${unlearned}<small>語</small></div><div class="s">残りの未着手単語</div></div>
           </div>
@@ -467,7 +513,7 @@
       </div>
 
       <section class="bb-panel">
-        <div class="bb-panel-h"><h3>🧩 100語ブロック別 習熟度ヒートマップ</h3><small>ブロックをクリックすると、その範囲を出題設定に即反映</small></div>
+        <div class="bb-panel-h"><h3>🧩 100語ブロック別 達成率ヒートマップ</h3><small>3回合格で習得 ・ ブロックをクリックでその範囲を出題</small></div>
         <div class="bb-hm-grid">${blocks.join('')}</div>
         <div class="bb-hm-legend"><span><i class="bb-hm lv0"></i>0%</span><span><i class="bb-hm lv1"></i>25%</span><span><i class="bb-hm lv2"></i>70%</span><span><i class="bb-hm lv3"></i>99%</span><span><i class="bb-hm lv4"></i>100%</span></div>
       </section>
@@ -492,10 +538,7 @@
         <div class="bb-panel-h"><h3>⚙️ 学習設定・データ管理</h3><small>習得条件・音・演出</small></div>
         <div class="bb-set-row">
           <div class="bb-set-label">習得条件</div>
-          <div class="seg bb-need-seg">
-            <button type="button" data-bbneed="2" class="${B.settings.need === 2 ? 'active' : ''}">連続2回</button>
-            <button type="button" data-bbneed="3" class="${B.settings.need === 3 ? 'active' : ''}">連続3回</button>
-          </div>
+          <div class="bb-set-fixed">🎯 <b>3回合格で習得</b>（固定） — 正解するたびに合格カウントが増え、3回合格で「習得済み」になります。間違えても合格回数は減りません。</div>
         </div>
         <div class="bb-set-row">
           <div class="bb-set-label">音・演出</div>
@@ -514,7 +557,7 @@
           <label class="btn" style="cursor:pointer">⬆ インポート<input type="file" id="bbImport" accept="application/json,.json" hidden></label>
           <button type="button" class="btn danger" id="bbReset">リセット</button>
         </div>
-        <p class="small muted mt8">※ 書き出しはぼんぼんの習得ストリークと設定です。正誤・苦手の記録は「データ」タブのバックアップに含まれます。</p>
+        <p class="small muted mt8">※ 書き出しはぼんぼんの合格カウントと設定です。正誤・苦手・合格カウントの本体は「データ」タブのバックアップにも含まれます。</p>
       </section>`;
 
     document.getElementById('bbGoStudy').addEventListener('click', () => { state.tab = 'quiz'; state.session = null; render(main); });
@@ -526,9 +569,6 @@
       state.stage = 'all'; state.from = a; state.to = z; state.pos = 'all'; state.tipsType = 'all';
       state.onlyReview = false; state.onlyUnmastered = false; state.tab = 'quiz'; state.autoStartReview = true;
       render(main);
-    }));
-    body.querySelectorAll('[data-bbneed]').forEach(b => b.addEventListener('click', () => {
-      B.settings.need = Number(b.dataset.bbneed); saveB(); render(main);
     }));
     document.getElementById('bbSetAutoPron').addEventListener('change', e => { B.settings.autoPron = e.target.checked; saveB(); });
     document.getElementById('bbSetSfx').addEventListener('change', e => { B.settings.sfx = e.target.checked; saveB(); });
@@ -550,17 +590,18 @@
           if (!s || typeof s !== 'object' || !s.streak) throw new Error('形式が違います');
           B = Object.assign(defaultB(), s);
           B.streak = Object.assign({}, s.streak);
-          B.settings = Object.assign({ need: 2, autoPron: false, sfx: true, fx: 'リッチ' }, s.settings || {});
-          saveB(); UI.toast('インポートしました'); render(main);
+          B.settings = Object.assign({ need: NEED, autoPron: false, sfx: true, fx: 'リッチ' }, s.settings || {});
+          B.settings.need = NEED;
+          saveB(); migratePass(); UI.toast('インポートしました'); render(main);
         } catch (err) { alert('インポートに失敗しました: ' + err.message); }
       };
       rd.readAsText(f);
     });
     document.getElementById('bbReset').addEventListener('click', () => {
-      if (!confirm('ぼんぼんの習得ストリーク・設定・正誤/苦手の記録をリセットします。よろしいですか？')) return;
+      if (!confirm('ぼんぼんの合格カウント・設定・正誤/苦手の記録をリセットします。よろしいですか？')) return;
       B = defaultB(); saveB();
       const st = APP.state();
-      ['stats', 'wrong', 'seen', 'flag'].forEach(k => { if (st[k] && st[k][SUBJECT]) delete st[k][SUBJECT]; });
+      ['stats', 'wrong', 'seen', 'flag', 'pass'].forEach(k => { if (st[k] && st[k][SUBJECT]) delete st[k][SUBJECT]; });
       APP.save();
       UI.toast('ぼんぼんの記録をリセットしました'); render(main);
     });
@@ -658,7 +699,7 @@
         </div>
       </section>
     </div>`;
-    const redraw = () => renderQuizTab(body, main);
+    const redraw = () => { try { const ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); } catch (e) { } renderQuizTab(body, main); };
     bindFilterControls(body, 'bbq', state, redraw, main);
     body.querySelectorAll('[data-bbqmode]').forEach(b => b.addEventListener('click', () => { state.quizMode = b.dataset.bbqmode; redraw(); }));
     body.querySelectorAll('[data-bbmeaning]').forEach(b => b.addEventListener('click', () => { state.meaningMode = b.dataset.bbmeaning; redraw(); }));
@@ -677,11 +718,18 @@
   }
 
   /* ---------- セッション（クイズ / AI対戦 共通エンジン） ---------- */
+  const MODE_LABEL = {
+    'en-ja': '英語 → 日本語 (4択)',
+    'ja-en': '日本語 → 英語 (4択)',
+    'cloze': '例文穴埋め (4択)',
+    'typing': '英語タイピング'
+  };
+
   function startSession(body, main, opts) {
     const questions = buildQuestions(opts.pool, opts.mode, opts.count);
     const session = {
       opts: opts, questions: questions, idx: 0, correct: 0, answered: false,
-      combo: 0, maxCombo: 0, wrongKeys: [], answeredCount: 0, startAt: Date.now(),
+      combo: 0, maxCombo: 0, newlyMastered: 0, masteredKeys: [], wrongKeys: [], answeredCount: 0, startAt: Date.now(),
       typedValue: '',
       battle: opts.battle || null
     };
@@ -716,27 +764,29 @@
     const w = q.w;
     const sessTitle = s.opts.title || 'クイズ';
     const progress = Math.round(s.idx / n * 100);
+    const pc = APP.passCount(SUBJECT, String(q.key));
 
     const battleHtml = s.battle ? battleBarHtml(s) : '';
 
     let promptZone = '';
     if (q.type === 'typing') {
       promptZone = `
-        <div class="bb-prompt">${q.promptHtml}</div>
-        <div class="bb-sub">${esc(q.sub)}</div>
+        <div class="bb-prompt bb-center">${q.promptHtml}</div>
+        <div class="bb-sub bb-center-sub">${esc(q.sub)}</div>
         <div class="bb-typing-row">
           <input type="text" id="bbTypeInput" class="bb-type-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="英単語を入力…" aria-label="英単語を入力">
           <button type="button" class="bb-btn primary" id="bbTypeSubmit">答える</button>
         </div>
-        <button type="button" class="bb-btn ghost small" id="bbDontKnow">0: 分からない（要復習に記録）</button>
+        <button type="button" class="bb-dontknow" id="bbDontKnow">？ 分からない（要復習に記録）<span class="kbd" aria-hidden="true">0</span></button>
         <div id="bbFeedback"></div>`;
     } else {
       promptZone = `
-        <div class="bb-prompt">${q.promptHtml}</div>
-        <div class="bb-sub">${esc(q.sub)}</div>
+        <div class="bb-prompt bb-center">${q.promptHtml}</div>
+        <div class="bb-sub bb-center-sub">${esc(q.sub)}</div>
         <div class="bb-choices" id="bbChoices">
-          ${q.choices.map((c, i) => `<button type="button" class="bb-choice" data-i="${i}"><span class="k" aria-hidden="true">${'ABCD'[i]}</span><span class="tx">${c}</span></button>`).join('')}
+          ${q.choices.map((c, i) => `<button type="button" class="bb-choice" data-i="${i}"><span class="k" aria-hidden="true">${i + 1}</span><span class="tx">${c}</span></button>`).join('')}
         </div>
+        <button type="button" class="bb-dontknow" id="bbDontKnow">？ 分からない（要復習に記録）<span class="kbd" aria-hidden="true">0</span></button>
         <div id="bbFeedback"></div>`;
     }
 
@@ -748,13 +798,21 @@
           <div class="bb-quiz-meta">
             <span class="bb-score">✓ ${s.correct}</span>
             <span class="bb-count">${s.idx + 1} / ${n}</span>
+            ${window.FX ? FX.toggleHtml('small') : ''}
           </div>
         </div>
         <div class="bb-progress"><i style="width:${progress}%"></i></div>
-        ${s.combo >= 2 ? `<div class="bb-combo">🔥 ${s.combo}連続正解 ${s.opts.battle ? '' : '・ ' + esc(comboMsg(s.combo))}</div>` : ''}
+        ${s.combo >= 3 ? `<div class="bb-combo">🔥 ${s.combo} COMBO ${s.opts.battle ? '' : '・ ' + esc(comboMsg(s.combo))}</div>` : ''}
         ${battleHtml}
+        <div class="bb-card-meta">
+          <span class="bb-cmeta-id">No.${String(q.key).padStart(4, '0')}</span>
+          <span class="bb-cmeta-mode">${esc(MODE_LABEL[q.mode] || '4択')}</span>
+          <span class="bb-cmeta-spacer"></span>
+          <span class="bb-cmeta-pass ${pc >= NEED ? 'good' : ''}" title="3回合格で習得">${pc >= NEED ? '✓ 習得' : `${pc}/3`}</span>
+          <button type="button" class="bb-cmeta-audio" id="bbAudioBtn">🔊 音声 (R)</button>
+        </div>
         ${promptZone}
-        ${q.type === 'typing' ? '' : '<div class="bb-keyhint">1–4: 選択 ／ 0: 分からない ／ R: 音声 ／ Enter: 次へ</div>'}
+        <div class="bb-keyhint">1–4: 選択 ／ 0: 分からない ／ R: 音声 ／ Enter: 次へ</div>
       </div>`;
 
     activeKeyHandler = nextHandlerFor(s, body, main);
@@ -770,7 +828,10 @@
       if (!confirm('クイズをやめますか？（ここまでの結果は保存済みです）')) return;
       exitSession(body, main);
     });
+    const audioBtn = document.getElementById('bbAudioBtn');
+    if (audioBtn) audioBtn.addEventListener('click', () => speak(w.word));
 
+    const dk = document.getElementById('bbDontKnow');
     if (q.type === 'typing') {
       const inp = document.getElementById('bbTypeInput');
       const submit = () => {
@@ -781,10 +842,11 @@
       };
       document.getElementById('bbTypeSubmit').addEventListener('click', submit);
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (s.answered) advanceSession(body, main); else submit(); } });
-      document.getElementById('bbDontKnow').addEventListener('click', () => { if (!s.answered) { s.typedValue = inp.value; judgeAnswer(body, main, 'wrong', -1); } });
+      dk.addEventListener('click', () => { if (!s.answered) { s.typedValue = inp.value; judgeAnswer(body, main, 'dontknow', -1); } });
       setTimeout(() => { try { inp.focus(); } catch (e) { } }, 30);
     } else {
       body.querySelectorAll('#bbChoices .bb-choice').forEach(b => b.addEventListener('click', () => chooseAnswer(body, main, parseInt(b.dataset.i, 10))));
+      dk.addEventListener('click', () => { if (!s.answered) chooseAnswer(body, main, -1); });
     }
     if (B.settings.autoPron) speak(w.word);
   }
@@ -816,7 +878,14 @@
     s.answered = true; s.answeredCount++;
     if (correct) { s.correct++; s.combo++; if (s.combo > s.maxCombo) s.maxCombo = s.combo; }
     else { s.combo = 0; s.wrongKeys.push(q.key); }
-    markResult(q.key, correct);
+    const passBefore = APP.passCount(SUBJECT, String(q.key));
+    const passAfter = markResult(q.key, correct);
+    const isNewMastered = correct && passBefore < NEED && passAfter >= NEED;
+    q._result = correct ? 'ok' : 'ng';
+    if (isNewMastered) {
+      s.newlyMastered = (s.newlyMastered || 0) + 1;
+      s.masteredKeys.push(q.key);
+    }
     beep(correct);
 
     // 対戦のHP計算
@@ -844,25 +913,45 @@
       const inp = document.getElementById('bbTypeInput');
       if (inp) inp.disabled = true;
       const sub = document.getElementById('bbTypeSubmit'); if (sub) sub.disabled = true;
-      const dn = document.getElementById('bbDontKnow'); if (dn) dn.disabled = true;
     }
+    const dn = document.getElementById('bbDontKnow'); if (dn) dn.disabled = true;
     const scoreEl = body.querySelector('.bb-score'); if (scoreEl) scoreEl.textContent = '✓ ' + s.correct;
     const bar = body.querySelector('.bb-progress i'); if (bar) bar.style.width = Math.round((s.idx + 1) / s.questions.length * 100) + '%';
+    const passBadge = body.querySelector('.bb-cmeta-pass');
+    if (passBadge) {
+      passBadge.classList.toggle('good', passAfter >= NEED);
+      passBadge.textContent = passAfter >= NEED ? '✓ 習得' : `${passAfter}/3`;
+    }
 
-    const head = correct ? '✅ 正解！' : (verdict === 'dontknow' ? '🤔 分からない → 要復習に記録' : '❌ 不正解');
+    // 派手な正解演出（紙吹雪・波紋・コンボ／MASTEREDトースト）
+    if (correct && window.FX) {
+      let cx = null, cy = null;
+      if (q.type !== 'typing' && chosenIdx >= 0) {
+        const btn = body.querySelectorAll('#bbChoices .bb-choice')[chosenIdx];
+        if (btn) { const r = btn.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+      }
+      if (cx == null) { const qc = body.querySelector('.bb-quiz'); if (qc) { const r = qc.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height * 0.42; } }
+      FX.burst(cx, cy, { combo: s.combo, mastered: isNewMastered });
+      FX.combo(s.combo);
+      if (isNewMastered) FX.mastered(w.word);
+    }
+
+    const head = correct ? '✅ 正解' : (verdict === 'dontknow' ? '🤔 分からない → 要復習に記録' : '❌ 不正解');
     const correctLine = correct ? '' : `<div class="bb-correct-line">正解：<b>${esc(w.word)}</b>（${esc(meaningText(w))}）</div>`;
     const typedLine = (q.type === 'typing' && verdict === 'wrong' && s.typedValue) ? `<div class="bb-correct-line">あなたの解答：<span class="bb-typed-wrong">${esc(s.typedValue)}</span></div>` : '';
+    const passLine = `<div class="bb-pass-line ${passAfter >= NEED ? 'good' : ''}">${passAfter >= NEED ? (isNewMastered ? '🎉 合格 3/3 ・ 習得済みになりました！' : '✅ 習得済み（3/3）') : `📌 合格 ${passAfter}/3 ・ あと${NEED - passAfter}回で習得`}</div>`;
     const fb = document.getElementById('bbFeedback');
     const isLast = s.idx + 1 >= s.questions.length;
     const battleEnd = s.battle && (s.battle.hpAi <= 0 || s.battle.hpPlayer <= 0);
     if (fb) fb.innerHTML = `
       <div class="bb-feedback ${correct ? 'good' : 'bad'}">
-        <div class="bb-fb-head">${head}${correct && s.combo >= 5 ? ` <span class="bb-fb-combo">${esc(comboMsg(s.combo))}</span>` : ''}</div>
+        <div class="bb-fb-head">${head}${correct && s.combo >= 3 ? ` <span class="bb-fb-combo">${s.combo} COMBO!</span>` : ''}</div>
         ${correctLine}${typedLine}
+        ${passLine}
         ${s.battle ? `<div class="bb-battle-line">⚔️ ${esc(battleLine)}</div>` : ''}
         <div class="bb-fb-detail">${detailHtml(w)}</div>
         ${s.battle ? battleBarHtml(s) : ''}
-        <button type="button" class="bb-next" id="bbNext">${battleEnd ? (s.battle.hpAi <= 0 ? '対戦結果を見る →' : '対戦結果を見る →') : (isLast ? '結果を見る →' : '次の問題へ →')}（Enter）</button>
+        <button type="button" class="bb-next" id="bbNext">${battleEnd ? '対戦結果を見る →' : (isLast ? '結果を見る (Enter) →' : '次の問題へ (Enter) →')}</button>
       </div>`;
     if (fb) {
       const nb = document.getElementById('bbNext');
@@ -890,7 +979,6 @@
   function renderResult(body, main) {
     clearKey();
     const s = state.session; if (!s) { renderQuizTab(body, main); return; }
-    const n = s.questions.length;
     const total = Math.max(1, s.answeredCount);
     const pct = total ? Math.round(s.correct / total * 100) : 0;
     const secs = Math.round((Date.now() - s.startAt) / 1000);
@@ -898,21 +986,44 @@
       ? (s.battle.hpAi <= 0 ? '🏆 勝利！AIを倒した！' : (s.battle.hpPlayer <= 0 ? '💥 敗北…もう一回挑戦しよう' : '対戦終了！'))
       : (pct >= 90 ? '最高！この調子 🎉' : pct >= 70 ? 'いい感じ！👍' : pct >= 50 ? '半分クリア。あと少し 💪' : '要復習に入った語を回そう 📝');
     const wrongWords = Array.from(new Set(s.wrongKeys)).map(id => BY_ID[id]).filter(Boolean);
+    const listRows = s.questions.map(q => {
+      const w = q.w;
+      const ok = q._result === 'ok', ng = q._result === 'ng';
+      const pc = APP.passCount(SUBJECT, String(q.key));
+      return `<div class="bb-rl-row ${ok ? 'ok' : (ng ? 'ng' : '')}">
+        <span class="bb-rl-mark" aria-label="${ok ? '正解' : (ng ? '不正解' : '未回答')}">${ok ? '✓' : (ng ? '✗' : '—')}</span>
+        <span class="bb-rl-id">${String(w.id).padStart(4, '0')}</span>
+        <span class="bb-rl-main"><b class="bb-rl-word">${esc(w.word)}</b><span class="bb-rl-pron">${esc(w.pron || '')}</span><span class="bb-rl-mean">${esc(meaningText(w))}</span></span>
+        <span class="bb-rl-pass ${pc >= NEED ? 'good' : ''}">${pc >= NEED ? '✓ 習得' : `${pc}/3`}</span>
+        <button type="button" class="bb-rl-say" data-bbsay="${esc(w.word)}" aria-label="${esc(w.word)}の音声を再生">🔊</button>
+        <details class="bb-rl-det"><summary>詳細</summary><div class="bb-rl-detbody">${detailHtml(w)}</div></details>
+      </div>`;
+    }).join('');
     body.innerHTML = `
       <div class="bb-result bb-panel">
-        <div class="bb-result-kicker">${s.battle ? 'BATTLE RESULT' : 'RESULT'}</div>
-        <div class="bb-result-score">${s.correct}<small> / ${total} 問正解</small></div>
-        <p class="bb-result-msg">${pct}% ・ ${secs}秒 ・ ${esc(msg)}</p>
+        <div class="bb-result-kicker">${s.battle ? 'BATTLE RESULT' : 'SESSION COMPLETE'}</div>
+        <h2 class="bb-result-title">${s.battle ? '対戦結果' : 'セッション完了'}</h2>
+        <div class="bb-result-stats">
+          <div class="bb-rs"><span>正解数</span><b>${s.correct}<small> / ${total}</small></b></div>
+          <div class="bb-rs"><span>正答率</span><b>${pct}<small>%</small></b></div>
+          <div class="bb-rs gold"><span>新規MASTERED</span><b>+${s.newlyMastered || 0}<small> 語</small></b></div>
+        </div>
+        <p class="bb-result-msg">${secs}秒 ・ ${esc(msg)}</p>
         ${s.battle ? `<div class="bb-result-battle">あなた HP ${Math.max(0, s.battle.hpPlayer)} ／ AI HP ${Math.max(0, s.battle.hpAi)}</div>` : ''}
         <div class="bb-result-bar"><i style="width:${pct}%"></i></div>
         ${s.maxCombo >= 2 ? `<div class="bb-result-combo">🔥 最大 ${s.maxCombo} 連続正解</div>` : ''}
+        <div class="bb-result-rule">🏅 単語は3回合格で習得 ・ 今回の新規習得 <b>+${s.newlyMastered || 0}</b> 語</div>
         ${wrongWords.length ? `<div class="bb-wrong-list"><div class="bb-d-k">間違えた単語（${wrongWords.length}）— 要復習に入りました</div>
           ${wrongWords.map(w => `<div class="bb-wrong-item"><b>${esc(w.word)}</b> <span class="bb-d-pron">${esc(w.pron)}</span> — ${esc(meaningText(w))}</div>`).join('')}</div>` : ''}
         <div class="bb-result-actions">
-          ${wrongWords.length ? '<button type="button" class="bb-btn primary big" id="bbRetryWrong">間違えた語をもう一度</button>' : ''}
-          <button type="button" class="bb-btn big" id="bbAgain">もう一回やる</button>
-          <button type="button" class="bb-btn ghost" id="bbToSetup">設定にもどる</button>
+          <button type="button" class="bb-btn primary big" id="bbAgain">▷ 同じ設定でもう一度</button>
+          ${wrongWords.length ? '<button type="button" class="bb-btn big" id="bbRetryWrong">間違えた語をもう一度</button>' : ''}
+          <button type="button" class="bb-btn" id="bbToSetup">設定に戻る</button>
           <button type="button" class="bb-btn ghost" id="bbToHome">ホームへ</button>
+        </div>
+        <div class="bb-result-list">
+          <div class="bb-result-list-h">出題単語一覧（${s.questions.length}語）</div>
+          ${listRows}
         </div>
       </div>`;
     const again = (pool) => {
@@ -920,6 +1031,7 @@
       if (s.battle) opts.battle = { level: s.battle.level, aiAcc: s.battle.aiAcc, aiDmg: s.battle.aiDmg, hpPlayer: 100, hpAi: 100 };
       startSession(body, main, opts);
     };
+    body.querySelectorAll('[data-bbsay]').forEach(b => b.addEventListener('click', () => speak(b.dataset.bbsay)));
     const rw = document.getElementById('bbRetryWrong');
     if (rw) rw.addEventListener('click', () => again(wrongWords));
     document.getElementById('bbAgain').addEventListener('click', () => again());
@@ -949,7 +1061,7 @@
         </div>
       </section>
     </div>`;
-    const redraw = () => renderCardTab(body, main);
+    const redraw = () => { try { const ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); } catch (e) { } renderCardTab(body, main); };
     bindFilterControls(body, 'bbc', state, redraw, main);
     body.querySelectorAll('[data-bbback]').forEach(cb => cb.addEventListener('change', () => { state.cBack[cb.dataset.bbback] = cb.checked; }));
     document.getElementById('bbcPoolCount').textContent = `対象 ${pool.length} 語`;
@@ -977,34 +1089,40 @@
     try { document.body.classList.add('bb-focus'); } catch (e) { }
     if (d.idx >= d.order.length) {
       body.innerHTML = `<div class="bb-result bb-panel">
-        <div class="bb-result-kicker">DECK COMPLETE</div>
-        <div class="bb-result-score">${d.order.length}<small> 枚おわり！</small></div>
-        <p class="bb-result-msg">覚えた ${d.good} 枚 ／ 要復習 ${d.bad} 枚</p>
+        <div class="bb-result-kicker">SESSION COMPLETE</div>
+        <h2 class="bb-result-title">カード完了</h2>
+        <div class="bb-result-stats">
+          <div class="bb-rs"><span>覚えた</span><b>${d.good}<small> / ${d.order.length}</small></b></div>
+          <div class="bb-rs"><span>要復習</span><b>${d.bad}<small> 枚</small></b></div>
+          <div class="bb-rs gold"><span>新規MASTERED</span><b>+${d.newlyMastered || 0}<small> 語</small></b></div>
+        </div>
+        <div class="bb-result-rule">🏅 単語は3回合格で習得 ・ 今回の新規習得 <b>+${d.newlyMastered || 0}</b> 語</div>
         <div class="bb-result-actions">
-          <button type="button" class="bb-btn primary big" id="bbCardAgain">もう一周</button>
+          <button type="button" class="bb-btn primary big" id="bbCardAgain">▷ もう一周</button>
           <button type="button" class="bb-btn" id="bbCardSetup">設定にもどる</button>
           <button type="button" class="bb-btn ghost" id="bbCardHome">ホームへ</button>
         </div></div>`;
       const back = () => { state.cardDeck = null; render(main); };
-      document.getElementById('bbCardAgain').addEventListener('click', () => { d.order = UI.shuffle(d.order); d.idx = 0; d.shown = false; d.good = 0; d.bad = 0; renderCardStage(body, main); });
+      document.getElementById('bbCardAgain').addEventListener('click', () => { d.order = UI.shuffle(d.order); d.idx = 0; d.shown = false; d.good = 0; d.bad = 0; d.newlyMastered = 0; renderCardStage(body, main); });
       document.getElementById('bbCardSetup').addEventListener('click', back);
       document.getElementById('bbCardHome').addEventListener('click', () => { state.cardDeck = null; state.tab = 'home'; render(main); });
       return;
     }
     const w = d.order[d.idx];
     const mastered = isMastered(w);
+    const passCnt = mstreak(w.id);
     body.innerHTML = `<div class="bb-cardwrap">
       <div class="bb-quiz-top">
         <button type="button" class="bb-quit" id="bbCardQuit">✕ やめる</button>
         <div class="bb-quiz-title">🃏 ぼんぼん カード</div>
-        <div class="bb-quiz-meta"><span class="bb-count">${d.idx + 1} / ${d.order.length}</span></div>
+        <div class="bb-quiz-meta"><span class="bb-count">${d.idx + 1} / ${d.order.length}</span>${window.FX ? FX.toggleHtml('small') : ''}</div>
       </div>
       <div class="bb-progress"><i style="width:${Math.round(d.idx / d.order.length * 100)}%"></i></div>
       <div class="bb-card ${d.shown ? 'is-back' : ''}" id="bbCard" tabindex="0" role="button" aria-label="タップで裏返す">
         <div class="bb-card-face">${d.shown ? 'BACK / 裏面' : 'FRONT / 表面'}</div>
         ${d.shown
           ? `<div class="bb-card-word small">${esc(w.word)} <span class="bb-card-id">#${w.id}</span></div>${cardBackHtml(w)}`
-          : `<div class="bb-card-word">${esc(w.word)}</div>${state.cBack.pron ? `<div class="bb-card-pron">${esc(w.pron)}</div>` : ''}<div class="bb-chips" style="justify-content:center"><span class="bb-tag">${esc(w.pos)}</span><span class="bb-tag">#${w.id}</span>${mastered ? '<span class="bb-tag good">習得済み</span>' : ''}</div><div class="bb-card-hint">クリックまたは Space で裏返す</div>`}
+          : `<div class="bb-card-word">${esc(w.word)}</div>${state.cBack.pron ? `<div class="bb-card-pron">${esc(w.pron)}</div>` : ''}<div class="bb-chips" style="justify-content:center"><span class="bb-tag">${esc(w.pos)}</span><span class="bb-tag">#${w.id}</span>${mastered ? '<span class="bb-tag good">✓ 習得 3/3</span>' : `<span class="bb-tag brand">合格 ${passCnt}/3・あと${NEED - passCnt}回</span>`}</div><div class="bb-card-hint">クリックまたは Space で裏返す</div>`}
       </div>
       <div class="bb-card-actions">
         <button type="button" class="bb-btn ghost" id="bbCardPrev">← 前へ</button>
@@ -1022,9 +1140,21 @@
     };
     const rate = (good) => {
       if (!d.shown) return;
+      const before = APP.passCount(SUBJECT, String(w.id));
       if (good) d.good++; else d.bad++;
-      markResult(w.id, good);
+      const after = markResult(w.id, good);
       beep(good);
+      if (good) {
+        if (before < NEED && after >= NEED) {
+          d.newlyMastered = (d.newlyMastered || 0) + 1;
+          if (window.FX) { FX.burstAt(cardEl, { mastered: true, combo: 5 }); FX.mastered(w.word); }
+          UI.toast('🎉 3回合格！習得しました');
+        } else if (after < NEED) {
+          UI.toast('合格 ' + after + '/3・あと' + (NEED - after) + '回で習得');
+        }
+      } else if (after < NEED) {
+        UI.toast('合格 ' + after + '/3 のまま（あと' + (NEED - after) + '回で習得）');
+      }
       d.idx++; d.shown = false; renderCardStage(body, main);
     };
     const cardEl = document.getElementById('bbCard');
@@ -1074,6 +1204,7 @@
         ${shown.map(w => {
           const flagOn = !!(APP.state().flag[SUBJECT] && APP.state().flag[SUBJECT][String(w.id)]);
           const mastered = isMastered(w);
+          const pcnt = mstreak(w.id);
           return `<details class="bb-word">
             <summary>
               <span class="bb-wid">${w.id}</span>
@@ -1081,7 +1212,7 @@
                 <span class="bb-ww">${q ? UI.hl(w.word, q) : esc(w.word)} <span class="bb-d-pron">${esc(w.pron)}</span></span>
                 <span class="bb-wm">${q ? UI.hl(meaningText(w), q) : esc(meaningText(w))}</span>
               </span>
-              <span class="bb-wtags"><span class="bb-tag">${esc(w.pos)}</span>${w.tipsType ? `<span class="bb-tag brand">${esc(w.tipsType)}</span>` : ''}${mastered ? '<span class="bb-tag good">習得</span>' : ''}</span>
+              <span class="bb-wtags"><span class="bb-tag">${esc(w.pos)}</span>${w.tipsType ? `<span class="bb-tag brand">${esc(w.tipsType)}</span>` : ''}${mastered ? '<span class="bb-tag good">習得 3/3</span>' : (pcnt > 0 ? `<span class="bb-tag brand">習得中 ${pcnt}/3</span>` : '')}</span>
             </summary>
             <div class="bb-wbody">
               ${detailHtml(w)}
@@ -1197,7 +1328,15 @@
     });
   }
 
+  /* ---------- 達成率プロバイダ（ホームの教科カード用）：3回合格で習得 ---------- */
+  APP.registerProgress(SUBJECT, function () {
+    loadB();
+    const keys = DATA.map(w => String(w.id));
+    const sections = STAGES.map(st => ({ id: 'stage' + st.id, label: st.label + '（' + st.from + '–' + st.to + '）', keys: DATA.filter(w => w.stage === st.id).map(w => String(w.id)) }));
+    return APP.buildProgress(SUBJECT, keys, sections, { unit: '語' });
+  });
+
   /* ---------- 公開 ---------- */
   window.renderBonbon = render;
-  window.BONBON = { state: () => B, reload: loadB };
+  window.BONBON = { state: () => B, reload: loadB, need: NEED };
 })();

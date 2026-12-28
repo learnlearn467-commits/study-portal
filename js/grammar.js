@@ -85,7 +85,7 @@
     if (state.quizMode === 'judge') {
       const poolJ = state.quizCh === 'all' ? JUDGE : JUDGE.filter(j => j.ch === Number(state.quizCh));
       return UI.sample(poolJ, Math.min(poolJ.length, state.quizCount)).map((j, i) => ({
-        key: 'judge-' + j.ch + '-' + i + '-' + j.en.slice(0, 12),
+        key: 'judge-' + j.ch + '-' + JUDGE.indexOf(j),
         prompt: UI.esc(j.en),
         sub: `第${j.ch}章 ${UI.esc(chTitle(j.ch))} — この英文は正しい？（○ / ×）`,
         choices: ['○ 正しい', '× 誤り'], answer: j.ok ? 0 : 1,
@@ -516,6 +516,7 @@
         <div><div class="kicker">GRAMMAR</div><h1>🧩 英文法</h1><p>第6・7・8・9・11・12章（第10章 接続詞はスキップ）。<b>マジ講義</b>で流し読み → <b>クイズ</b>で確認。</p></div>
       </div>
       ${UI.modebar(modes, state.tab)}
+      <div class="prog-slot">${UI.progressPanel('grammar')}</div>
       <div id="gBody"></div>`;
 
     const body = UI.qs('#gBody', main);
@@ -530,6 +531,19 @@
       renderRefTab(UI.qs('#gRefWrap', body));
     }
   }
+
+  /* ---------- 達成率プロバイダ（例文409＋正誤バンク24、1回正解で達成） ---------- */
+  APP.registerProgress('grammar', function () {
+    const exKeys = EX.map(e => String(e.id));
+    const judgeKeys = JUDGE.map((j, i) => 'judge-' + j.ch + '-' + i);
+    const sections = CH.map(c => ({
+      id: 'ch' + c.id,
+      label: `第${c.id}章 ${c.title}`,
+      keys: EX.filter(e => Number(e.ch) === Number(c.id)).map(e => String(e.id))
+        .concat(JUDGE.map((j, i) => ({ j: j, k: 'judge-' + j.ch + '-' + i })).filter(o => Number(o.j.ch) === Number(c.id)).map(o => o.k))
+    }));
+    return APP.buildProgress('grammar', exKeys.concat(judgeKeys), sections, { unit: '項目' });
+  });
 
   window.renderGrammar = render;
 })();

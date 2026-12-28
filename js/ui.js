@@ -39,6 +39,35 @@
 
   UI.fmtPct = (c, a) => (a ? Math.round(c / a * 100) + '%' : '—');
 
+  function stripHtml(s) {
+    return String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  /* ---------- 達成率パネル（全教科共通・3回合格基準の明示） ---------- */
+  UI.progressPanel = function (subjectId) {
+    let p;
+    try { p = APP.progressOf(subjectId); } catch (e) { p = null; }
+    if (!p) return '';
+    const sub = (APP.getSubject && APP.getSubject(subjectId)) || {};
+    const need = p.need;
+    const rule = need > 1 ? '合格' + need + '回で習得' : '1回正解で達成';
+    const doneWord = need > 1 ? '習得' : '達成';
+    const learn = (need > 1 && p.learning) ? ' ・ 習得中 ' + p.learning : '';
+    const secs = (p.sections || []).filter(s => s.total > 0);
+    return '<section class="prog-panel" aria-label="' + UI.esc(sub.name || subjectId) + 'の達成率" data-progress-subject="' + UI.esc(subjectId) + '" data-progress-pct="' + p.pct + '">' +
+      '<div class="prog-head">' +
+      '<div class="prog-title">📊 達成率 <b class="prog-pct">' + p.pctText + '</b></div>' +
+      '<div class="prog-nums"><b>' + p.done + '</b> / ' + p.total + ' ' + UI.esc(p.unit) + doneWord + learn + ' ・ <span class="prog-rule">' + rule + '</span></div>' +
+      '</div>' +
+      '<div class="prog-bar" role="img" aria-label="達成率 ' + p.pctText + '"><i style="width:' + p.barPct + '%"></i></div>' +
+      (secs.length ? '<div class="prog-sections">' + secs.map(s =>
+        '<div class="prog-sec" data-sec="' + UI.esc(s.id) + '">' +
+        '<div class="prog-sec-head"><span class="prog-sec-label">' + UI.esc(s.label) + '</span><span class="prog-sec-num">' + s.done + '/' + s.total + (s.total ? '（' + s.pctText + '）' : '') + '</span></div>' +
+        '<div class="prog-sec-bar"><i style="width:' + s.barPct + '%"></i></div>' +
+        '</div>').join('') + '</div>' : '') +
+      '</section>';
+  };
+
   /* ---------- 統一モードバー（📖 マジ講義 / ⚡ クイズ / …） ---------- */
   UI.modebar = function (items, active) {
     return `<nav class="modebar" role="tablist" aria-label="学習モード">${items.map(it => `
@@ -57,7 +86,7 @@
      options: {
        subject: 'idioms',
        title: '厳選イディオム500',
-       questions: [{ key, prompt(html), sub, choices:[html], answer: index, explain(html), hint(html) }],
+       questions: [{ key, word, prompt(html), sub, choices:[html], answer: index, explain(html), hint(html) }],
        onExit(), onDone(result)
      }
   */
@@ -65,16 +94,40 @@
     const qs = options.questions;
     if (!qs || !qs.length) { host.innerHTML = '<div class="empty">出題できる問題がありません。</div>'; return; }
     document.body.classList.add('quiz-focus');
+    const subject = options.subject;
+    const need = APP.passNeed(subject);
     let idx = 0, correctCount = 0, answered = false;
+    let combo = 0, maxCombo = 0, newlyMastered = 0;
     const wrongKeys = [];
+    const results = [];
     let startTime = Date.now();
     const total = qs.length;
     const title = options.title || '';
-    let scoreBefore = 0;
+    let keyHandler = null;
+
+    function clearKeys() {
+      if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; }
+    }
 
     function exit() {
+      clearKeys();
       endFocus();
       if (options.onExit) options.onExit();
+    }
+
+    function bindKeys() {
+      clearKeys();
+      keyHandler = function (e) {
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
+        if (answered) {
+          if (e.key === 'Enter') { e.preventDefault(); const nb = UI.qs('#qNext', host); if (nb) nb.click(); }
+          return;
+        }
+        if (/^[1-4]$/.test(e.key)) { e.preventDefault(); onChoose(parseInt(e.key, 10) - 1); }
+        else if (e.key === '0') { e.preventDefault(); onChoose(-1); }
+      };
+      document.addEventListener('keydown', keyHandler);
     }
 
     function render() {
@@ -88,26 +141,41 @@
             <div class="quiz-badges">
               <span class="quiz-score" aria-label="現在の正解数">✓ 正解 ${correctCount}</span>
               <span class="quiz-count" aria-label="問題番号">${idx + 1} / ${total}</span>
+              ${window.FX ? FX.toggleHtml('small') : ''}
             </div>
           </div>
           <div class="quiz-progress" aria-hidden="true"><i style="width:${(idx / total) * 100}%"></i></div>
+          ${need > 1 ? `<div class="q-pass-badge ${APP.passCount(subject, q.key) >= need ? 'good' : ''}">${APP.passCount(subject, q.key) >= need ? '✓ 習得 ' + need + '/' + need : '合格 ' + APP.passCount(subject, q.key) + '/' + need}</div>` : ''}
           <div class="quiz-prompt">${q.prompt}</div>
           ${q.sub ? `<div class="quiz-sub">${q.sub}</div>` : ''}
           <div class="choices" id="qChoices">
-            ${q.choices.map((c, i) => `<button class="choice" data-i="${i}" type="button"><span class="k" aria-hidden="true">${'ABCD'[i]}</span><span>${c}</span></button>`).join('')}
+            ${q.choices.map((c, i) => `<button class="choice" data-i="${i}" type="button"><span class="k" aria-hidden="true">${i + 1}</span><span class="ct">${c}</span></button>`).join('')}
           </div>
+          <button class="qn-dontknow" id="qDontKnow" type="button">？ 分からない（要復習に記録）<span class="kbd" aria-hidden="true">0</span></button>
           <div id="qExplain"></div>
         </div>`;
       UI.qsa('.choice', host).forEach(btn => btn.addEventListener('click', () => onChoose(parseInt(btn.dataset.i, 10))));
+      const dk = UI.qs('#qDontKnow', host); if (dk) dk.addEventListener('click', () => onChoose(-1));
       UI.qs('#qQuit', host).addEventListener('click', exit);
-      scoreBefore = correctCount;
+      bindKeys();
     }
 
     function onChoose(i) {
       if (answered) return; answered = true;
-      const q = qs[idx]; const correct = i === q.answer;
-      if (correct) correctCount++; else wrongKeys.push(q.key);
-      APP.recordAnswer(options.subject, q.key, correct);
+      clearKeys();
+      const q = qs[idx];
+      const correct = i >= 0 && i === q.answer;
+      const before = APP.passCount(subject, q.key);
+      if (correct) {
+        correctCount++; combo++; if (combo > maxCombo) maxCombo = combo;
+      } else {
+        combo = 0; wrongKeys.push(q.key);
+      }
+      APP.recordAnswer(subject, q.key, correct);
+      const after = APP.passCount(subject, q.key);
+      const isNew = correct && need > 1 && before < need && after >= need;
+      if (isNew) newlyMastered++;
+      results.push({ correct: correct, prompt: stripHtml(q.prompt), answer: stripHtml(q.explain) });
       UI.qsa('.choice', host).forEach(btn => {
         const bi = parseInt(btn.dataset.i, 10);
         btn.disabled = true;
@@ -115,18 +183,41 @@
         else if (bi === i) btn.classList.add('wrong');
         else btn.classList.add('dim');
       });
+      const dk = UI.qs('#qDontKnow', host); if (dk) dk.disabled = true;
+      const pb = UI.qs('.q-pass-badge', host);
+      if (pb && need > 1) {
+        pb.classList.toggle('good', after >= need);
+        pb.textContent = after >= need ? '✓ 習得 ' + need + '/' + need : '合格 ' + after + '/' + need;
+      }
       const scoreEl = UI.qs('.quiz-score', host);
       if (scoreEl) scoreEl.textContent = '✓ 正解 ' + correctCount;
       const bar = UI.qs('.quiz-progress i', host);
       if (bar) bar.style.width = ((idx + 1) / total) * 100 + '%';
+      /* 演出（正解時）：タップ位置からパーティクル＋波紋、コンボ／MASTEREDトースト */
+      if (correct && window.FX) {
+        let cx = null, cy = null;
+        if (i >= 0) {
+          const b = UI.qsa('.choice', host)[i];
+          if (b) { const r = b.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+        }
+        if (cx == null) { const rc = UI.qs('.quiz-card', host); if (rc) { const r = rc.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + 140; } }
+        const label = q.word || stripHtml(q.prompt).slice(0, 28);
+        FX.burst(cx, cy, { combo: combo, mastered: isNew });
+        FX.combo(combo);
+        if (isNew) FX.mastered(label);
+      }
+      const passLine = need > 1
+        ? `<div class="ec-pass">${after >= need ? (isNew ? `🎉 合格 ${after}/${need} ・ 習得済みになりました！` : `✅ 習得済み（${after}/${need}）`) : `📌 合格 ${after}/${need} ・ あと${need - after}回で習得`}</div>`
+        : '';
       const ex = UI.qs('#qExplain', host);
       ex.innerHTML = `
         <div class="explain-card ${correct ? 'good' : 'bad'}" role="status">
-          <div class="ec-head">${correct ? '✅ 正解！' : '❌ ざんねん…'}</div>
+          <div class="ec-head">${correct ? '✅ 正解！' : (i < 0 ? '🤔 分からない → 要復習に記録' : '❌ ざんねん…')}${correct && combo >= 3 ? ` <span class="ec-combo">${combo} COMBO!</span>` : ''}</div>
           <div class="ec-body">${q.explain || ''}</div>
+          ${passLine}
           ${q.hint ? `<div class="ec-hint">💡 ${q.hint}</div>` : ''}
         </div>
-        <button class="next-btn" id="qNext" type="button">${idx + 1 === total ? '結果を見る →' : '次の問題へ →'}</button>`;
+        <button class="next-btn" id="qNext" type="button">${idx + 1 === total ? '結果を見る' : '次の問題へ'} (Enter) →</button>`;
       const nb = UI.qs('#qNext', host);
       nb.addEventListener('click', () => { idx++; render(); });
       try { ex.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { }
@@ -134,24 +225,46 @@
     }
 
     function renderResult() {
+      clearKeys();
       const n = qs.length, pct = Math.round(correctCount / n * 100);
       const secs = Math.round((Date.now() - startTime) / 1000);
       const msg = pct >= 90 ? '最高！この調子 🎉' : pct >= 70 ? 'いい感じ！👍' : pct >= 50 ? '半分クリア。あと少し 💪' : 'ここは復習リストに入れておこう 📝';
+      const passNote = need > 1
+        ? `<div class="result-pass-note">🏅 合格${need}回で習得 ・ このセッションで新たに習得 <b>${newlyMastered}</b> 件</div>`
+        : '';
+      const listHtml = results.length ? `<div class="result-list-wrap">
+          <div class="result-list-title">出題一覧（${results.length}問）</div>
+          <ol class="result-list">
+            ${results.map((r, ri) => `<li class="result-row ${r.correct ? 'ok' : 'ng'}">
+              <span class="rl-mark" aria-label="${r.correct ? '正解' : '不正解'}">${r.correct ? '✓' : '✗'}</span>
+              <span class="rl-no">${ri + 1}</span>
+              <span class="rl-main"><span class="rl-prompt">${UI.esc(r.prompt)}</span><span class="rl-ans">${UI.esc(r.answer)}</span></span>
+            </li>`).join('')}
+          </ol>
+        </div>` : '';
       host.innerHTML = `
         <div class="result-card">
-          <div class="kicker">RESULT</div>
-          <div class="result-score">${correctCount}<small> / ${n} 問正解</small></div>
-          <p class="result-msg">${pct}% ・ ${secs}秒 ・ ${msg}</p>
+          <div class="kicker">SESSION COMPLETE</div>
+          <h2 class="result-title">セッション完了</h2>
+          <div class="result-stats">
+            <div class="rs-box"><span class="rs-k">正解数</span><b class="rs-v">${correctCount}<small> / ${n}</small></b></div>
+            <div class="rs-box"><span class="rs-k">正答率</span><b class="rs-v">${pct}<small>%</small></b></div>
+          </div>
+          <p class="result-msg">${secs}秒 ・ ${msg}</p>
           <div class="result-bar"><i style="width:${pct}%"></i></div>
+          ${maxCombo >= 2 ? `<div class="result-combo">🔥 最大 ${maxCombo} 連続正解</div>` : ''}
+          ${passNote}
           ${wrongKeys.length ? `<p class="small muted mt12">間違えた ${wrongKeys.length} 問は「苦手復習キュー」に入りました。</p>` : ''}
           <div class="result-actions">
-            ${wrongKeys.length ? '<button class="btn primary big" id="rRetryWrong" type="button">間違えた問題をもう一度</button>' : ''}
-            <button class="btn big" id="rAgain" type="button">もう一回やる</button>
-            ${options.onExit ? '<button class="btn ghost big" id="rSetup" type="button">設定にもどる</button>' : ''}
+            <button class="btn primary big" id="rAgain" type="button">▷ 同じ設定でもう一度</button>
+            ${wrongKeys.length ? '<button class="btn big" id="rRetryWrong" type="button">間違えた問題をもう一度</button>' : ''}
+            ${options.onExit ? '<button class="btn big" id="rSetup" type="button">設定に戻る</button>' : ''}
             <button class="btn ghost big" id="rHome" type="button">ホームへ</button>
           </div>
+          ${listHtml}
         </div>`;
-      const again = UI.qs('#rAgain', host); if (again) again.addEventListener('click', () => { idx = 0; correctCount = 0; wrongKeys.length = 0; startTime = Date.now(); render(); });
+      const again = UI.qs('#rAgain', host);
+      if (again) again.addEventListener('click', () => { idx = 0; correctCount = 0; wrongKeys.length = 0; results.length = 0; combo = 0; maxCombo = 0; newlyMastered = 0; startTime = Date.now(); render(); });
       const rw = UI.qs('#rRetryWrong', host);
       if (rw) rw.addEventListener('click', () => {
         const set = new Set(wrongKeys.map(String));
@@ -159,7 +272,7 @@
         UI.runQuiz(host, Object.assign({}, options, { questions: UI.shuffle(sub), title: (title ? title + '・' : '') + '間違えた問題' }));
       });
       const rs = UI.qs('#rSetup', host); if (rs) rs.addEventListener('click', exit);
-      const rh = UI.qs('#rHome', host); if (rh) rh.addEventListener('click', () => { endFocus(); location.hash = '#/home'; });
+      const rh = UI.qs('#rHome', host); if (rh) rh.addEventListener('click', () => { clearKeys(); endFocus(); location.hash = '#/home'; });
       if (options.onDone) options.onDone({ correct: correctCount, total: n, wrongKeys });
     }
 
@@ -172,7 +285,10 @@
     const cards = options.cards || [];
     if (!cards.length) { host.innerHTML = '<div class="empty">カードがありません。</div>'; return; }
     document.body.classList.add('quiz-focus');
-    let i = 0, shown = false; const marks = { good: 0, bad: 0 };
+    const subject = options.subject;
+    const need = APP.passNeed(subject);
+    let i = 0, shown = false, newlyMastered = 0;
+    const marks = { good: 0, bad: 0 };
     const order = UI.shuffle(cards);
 
     function exit() { endFocus(); if (options.onExit) options.onExit(); }
@@ -180,28 +296,35 @@
     function render() {
       if (i >= order.length) {
         host.innerHTML = `<div class="result-card">
-          <div class="kicker">DECK COMPLETE</div>
-          <h2>${order.length} 枚おわり！</h2>
-          <p class="result-msg">わかった ${marks.good} 枚 ／ もう一度 ${marks.bad} 枚</p>
+          <div class="kicker">SESSION COMPLETE</div>
+          <h2 class="result-title">カード完了</h2>
+          <div class="result-stats">
+            <div class="rs-box"><span class="rs-k">わかった</span><b class="rs-v">${marks.good}<small> / ${order.length}</small></b></div>
+            <div class="rs-box"><span class="rs-k">もう一度</span><b class="rs-v">${marks.bad}<small> 枚</small></b></div>
+          </div>
+          ${need > 1 ? `<div class="result-pass-note">🏅 合格${need}回で習得 ・ このセッションで新たに習得 <b>${newlyMastered}</b> 件</div>` : ''}
           <div class="result-actions">
-            <button class="btn primary big" id="dAgain" type="button">もう一周</button>
-            ${options.onExit ? '<button class="btn big" id="dSetup" type="button">設定にもどる</button>' : ''}
+            <button class="btn primary big" id="dAgain" type="button">▷ もう一周</button>
+            ${options.onExit ? '<button class="btn big" id="dSetup" type="button">設定に戻る</button>' : ''}
             <button class="btn ghost big" id="dHome" type="button">ホームへ</button>
           </div></div>`;
-        UI.qs('#dAgain', host).addEventListener('click', () => { i = 0; marks.good = marks.bad = 0; render(); });
+        UI.qs('#dAgain', host).addEventListener('click', () => { i = 0; marks.good = marks.bad = 0; newlyMastered = 0; order.sort(() => Math.random() - 0.5); render(); });
         const ds = UI.qs('#dSetup', host); if (ds) ds.addEventListener('click', exit);
         UI.qs('#dHome', host).addEventListener('click', () => { endFocus(); location.hash = '#/home'; });
         return;
       }
       const c = order[i];
+      const pc = APP.passCount(subject, c.key);
+      const passTag = need > 1 ? `<div class="q-pass-badge ${pc >= need ? 'good' : ''}">${pc >= need ? '✓ 習得 ' + need + '/' + need : '合格 ' + pc + '/' + need + ' ・ あと' + (need - pc) + '回で習得'}</div>` : '';
       host.innerHTML = `
         <div class="quiz-card">
           <div class="quiz-top">
             <button class="quiz-quit" id="dQuit" type="button">✕ やめる</button>
             <div class="quiz-top-mid">${UI.esc(options.title || 'フラッシュカード')}</div>
-            <div class="quiz-badges"><span class="quiz-count">${i + 1} / ${order.length}</span></div>
+            <div class="quiz-badges"><span class="quiz-count">${i + 1} / ${order.length}</span>${window.FX ? FX.toggleHtml('small') : ''}</div>
           </div>
           <div class="quiz-progress" aria-hidden="true"><i style="width:${(i / order.length) * 100}%"></i></div>
+          ${passTag}
           <div class="flash" id="flashCard" tabindex="0" role="button" aria-label="タップで裏返す">
             ${shown ? `<div class="detail">${c.back}</div>` : `<div class="word">${c.front}</div>${c.hint ? `<div class="ipa">${c.hint}</div>` : ''}<div class="hint">タップで答えと解説を表示</div>`}
           </div>
@@ -216,8 +339,31 @@
       UI.qs('#flashCard', host).addEventListener('click', flip);
       UI.qs('#flashCard', host).addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
       UI.qs('#dQuit', host).addEventListener('click', exit);
-      UI.qs('#dGood', host).addEventListener('click', () => { marks.good++; APP.recordAnswer(options.subject, c.key, true); i++; shown = false; render(); });
-      UI.qs('#dBad', host).addEventListener('click', () => { marks.bad++; APP.recordAnswer(options.subject, c.key, false); i++; shown = false; render(); });
+      UI.qs('#dGood', host).addEventListener('click', () => {
+        const before = APP.passCount(subject, c.key);
+        marks.good++;
+        APP.recordAnswer(subject, c.key, true);
+        const after = APP.passCount(subject, c.key);
+        if (need > 1) {
+          if (before < need && after >= need) {
+            newlyMastered++;
+            if (window.FX) { FX.burstAt(UI.qs('#flashCard', host), { mastered: true }); FX.mastered(stripHtml(c.front).slice(0, 28)); }
+            UI.toast('🎉 3回合格！習得しました');
+          } else if (after < need) {
+            UI.toast('合格 ' + after + '/' + need + '・あと' + (need - after) + '回で習得');
+          }
+        }
+        i++; shown = false; render();
+      });
+      UI.qs('#dBad', host).addEventListener('click', () => {
+        marks.bad++;
+        APP.recordAnswer(subject, c.key, false);
+        if (need > 1) {
+          const pc2 = APP.passCount(subject, c.key);
+          UI.toast('合格 ' + pc2 + '/' + need + ' のまま（あと' + (need - pc2) + '回で習得）');
+        }
+        i++; shown = false; render();
+      });
     }
     render();
   };

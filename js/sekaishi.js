@@ -984,6 +984,7 @@
         <div><div class="kicker">WORLD HISTORY ・ 歴史総合</div><h1 class="kb-h1">🌍 世界史・歴史総合</h1><p>世界史 第1〜3章＋世界史の中の日本＋歴史総合 日本史編。全 <b>${TERMS.length.toLocaleString()}語句</b>・<b>${QUIZZES.length}問</b>。<b>マジ講義</b>で読んで、<b>クイズ</b>で確認。</p></div>
       </div>
       ${UI.modebar(modes, state.tab)}
+      <div class="prog-slot">${UI.progressPanel('world')}</div>
       <div id="wsBody"></div>`;
 
     const body = UI.qs('#wsBody', main);
@@ -1001,6 +1002,18 @@
     } else if (state.tab === 'card') renderCardTab(body, main);
     else renderListTab(body, main);
   }
+
+  /* ---------- 達成率プロバイダ（語句1,775＋クイズ609、1回正解／わかったで達成） ---------- */
+  APP.registerProgress('world', function () {
+    const termKeys = TERMS.map(t => String(t.key));
+    const quizKeys = QUIZZES.map(q => String(q.key));
+    const sections = CHAPTER_LIST.map(c => ({
+      id: c.id,
+      label: c.chip,
+      keys: TERMS.filter(t => t.chapter === c.id).map(t => String(t.key)).concat(QUIZZES.filter(q => q.chapter === c.id).map(q => String(q.key)))
+    }));
+    return APP.buildProgress('world', termKeys.concat(quizKeys), sections, { unit: '項目' });
+  });
 
   window.renderWorld = render;
   window.SEKAISHI_DATA = {

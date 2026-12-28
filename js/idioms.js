@@ -283,7 +283,7 @@
         const choices = UI.shuffle([it.ja, ...others]);
         const x = BY_ID[String(it.id)] || it;
         return {
-          key: it.id,
+          key: it.id, word: it.en,
           prompt: esc(it.en) + (it.eq ? `<div class="quiz-sub">${esc(it.eq)}</div>` : ''),
           sub: `${label(it)} の意味は？`, choices: choices.map(esc), answer: choices.indexOf(it.ja),
           explain: `<span class="ec-answer">${esc(it.en)} ＝ ${esc(it.ja)}</span>${eqText(x) ? `（＝ ${esc(eqText(x))}）` : ''}`,
@@ -296,7 +296,7 @@
         const others = UI.sample(fullPool.filter(x => x.en !== it.en), 3).map(x => x.en);
         const choices = UI.shuffle([it.en, ...others]);
         return {
-          key: it.id, prompt: esc(it.ja),
+          key: it.id, word: it.en, prompt: esc(it.ja),
           sub: `${label(it)} にあう英語は？`, choices: choices.map(esc), answer: choices.indexOf(it.en),
           explain: `<span class="ec-answer">${esc(it.en)} ＝ ${esc(it.ja)}</span>`,
           hint: guideHint(it.en)
@@ -316,7 +316,7 @@
       const others = UI.sample(vocab.filter(w => w.toLowerCase() !== target.toLowerCase()), 3);
       const choices = UI.shuffle([target, ...others]);
       out.push({
-        key: it.id, prompt: blanked,
+        key: it.id, word: it.en, prompt: blanked,
         sub: `空所に当てはまる語は？（${esc(it.ja)}）`, choices: choices.map(esc), answer: choices.indexOf(target),
         explain: `<span class="ec-answer">${esc(it.en)} ＝ ${esc(it.ja)}</span>`,
         hint: guideHint(it.en)
@@ -409,6 +409,13 @@
     return `<button class="star ${on ? 'on' : ''}" data-star="${esc(String(x.id))}" type="button" title="苦手マーク">${on ? '★ 苦手' : '☆ 苦手'}</button>`;
   }
 
+  function passBadgeHtml(x) {
+    const c = APP.passCount('idioms', String(x.id));
+    if (c >= 3) return '<span class="badge good">✓ 習得 3/3</span>';
+    if (c > 0) return `<span class="badge warn">習得中 ${c}/3・あと${3 - c}回</span>`;
+    return '';
+  }
+
   function renderList(host, main) {
     const q = state.search.trim();
     let list = listPool();
@@ -430,7 +437,7 @@
               <div class="ja">${UI.hl(x.ja, q)}</div>
               ${x.eq ? `<div class="eq">${UI.hl(x.eq, q)}</div>` : ''}
               ${x.note ? `<div class="eq">📝 ${UI.hl(x.note, q)}</div>` : ''}
-              <div class="chips" style="margin-top:var(--sp-2)">${prepsIn(x.en).map(p => `<button class="chip" style="padding:0 var(--sp-3);font-size:var(--fs-caption)" type="button" data-openprep="${p}">🧭 ${p} のイメージ</button>`).join('')}${verbIn(x.en) ? `<button class="chip" style="padding:0 var(--sp-3);font-size:var(--fs-caption)" type="button" data-openverb="${verbIn(x.en)}">🏃 ${verbIn(x.en)} のイメージ</button>` : ''}</div>
+              <div class="chips" style="margin-top:var(--sp-2)">${passBadgeHtml(x)}${prepsIn(x.en).map(p => `<button class="chip" style="padding:0 var(--sp-3);font-size:var(--fs-caption)" type="button" data-openprep="${p}">🧭 ${p} のイメージ</button>`).join('')}${verbIn(x.en) ? `<button class="chip" style="padding:0 var(--sp-3);font-size:var(--fs-caption)" type="button" data-openverb="${verbIn(x.en)}">🏃 ${verbIn(x.en)} のイメージ</button>` : ''}</div>
             </div>
             <div class="acts">${starButton(x)}</div>
           </div>`).join('') || '<div class="empty">見つかりませんでした</div>'}
@@ -478,9 +485,10 @@
 
     main.innerHTML = `
       <div class="page-head">
-        <div><div class="kicker">IDIOMS 500</div><h1>📘 厳選イディオム500</h1><p>001〜500＋手書きメモ22件。<b>マジ講義</b>でイメージをつかんで、<b>クイズ</b>で確認。</p></div>
+        <div><div class="kicker">IDIOMS 500</div><h1>📘 厳選イディオム500</h1><p>001〜500＋手書きメモ22件。<b>3回合格で習得</b>。マジ講義でイメージをつかんで、クイズで確認。</p></div>
       </div>
       ${UI.modebar(modes, state.tab)}
+      <div class="prog-slot">${UI.progressPanel('idioms')}</div>
       <div id="idiomBody"></div>`;
 
     const body = UI.qs('#idiomBody', main);
@@ -491,6 +499,18 @@
     else if (state.tab === 'card') renderCardTab(body, main);
     else renderList(body, main);
   }
+
+  /* ---------- 達成率プロバイダ：3回合格で習得 ---------- */
+  APP.registerProgress('idioms', function () {
+    const allKeys = EVERY.map(x => String(x.id));
+    const bounds = [[1, 100], [101, 200], [201, 300], [301, 400], [401, 500]];
+    const sections = bounds.map(([a, b]) => ({
+      id: 'r' + a, label: `${String(a).padStart(3, '0')}–${String(b).padStart(3, '0')}`,
+      keys: ALL.filter(x => x.id >= a && x.id <= b).map(x => String(x.id))
+    }));
+    sections.push({ id: 'hand', label: `手書きメモ ${HAND.length}`, keys: HAND.map(x => String(x.id)) });
+    return APP.buildProgress('idioms', allKeys, sections, { unit: '項目' });
+  });
 
   window.renderIdioms = render;
 })();

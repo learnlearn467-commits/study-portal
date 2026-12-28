@@ -130,6 +130,12 @@
     const acc = ss.answered ? Math.round(ss.correct / ss.answered * 100) : null;
     const accent = s.color || '#0d9488';
     const badge = GROUP_LABEL[s.group] || '教科';
+    let pr;
+    try { pr = APP.progressOf(s.id); } catch (e) { pr = null; }
+    if (!pr) pr = { done: 0, total: 0, pct: 0, pctText: '0%', barPct: 0, learning: 0, need: 1, unit: '項目' };
+    const ruleNote = pr.need > 1
+      ? `合格${pr.need}回で習得${pr.learning ? ` ・ 習得中 ${pr.learning}` : ''}`
+      : `${pr.total}${pr.unit}中 ${pr.done}${pr.unit}に正解`;
     const actions = [];
     if (q) {
       if (q.lecture) actions.push(`<a class="pc-btn" href="${q.lecture[0]}">${q.lecture[1]}</a>`);
@@ -138,7 +144,7 @@
     } else {
       actions.push(`<a class="pc-btn primary" href="${s.route}">開く →</a>`);
     }
-    return `<article class="subject-card pcard" style="--card-accent:${accent};--i:${idx}">
+    return `<article class="subject-card pcard" data-subject="${UI.esc(s.id)}" data-progress="${pr.pct}" style="--card-accent:${accent};--i:${idx}">
       <div class="pc-top">
         <span class="pc-icon" aria-hidden="true">${s.icon}</span>
         <div class="pc-head">
@@ -147,7 +153,15 @@
         </div>
       </div>
       <p class="pc-desc">${UI.esc(s.desc || '')}</p>
-      <div class="pc-meter" aria-hidden="true"><i style="width:${acc === null ? 0 : acc}%"></i></div>
+      <div class="pc-progress">
+        <div class="pc-progress-head">
+          <span class="pc-progress-name">達成率</span>
+          <b class="pc-progress-pct">${pr.pctText}</b>
+          <span class="pc-progress-frac">${pr.done} / ${pr.total}${pr.unit ? ' ' + UI.esc(pr.unit) : ''}</span>
+        </div>
+        <div class="pc-meter" role="img" aria-label="${UI.esc(s.name)}の達成率 ${pr.pctText}"><i style="width:${pr.barPct}%"></i></div>
+        <div class="pc-progress-sub">${ruleNote}</div>
+      </div>
       <div class="pc-foot">
         <span class="pc-stat">${ss.answered ? `学習 ${ss.answered} 問 ・ 正答率 ${acc}%` : '未着手 — まずはマジ講義から'}</span>
         <a class="pc-go" href="${s.route}">開く →</a>

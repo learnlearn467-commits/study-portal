@@ -380,6 +380,7 @@
         <div><div class="kicker">SYNTAX LAB</div><h1>🌳 統語論・生成文法ラボ</h1><p>知識ゼロからでOK。<b>マジ講義</b>で「言葉のレゴブロック」を眺めて、<b>クイズ</b>で確認しよう。</p></div>
       </div>
       ${UI.modebar(modes, state.tab)}
+      <div class="prog-slot">${UI.progressPanel('syntax')}</div>
       <div id="synBody"></div>`;
     const body = UI.qs('#synBody', main);
     UI.qsa('.mode-item', main).forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.mode; render(main); }));
@@ -387,6 +388,17 @@
     else if (review) renderReviewQuiz(body, main);
     else renderQuizTab(body, main);
   }
+
+  /* ---------- 達成率プロバイダ（ミニクイズ14問＋確認ミニ問7問、1回正解で達成） ---------- */
+  APP.registerProgress('syntax', function () {
+    const qKeys = D.quiz.map((q, i) => 'q' + i);
+    const cKeys = D.cards.map(c => 'card-' + c.id);
+    const sections = [
+      { id: 'quiz', label: 'ミニクイズ', keys: qKeys },
+      { id: 'card', label: '確認ミニ問', keys: cKeys }
+    ];
+    return APP.buildProgress('syntax', qKeys.concat(cKeys), sections, { unit: '問' });
+  });
 
   window.renderSyntax = render;
 })();

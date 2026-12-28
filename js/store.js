@@ -23,6 +23,7 @@
       wrong: {},        // { subjectId: { itemKey: { miss, ts } } }
       flag: {},         // { subjectId: { itemKey: true } }  ← 「苦手」手動マーク
       seen: {},         // { subjectId: { itemKey: true } }
+      pass: {},         // { subjectId: { itemKey: 合格回数(1〜need) } } ← 3回合格で習得（単語・熟語）
       streak: { last: null, count: 0 },
       checklist: null,
       updated: null
@@ -39,6 +40,12 @@
         state = Object.assign(defaultState(), s);
         state.settings = Object.assign({ theme: 'auto', goal: 30 }, s.settings || {});
         state.streak = Object.assign({ last: null, count: 0 }, s.streak || {});
+        state.stats = (s.stats && typeof s.stats === 'object') ? s.stats : {};
+        state.pass = (s.pass && typeof s.pass === 'object') ? s.pass : {};
+        state.wrong = (s.wrong && typeof s.wrong === 'object') ? s.wrong : {};
+        state.flag = (s.flag && typeof s.flag === 'object') ? s.flag : {};
+        state.seen = (s.seen && typeof s.seen === 'object') ? s.seen : {};
+        state.daily = (s.daily && typeof s.daily === 'object') ? s.daily : {};
       }
     } catch (e) { state = defaultState(); }
     if (!state.checklist) state.checklist = seedChecklist();
@@ -63,6 +70,52 @@
   }
 
   /* ---------- 記録 ---------- */
+  /* ---------- 合格カウント・達成率（単語・熟語は3回合格で習得） ---------- */
+  const PASS_NEED = { bonbon: 3, idioms: 3 };
+  function passNeed(subjectId) { return PASS_NEED[subjectId] || 1; }
+  function passMap(subjectId) {
+    if (!state.pass || typeof state.pass !== 'object') state.pass = {};
+    return state.pass[subjectId] || (state.pass[subjectId] = {});
+  }
+  function passCount(subjectId, key) {
+    if (subjectId == null || key === undefined || key === null) return 0;
+    const m = state.pass && state.pass[subjectId];
+    const c = m ? (Number(m[String(key)]) || 0) : 0;
+    return Math.min(passNeed(subjectId), c);
+  }
+  function pctOf(done, total) {
+    if (!total) return { pct: 0, text: '0%', bar: 0 };
+    const raw = done / total * 100;
+    const pct = (raw > 0 && raw < 10) ? Math.max(0.1, Math.round(raw * 10) / 10) : Math.round(raw);
+    const bar = done > 0 ? Math.min(100, Math.max(raw, 1.5)) : 0;
+    return { pct: pct, text: pct + '%', bar: bar };
+  }
+  const PROGRESS = {};
+  function registerProgress(id, fn) { PROGRESS[id] = fn; }
+  function buildProgress(subjectId, keys, sections, opts) {
+    const o = opts || {};
+    const need = passNeed(subjectId);
+    const unit = o.unit || '項目';
+    const uniq = Array.from(new Set((keys || []).map(String)));
+    const m = state.pass && state.pass[subjectId];
+    const cnt = (k) => { const c = m ? (Number(m[String(k)]) || 0) : 0; return Math.min(need, c); };
+    let done = 0, learning = 0;
+    uniq.forEach(k => { const c = cnt(k); if (c >= need) done++; else if (c > 0) learning++; });
+    const pi = pctOf(done, uniq.length);
+    const secs = (sections || []).map((s, i) => {
+      const ks = Array.from(new Set((s.keys || []).map(String)));
+      let d = 0, l = 0;
+      ks.forEach(k => { const c = cnt(k); if (c >= need) d++; else if (c > 0) l++; });
+      const spi = pctOf(d, ks.length);
+      return { id: s.id || ('sec' + i), label: s.label || '', done: d, total: ks.length, learning: l, pct: spi.pct, pctText: spi.text, barPct: spi.bar };
+    });
+    return { subjectId: subjectId, need: need, unit: unit, total: uniq.length, done: done, learning: learning, pct: pi.pct, pctText: pi.text, barPct: pi.bar, sections: secs };
+  }
+  function progressOf(id) {
+    try { if (PROGRESS[id]) return PROGRESS[id](); } catch (e) { /* ignore */ }
+    return buildProgress(id, [], [], {});
+  }
+
   function recordAnswer(subjectId, itemKey, correct) {
     const t = todayStr();
     const s = state.stats[subjectId] || (state.stats[subjectId] = { answered: 0, correct: 0 });
@@ -76,6 +129,13 @@
       state.wrong[subjectId] = state.wrong[subjectId] || {};
       const k = String(itemKey);
       if (correct) {
+        /* 合格カウント：正解するたびに +1（need で頭打ち）。間違えても合格回数は減らさない。 */
+        if (subjectId != null) {
+          const pm = passMap(subjectId);
+          const need = passNeed(subjectId);
+          const cur = Number(pm[k]) || 0;
+          if (cur < need) pm[k] = cur + 1;
+        }
         if (state.wrong[subjectId][k]) {
           state.wrong[subjectId][k].ok = (state.wrong[subjectId][k].ok || 0) + 1;
           if (state.wrong[subjectId][k].ok >= 2) delete state.wrong[subjectId][k];
@@ -182,6 +242,7 @@
     KEY, state: () => state, load, save, todayStr,
     recordAnswer, addWrongItem, toggleFlag, wrongList,
     todayAnswered, todayData, totalAnswered, totalCorrect, accuracy, subjectStats,
+    passNeed, passCount, pctOf, buildProgress, registerProgress, progressOf,
     addCheck, toggleCheck, removeCheck, editCheck,
     exportJSON, importJSON, resetStats, resetAll,
     SUBJECTS, registerSubject, getSubject, activeSubjects, plannedSubjects
