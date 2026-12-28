@@ -89,7 +89,7 @@
 
       <div class="card mt16">
         <h2 style="font-size:16px">♻ リセット</h2>
-        <p class="small soft mt8">「進捗リセット」は学習記録・苦手キュー・連続日数を消します（チェックリストと設定は残します）。</p>
+        <p class="small soft mt8">「進捗リセット」は学習記録・苦手キュー・連続日数を消します（チェックリストと設定は残します）。「すべて初期化」でも、自分で追加した「＋α マイ単語・マイ熟語」は残ります。</p>
         <div class="btn-row mt12">
           <button class="btn danger" id="btnResetStats" type="button">学習進捗だけリセット</button>
           <button class="btn danger" id="btnResetAll" type="button">すべて初期化</button>
