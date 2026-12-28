@@ -2329,3 +2329,27 @@ button.bb-hm{display:flex; flex-direction:column; align-items:flex-start; justif
 }
 .sync-card .acc-row b{white-space:normal}
 .sync-card .sync-msg{margin-top:var(--sp-2)}
+
+/* ---------- ★苦手トグル（クイズ中・結果行・カード・一覧 共通） ---------- */
+.q-meta-row{display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 10px}
+.q-meta-row .q-pass-badge{margin:0}
+.q-meta-row .flag-toggle{font-weight:800}
+.explain-card .ec-flag{margin-top:10px; display:flex}
+.explain-card .ec-flag .flag-toggle{background:var(--surface)}
+.result-row .rl-main{flex:1 1 auto}
+.result-row .rl-flag{flex:0 0 auto; margin-left:auto; display:inline-flex}
+.result-row .rl-flag .flag-toggle{font-size:11.5px; padding:0 10px}
+.bb-card-meta .flag-toggle{font-size:11.5px; padding:0 10px; font-weight:800}
+.bb-fb-flagrow{display:flex; justify-content:flex-end; margin-top:10px}
+.bb-fb-flagrow .flag-toggle{background:var(--surface)}
+.bb-rl-row .flag-toggle{flex:0 0 auto; font-size:11.5px; padding:0 10px; font-weight:800}
+.bb-card-flagrow{display:flex; justify-content:flex-end; margin:0 0 8px}
+.bb-card-flagrow .flag-toggle{font-weight:800}
+.bb-wbody-acts .flag-toggle{font-weight:800}
+.bb-typecard.on .flag-n{color:inherit}
+.flag-toggle{font-family:inherit; font-weight:700; line-height:1.1}
+.flag-toggle:active{transform:scale(.97)}
+@media (max-width:420px){
+  .bb-card-meta .flag-toggle{font-size:11px; padding:0 8px}
+  .bb-rl-row .flag-toggle,.result-row .rl-flag .flag-toggle{font-size:11px; padding:0 8px}
+}

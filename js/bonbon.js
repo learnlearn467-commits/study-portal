@@ -183,7 +183,7 @@
     tab: 'home',
     // ソロ学習
     stage: 'all', from: '', to: '', pos: 'all', tipsType: 'all',
-    filter: 'all',                  // all | todo(未達成=一度もクイズしていない) | wrong(間違えたやつ) | learning(習得中1〜2/3)
+    filter: 'all',                  // all | todo(未達成=一度もクイズしていない) | wrong(間違えたやつ) | learning(習得中1〜2/3) | flag(★ 苦手)
     quizMode: 'en-ja', quizCount: 10, shuffle: true, meaningMode: 'first',
     // カード
     cBack: { pron: true, pos: true, meaning: true, deriv: true, ex: true, tips: true },
@@ -877,8 +877,8 @@
       </div>
       <div class="bb-field mt16">
         <div class="bb-field-k">出題対象</div>
-        <div class="chips" id="${prefix}FilterChips">${UI.filterChipsHtml(SUBJECT, st.filter, 'qfilter', counts)}</div>
-        <div class="fl-hint">${UI.filterHintHtml(SUBJECT)}</div>
+        <div class="chips" id="${prefix}FilterChips">${UI.filterChipsHtml(SUBJECT, st.filter, 'qfilter', counts, { flag: true })}</div>
+        <div class="fl-hint">${UI.filterHintHtml(SUBJECT, { flag: true })}</div>
       </div>
       <div class="bb-toggle-row">
         <span class="bb-pool-count" id="${prefix}PoolCount"></span>
@@ -993,6 +993,14 @@
       else if (!session.answered && e.key === '0') {
         e.preventDefault(); chooseAnswer(body, main, -1);
       }
+      else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
+        e.preventDefault();
+        const q = session.questions[session.idx]; if (!q) return;
+        APP.toggleFlag(SUBJECT, String(q.key));
+        UI.paintFlagButtons(body, SUBJECT);
+      }
       else if (e.key === 'r' || e.key === 'R') {
         e.preventDefault(); const q = session.questions[session.idx]; if (q) { speak(q.w.word); }
       }
@@ -1053,19 +1061,19 @@
           <span class="bb-cmeta-spacer"></span>
           <span class="bb-cmeta-pass ${pc >= NEED ? 'good' : ''}" title="3回合格で習得">${pc >= NEED ? '✓ 習得' : `${pc}/3`}</span>
           <button type="button" class="bb-cmeta-audio" id="bbAudioBtn">🔊 音声 (R)</button>
+          ${UI.flagBtnHtml(SUBJECT, String(q.key), { long: true, title: '苦手に登録 (F)' })}
         </div>
         ${promptZone}
-        <div class="bb-keyhint">1–4: 選択 ／ 0: 分からない ／ R: 音声 ／ Enter: 次へ</div>
+        <div class="bb-keyhint">1–4: 選択 ／ 0: 分からない ／ F: ★苦手 ／ R: 音声 ／ Enter: 次へ</div>
       </div>`;
 
-    activeKeyHandler = nextHandlerFor(s, body, main);
+    UI.bindFlagToggles(body, SUBJECT);
+    const baseKeyHandler = nextHandlerFor(s, body, main);
+    activeKeyHandler = function (e) {
+      if (document.activeElement && document.activeElement.id === 'bbTypeInput' && e.key !== 'Enter') return;
+      baseKeyHandler(e);
+    };
     document.addEventListener('keydown', activeKeyHandler);
-    activeKeyHandler = (function (base) {
-      return function (e) {
-        if (document.activeElement && document.activeElement.id === 'bbTypeInput' && e.key !== 'Enter') return;
-        base(e);
-      };
-    })(activeKeyHandler);
 
     document.getElementById('bbQuit').addEventListener('click', () => {
       if (!confirm('クイズをやめますか？（ここまでの結果は保存済みです）')) return;
@@ -1197,6 +1205,7 @@
         ${s.battle ? `<div class="bb-battle-line">⚔️ ${esc(battleLine)}</div>` : ''}
         <div class="bb-fb-detail">${detailHtml(w)}</div>
         ${s.battle ? battleBarHtml(s) : ''}
+        <div class="bb-fb-flagrow">${UI.flagBtnHtml(SUBJECT, String(q.key), { long: true, title: '苦手に登録 (F)' })}</div>
         <button type="button" class="bb-next" id="bbNext">${battleEnd ? '対戦結果を見る →' : (isLast ? '結果を見る (Enter) →' : '次の問題へ (Enter) →')}</button>
       </div>`;
     if (fb) {
@@ -1246,6 +1255,7 @@
         <span class="bb-rl-id">${String(w.id).padStart(4, '0')}</span>
         <span class="bb-rl-main"><b class="bb-rl-word">${esc(w.word)}</b><span class="bb-rl-pron">${esc(w.pron || '')}</span><span class="bb-rl-mean">${esc(meaningText(w))}</span></span>
         <span class="bb-rl-pass ${pc >= NEED ? 'good' : ''}">${pc >= NEED ? '✓ 習得' : `${pc}/3`}</span>
+        ${UI.flagBtnHtml(SUBJECT, String(q.key), { title: '苦手マーク' })}
         <button type="button" class="bb-rl-say" data-bbsay="${esc(w.word)}" aria-label="${esc(w.word)}の音声を再生">🔊</button>
         <details class="bb-rl-det"><summary>詳細</summary><div class="bb-rl-detbody">${detailHtml(w)}</div></details>
       </div>`;
@@ -1280,6 +1290,7 @@
           ${s.questions.length > shownRows ? `<button type="button" class="bb-btn big mt12" id="bbListMore">もっと見る（残り ${s.questions.length - shownRows} 語）</button>` : ''}
         </div>
       </div>`;
+    UI.bindFlagToggles(body, SUBJECT);
     const rowsBox = document.getElementById('bbResultRows');
     if (rowsBox) rowsBox.addEventListener('click', (e) => { const b = e.target && e.target.closest ? e.target.closest('[data-bbsay]') : null; if (b) speak(b.dataset.bbsay); });
     const moreBtn = document.getElementById('bbListMore');
@@ -1393,6 +1404,7 @@
         <div class="bb-quiz-meta"><span class="bb-count">${d.idx + 1} / ${d.order.length}</span>${window.FX ? FX.toggleHtml('small') : ''}</div>
       </div>
       <div class="bb-progress"><i style="width:${Math.round(d.idx / d.order.length * 100)}%"></i></div>
+      <div class="bb-card-flagrow">${UI.flagBtnHtml(SUBJECT, String(w.id), { long: true, title: '苦手に登録 (F)' })}</div>
       <div class="bb-card ${d.shown ? 'is-back' : ''}" id="bbCard" tabindex="0" role="button" aria-label="タップで裏返す">
         <div class="bb-card-face">${d.shown ? 'BACK / 裏面' : 'FRONT / 表面'}</div>
         ${d.shown
@@ -1405,9 +1417,10 @@
         <button type="button" class="bb-btn primary" id="bbCardGood" ${d.shown ? '' : 'disabled'}>覚えた <small>1</small></button>
         <button type="button" class="bb-btn ghost" id="bbCardNext">次へ →</button>
       </div>
-      <div class="bb-keyhint">Space: めくる ／ 1: 覚えた ／ 2: 要復習 ／ ←→: 移動 ／ R: 音声</div>
+      <div class="bb-keyhint">Space: めくる ／ 1: 覚えた ／ 2: 要復習 ／ F: ★苦手 ／ ←→: 移動 ／ R: 音声</div>
     </div>`;
 
+    UI.bindFlagToggles(body, SUBJECT);
     const flip = () => { d.shown = !d.shown; renderCardStage(body, main); };
     const move = (delta) => {
       if (d.idx + delta < 0 || d.idx + delta >= d.order.length) return;
@@ -1451,6 +1464,13 @@
       else if (e.key === '2') { e.preventDefault(); rate(false); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+      else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
+        e.preventDefault();
+        APP.toggleFlag(SUBJECT, String(w.id));
+        UI.paintFlagButtons(body, SUBJECT);
+      }
       else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); speak(w.word); }
     };
     document.addEventListener('keydown', activeKeyHandler);
@@ -1464,6 +1484,7 @@
     let list = state.listStage === 'custom' ? CUSTOM.slice() : allWords();
     if (state.listStage !== 'all' && state.listStage !== 'custom') list = list.filter(w => w.stage === Number(state.listStage));
     if (state.listType === '__mine') list = list.filter(w => w.custom);
+    else if (state.listType === '__flag') list = list.filter(w => UI.isFlagged(SUBJECT, String(w.id)));
     else if (state.listType !== 'all') list = list.filter(w => w.tipsType === state.listType);
     const q = state.listQ.trim().toLowerCase();
     if (q) {
@@ -1482,7 +1503,6 @@
       <div class="bb-list-meta">${list.length} 語ヒット${list.length > shown.length ? `（上位 ${shown.length} 語を表示）` : ''}</div>
       <div class="bb-word-list">
         ${shown.map(w => {
-          const flagOn = !!(APP.state().flag[SUBJECT] && APP.state().flag[SUBJECT][String(w.id)]);
           const mastered = isMastered(w);
           const pcnt = mstreak(w.id);
           return `<details class="bb-word">
@@ -1498,7 +1518,7 @@
               ${detailHtml(w)}
               <div class="bb-wbody-acts">
                 <button type="button" class="bb-btn ghost small" data-bbsay="${esc(w.word)}">🔊 発音を再生</button>
-                <button type="button" class="star ${flagOn ? 'on' : ''}" data-bbstar="${w.id}">${flagOn ? '★ 苦手' : '☆ 苦手'}</button>
+                ${UI.flagBtnHtml(SUBJECT, String(w.id), { title: '苦手マーク' })}
                 ${w.custom ? `<button type="button" class="bb-btn ghost small" data-bbedit="${w.id}">✏️ 編集</button><button type="button" class="bb-btn ghost small danger" data-bbdel="${w.id}">🗑 削除</button>` : ''}
               </div>
             </div>
@@ -1509,10 +1529,7 @@
   }
   function bindList(wrap, main) {
     wrap.querySelectorAll('[data-bbsay]').forEach(b => b.addEventListener('click', () => speak(b.dataset.bbsay)));
-    wrap.querySelectorAll('[data-bbstar]').forEach(b => b.addEventListener('click', () => {
-      const on = APP.toggleFlag(SUBJECT, b.dataset.bbstar);
-      b.classList.toggle('on', on); b.textContent = on ? '★ 苦手' : '☆ 苦手';
-    }));
+    UI.bindFlagToggles(wrap, SUBJECT);
     wrap.querySelectorAll('[data-bbedit]').forEach(b => b.addEventListener('click', () => openCustomModal(main, b.dataset.bbedit)));
     wrap.querySelectorAll('[data-bbdel]').forEach(b => b.addEventListener('click', () => {
       const w = CMAP[String(b.dataset.bbdel)]; if (!w) return;
@@ -1525,6 +1542,7 @@
     if (more) more.addEventListener('click', () => { state.listLimit += 50; redrawList(); });
   }
   function renderListTab(body, main) {
+    const flagCount = allWords().filter(w => UI.isFlagged(SUBJECT, String(w.id))).length;
     body.innerHTML = `
       <div class="bb-plus-bar">
         <button type="button" class="bb-btn primary" id="bbAddWordList">＋ マイ単語を追加</button>
@@ -1543,6 +1561,7 @@
         <div class="bb-typemap" role="group" aria-label="語源・Tipsタイプで絞る">
           <button type="button" class="bb-typecard ${state.listType === 'all' ? 'on' : ''}" data-bbtype="all"><b>すべて</b><small>${allWords().length}語</small></button>
           <button type="button" class="bb-typecard ${state.listType === '__mine' ? 'on' : ''}" data-bbtype="__mine"><b>＋α マイ単語</b><small>${CUSTOM.length}語</small></button>
+          <button type="button" class="bb-typecard ${state.listType === '__flag' ? 'on' : ''}" data-bbtype="__flag"><b>★ 苦手</b><small>${flagCount}語</small></button>
           ${TIPS_TYPES.map(t => `<button type="button" class="bb-typecard ${state.listType === t.name ? 'on' : ''}" data-bbtype="${esc(t.name)}"><b>${esc(t.name)}</b><small>${t.count}語</small></button>`).join('')}
         </div>
       </section>
@@ -1550,6 +1569,12 @@
     const wrap = document.getElementById('bbListWrap');
     const redrawList = () => { wrap.innerHTML = listHtml(); bindList(wrap, main); };
     redrawList();
+    /* 一覧で★を押したら「★ 苦手」タイプカードの件数も即更新（絞り込み中なら行も反映） */
+    wrap.addEventListener('flagtoggle', () => {
+      const sc = body.querySelector('[data-bbtype="__flag"] small');
+      if (sc) sc.textContent = allWords().filter(w => UI.isFlagged(SUBJECT, String(w.id))).length + '語';
+      if (state.listType === '__flag') redrawList();
+    });
     document.getElementById('bbAddWordList').addEventListener('click', () => openCustomModal(main));
     const inp = document.getElementById('bbSearch');
     // IME未確定中は描画スキップ・確定時に1回だけ描画（input自体は再生成しない）

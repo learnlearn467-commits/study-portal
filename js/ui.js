@@ -65,7 +65,7 @@
     ['50', '100', 'all'].forEach(s => { if (!list.includes(s)) list.push(s); });
     return list.map(s => `<button type="button" class="chip ${String(current) === s ? 'active' : ''}" data-${attr}="${s}" aria-pressed="${String(current) === s}">${UI.countLabel(s)}</button>`).join('');
   };
-  UI.filterDefs = function (subjectId) {
+  UI.filterDefs = function (subjectId, opts) {
     const need = APP.passNeed(subjectId);
     const defs = [
       { id: 'all', label: 'すべて' },
@@ -73,7 +73,46 @@
       { id: 'wrong', label: '間違えたやつ' }
     ];
     if (need > 1) defs.push({ id: 'learning', label: '習得中(1〜2/' + need + ')' });
+    if (opts && opts.flag) defs.push({ id: 'flag', label: '★ 苦手' });
     return defs;
+  };
+  /* ---------- ★ 苦手（esp_state_v1.flag）トグル＆判定（全教科共通） ---------- */
+  UI.isFlagged = function (subjectId, key) {
+    const f = (APP.state().flag || {})[subjectId] || {};
+    return !!f[String(key)];
+  };
+  UI.flagLabel = function (on, long) {
+    if (long) return on ? '★ 苦手登録済み' : '☆ 苦手に登録';
+    return on ? '★ 苦手' : '☆ 苦手';
+  };
+  UI.flagBtnHtml = function (subjectId, key, opts) {
+    opts = opts || {};
+    const on = UI.isFlagged(subjectId, key);
+    const long = !!opts.long;
+    return `<button type="button" class="star flag-toggle${on ? ' on' : ''}" data-flag-key="${UI.esc(String(key))}"${long ? ' data-flag-long="1"' : ''} aria-pressed="${on}" title="${UI.esc(opts.title || '苦手マーク')}">${UI.flagLabel(on, long)}</button>`;
+  };
+  /* root 内の [data-flag-key] ボタンを現在の flag 状態にそろえる（再描画しないので状態維持） */
+  UI.paintFlagButtons = function (root, subjectId) {
+    if (!root) return;
+    UI.qsa('[data-flag-key]', root).forEach(b => {
+      const on = UI.isFlagged(subjectId, b.dataset.flagKey);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = UI.flagLabel(on, b.dataset.flagLong === '1');
+    });
+  };
+  /* root へクリック委譲を1回だけ張る（動的に増える結果行にも効く） */
+  UI.bindFlagToggles = function (root, subjectId) {
+    if (!root || root._flagToggleBound) return;
+    root._flagToggleBound = true;
+    root.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('[data-flag-key]') : null;
+      if (!b || !root.contains(b)) return;
+      e.preventDefault();
+      APP.toggleFlag(subjectId, b.dataset.flagKey);
+      UI.paintFlagButtons(root, subjectId);
+      try { root.dispatchEvent(new CustomEvent('flagtoggle', { bubbles: false })); } catch (err) { /* ignore */ }
+    });
   };
   /* 1回でもクイズ・カードで解いた記録があるか（seen が正本。旧データ対策で pass>0 / wrong 記録も見る） */
   UI.isAttempted = function (subjectId, key) {
@@ -87,6 +126,7 @@
   UI.filterMatch = function (subjectId, key, filterId) {
     if (!filterId || filterId === 'all') return true;
     const k = String(key);
+    if (filterId === 'flag') return UI.isFlagged(subjectId, k);
     if (filterId === 'wrong') {
       const w = (APP.state().wrong || {})[subjectId] || {};
       return !!w[k];
@@ -97,21 +137,23 @@
     if (filterId === 'learning') return need > 1 && c > 0 && c < need;
     return true;
   };
-  UI.filterHintHtml = function (subjectId) {
+  UI.filterHintHtml = function (subjectId, opts) {
     const need = APP.passNeed(subjectId);
+    const flagNote = (opts && opts.flag) ? '「★ 苦手」は☆/★ボタンで登録した項目だけに絞り込みます。' : '';
     if (need > 1) {
-      return '「未達成」はまだ1回もクイズしていない項目（未着手）。「習得中(1〜2/' + need + ')」は合格1〜' + (need - 1) + '回（あと1〜' + (need - 1) + '回で習得）。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。';
+      return '「未達成」はまだ1回もクイズしていない項目（未着手）。「習得中(1〜2/' + need + ')」は合格1〜' + (need - 1) + '回（あと1〜' + (need - 1) + '回で習得）。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。' + flagNote;
     }
-    return '「未達成(未正解)」はまだ1回も正解していない項目（1回正解で達成）。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。';
+    return '「未達成(未正解)」はまだ1回も正解していない項目（1回正解で達成）。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。' + flagNote;
   };
   UI.applyFilter = function (subjectId, items, keyFn, filterId) {
     if (!filterId || filterId === 'all') return items;
     return items.filter(it => UI.filterMatch(subjectId, keyFn ? keyFn(it) : it.key, filterId));
   };
   UI.filterCounts = function (subjectId, keys) {
-    const out = { all: 0, todo: 0, wrong: 0, learning: 0 };
+    const out = { all: 0, todo: 0, wrong: 0, learning: 0, flag: 0 };
     const need = APP.passNeed(subjectId);
     const w = (APP.state().wrong || {})[subjectId] || {};
+    const fl = (APP.state().flag || {})[subjectId] || {};
     const seen = new Set();
     (keys || []).forEach(raw => {
       const k = String(raw);
@@ -123,11 +165,12 @@
       else if (c < need) out.todo++;
       if (need > 1 && c > 0 && c < need) out.learning++;
       if (w[k]) out.wrong++;
+      if (fl[k]) out.flag++;
     });
     return out;
   };
-  UI.filterChipsHtml = function (subjectId, current, attr, counts) {
-    return UI.filterDefs(subjectId).map(d => {
+  UI.filterChipsHtml = function (subjectId, current, attr, counts, opts) {
+    return UI.filterDefs(subjectId, opts).map(d => {
       const n = counts && counts[d.id] != null ? counts[d.id] : null;
       const on = current === d.id;
       return `<button type="button" class="chip fl-chip ${on ? 'active' : ''}" data-${attr}="${d.id}" aria-pressed="${on}">${UI.esc(d.label)}${n != null ? ` <b class="fl-n">(${Number(n).toLocaleString('en-US')})</b>` : ''}</button>`;
@@ -222,6 +265,7 @@
     let startTime = Date.now();
     const total = qs.length;
     const title = options.title || '';
+    const flagToggle = !!options.flagToggle;   /* ★ 苦手トグルを出すか（ぼんぼん・イディオム等） */
     let keyHandler = null;
 
     function clearKeys() {
@@ -245,6 +289,10 @@
         }
         if (/^[1-4]$/.test(e.key)) { e.preventDefault(); onChoose(parseInt(e.key, 10) - 1); }
         else if (e.key === '0') { e.preventDefault(); onChoose(-1); }
+        else if (flagToggle && (e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          const cq = qs[idx]; if (cq) { APP.toggleFlag(subject, cq.key); UI.paintFlagButtons(host, subject); }
+        }
       };
       document.addEventListener('keydown', keyHandler);
     }
@@ -264,7 +312,9 @@
             </div>
           </div>
           <div class="quiz-progress" aria-hidden="true"><i style="width:${(idx / total) * 100}%"></i></div>
-          ${need > 1 ? `<div class="q-pass-badge ${APP.passCount(subject, q.key) >= need ? 'good' : ''}">${APP.passCount(subject, q.key) >= need ? '✓ 習得 ' + need + '/' + need : '合格 ' + APP.passCount(subject, q.key) + '/' + need}</div>` : ''}
+          ${flagToggle
+            ? `<div class="q-meta-row">${need > 1 ? `<div class="q-pass-badge ${APP.passCount(subject, q.key) >= need ? 'good' : ''}">${APP.passCount(subject, q.key) >= need ? '✓ 習得 ' + need + '/' + need : '合格 ' + APP.passCount(subject, q.key) + '/' + need}</div>` : ''}${UI.flagBtnHtml(subject, q.key, { title: '苦手マーク (F)' })}</div>`
+            : (need > 1 ? `<div class="q-pass-badge ${APP.passCount(subject, q.key) >= need ? 'good' : ''}">${APP.passCount(subject, q.key) >= need ? '✓ 習得 ' + need + '/' + need : '合格 ' + APP.passCount(subject, q.key) + '/' + need}</div>` : '')}
           <div class="quiz-prompt">${q.prompt}</div>
           ${q.sub ? `<div class="quiz-sub">${q.sub}</div>` : ''}
           <div class="choices" id="qChoices">
@@ -276,6 +326,7 @@
       UI.qsa('.choice', host).forEach(btn => btn.addEventListener('click', () => onChoose(parseInt(btn.dataset.i, 10))));
       const dk = UI.qs('#qDontKnow', host); if (dk) dk.addEventListener('click', () => onChoose(-1));
       UI.qs('#qQuit', host).addEventListener('click', exit);
+      if (flagToggle) UI.bindFlagToggles(host, subject);
       bindKeys();
     }
 
@@ -294,7 +345,7 @@
       const after = APP.passCount(subject, q.key);
       const isNew = correct && need > 1 && before < need && after >= need;
       if (isNew) newlyMastered++;
-      results.push({ correct: correct, prompt: stripHtml(q.prompt), answer: stripHtml(q.explain) });
+      results.push({ correct: correct, prompt: stripHtml(q.prompt), answer: stripHtml(q.explain), key: q.key });
       UI.qsa('.choice', host).forEach(btn => {
         const bi = parseInt(btn.dataset.i, 10);
         btn.disabled = true;
@@ -338,6 +389,7 @@
           <div class="ec-body">${q.explain || ''}</div>
           ${passLine}
           ${q.hint ? `<div class="ec-hint">💡 ${q.hint}</div>` : ''}
+          ${flagToggle ? `<div class="ec-flag">${UI.flagBtnHtml(subject, q.key, { title: '苦手マーク' })}</div>` : ''}
         </div>
         <button class="next-btn" id="qNext" type="button">${idx + 1 === total ? '結果を見る' : '次の問題へ'} (Enter) →</button>`;
       const nb = UI.qs('#qNext', host);
@@ -361,6 +413,7 @@
               <span class="rl-mark" aria-label="${r.correct ? '正解' : '不正解'}">${r.correct ? '✓' : '✗'}</span>
               <span class="rl-no">${ri + 1}</span>
               <span class="rl-main"><span class="rl-prompt">${UI.esc(r.prompt)}</span><span class="rl-ans">${UI.esc(r.answer)}</span></span>
+              ${flagToggle ? `<span class="rl-flag">${UI.flagBtnHtml(subject, r.key, { title: '苦手マーク' })}</span>` : ''}
             </li>`;
       const firstRows = Math.min(results.length, ROW_STEP);
       const listHtml = results.length ? `<div class="result-list-wrap">
@@ -412,6 +465,7 @@
           else more.textContent = `もっと見る（残り ${results.length - shownRows} 問）`;
         });
       }
+      if (flagToggle) UI.bindFlagToggles(host, subject);
       const rs = UI.qs('#rSetup', host); if (rs) rs.addEventListener('click', exit);
       const rh = UI.qs('#rHome', host); if (rh) rh.addEventListener('click', () => { clearKeys(); endFocus(); location.hash = '#/home'; });
       if (options.onDone) options.onDone({ correct: correctCount, total: n, wrongKeys });
@@ -428,9 +482,11 @@
     document.body.classList.add('quiz-focus');
     const subject = options.subject;
     const need = APP.passNeed(subject);
+    const flagToggle = !!options.flagToggle;
     let i = 0, shown = false, newlyMastered = 0;
     const marks = { good: 0, bad: 0 };
     const order = UI.shuffle(cards);
+    if (flagToggle) UI.bindFlagToggles(host, subject);
 
     function exit() { endFocus(); if (options.onExit) options.onExit(); }
 
@@ -467,7 +523,9 @@
             <div class="quiz-badges"><span class="quiz-count">${i + 1} / ${order.length}</span>${window.FX ? FX.toggleHtml('small') : ''}</div>
           </div>
           <div class="quiz-progress" aria-hidden="true"><i style="width:${(i / order.length) * 100}%"></i></div>
-          ${passTag}
+          ${flagToggle
+            ? `<div class="q-meta-row">${passTag}${UI.flagBtnHtml(subject, c.key, { title: '苦手マーク' })}</div>`
+            : passTag}
           <div class="flash" id="flashCard" tabindex="0" role="button" aria-label="タップで裏返す">
             ${shown ? `<div class="detail">${c.back}</div>` : `<div class="word">${c.front}</div>${c.hint ? `<div class="ipa">${c.hint}</div>` : ''}<div class="hint">タップで答えと解説を表示</div>`}
           </div>

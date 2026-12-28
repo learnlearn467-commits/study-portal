@@ -83,7 +83,8 @@
     listRange: 'all',
     quizMode: 'quiz-en-ja', // quiz-en-ja | quiz-ja-en | quiz-blank
     quizCount: 10,
-    filter: 'all',         // all | todo(未達成=一度もクイズしていない) | wrong(間違えたやつ) | learning(習得中1〜2/3)
+    filter: 'all',         // all | todo(未達成=一度もクイズしていない) | wrong(間違えたやつ) | learning(習得中1〜2/3) | flag(★ 苦手)
+    listFlagOnly: false,   // 一覧：★ 苦手だけに絞る
     search: '',
     guideTarget: ''         // 例: 'prep-in'
   };
@@ -505,8 +506,8 @@
         </div>
         <div class="setup-block">
           <div class="setup-label">🎯 出題対象</div>
-          <div class="chips" id="idiomFilterChips">${UI.filterChipsHtml('idioms', state.filter, 'qfilter', counts)}</div>
-          <div class="fl-hint">${UI.filterHintHtml('idioms')}</div>
+          <div class="chips" id="idiomFilterChips">${UI.filterChipsHtml('idioms', state.filter, 'qfilter', counts, { flag: true })}</div>
+          <div class="fl-hint">${UI.filterHintHtml('idioms', { flag: true })}</div>
         </div>
         <div class="setup-block">
           <div class="setup-label">✍️ 出題形式</div>
@@ -538,7 +539,7 @@
       const list = quizPool();
       if (!list.length) { UI.toast('この条件に問題がありません'); return; }
       main.classList.add('in-quiz'); setup.classList.add('hidden'); try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
-      UI.runQuiz(stage, { subject: 'idioms', title: '厳選イディオム500 クイズ', questions: makeQuestions(list), onExit: () => { main.classList.remove('in-quiz'); stage.innerHTML = ''; renderQuizTab(host, main); } });
+      UI.runQuiz(stage, { subject: 'idioms', title: '厳選イディオム500 クイズ', questions: makeQuestions(list), flagToggle: true, onExit: () => { main.classList.remove('in-quiz'); stage.innerHTML = ''; renderQuizTab(host, main); } });
     });
   }
 
@@ -569,7 +570,7 @@
         back: `<div class="answer">${esc(it.ja)}</div>${it.eq ? `<div class="small muted">${esc(it.eq)}</div>` : ''}${it.note ? `<div class="small muted" style="margin-top:var(--sp-2)">${esc(it.note)}</div>` : ''}${guideHint(it.en) ? `<div style="margin-top:var(--sp-3)">${guideHint(it.en)}</div>` : ''}<div class="small muted" style="margin-top:8px">${label(it)} ・ ${esc(it.en)}</div>`
       }));
       main.classList.add('in-quiz'); setup.classList.add('hidden'); try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
-      UI.runDeck(stage, { subject: 'idioms', title: '厳選イディオム カード', cards, onExit: () => { main.classList.remove('in-quiz'); stage.innerHTML = ''; renderCardTab(host, main); } });
+      UI.runDeck(stage, { subject: 'idioms', title: '厳選イディオム カード', cards, flagToggle: true, onExit: () => { main.classList.remove('in-quiz'); stage.innerHTML = ''; renderCardTab(host, main); } });
     });
   }
 
@@ -577,8 +578,7 @@
      一覧・検索タブ
      ============================================================ */
   function starButton(x) {
-    const on = !!(APP.state().flag.idioms && APP.state().flag.idioms[String(x.id)]);
-    return `<button class="star ${on ? 'on' : ''}" data-star="${esc(String(x.id))}" type="button" title="苦手マーク">${on ? '★ 苦手' : '☆ 苦手'}</button>`;
+    return UI.flagBtnHtml('idioms', String(x.id), { title: '苦手マーク' });
   }
 
   function passBadgeHtml(x) {
@@ -590,6 +590,7 @@
 
   function listFiltered() {
     let list = listPool();
+    if (state.listFlagOnly) list = list.filter(x => UI.isFlagged('idioms', String(x.id)));
     const q = state.search.trim();
     if (q) {
       const ql = q.toLowerCase();
@@ -600,6 +601,7 @@
 
   function renderList(host, main) {
     const lRanges = [['all', `すべて（${EVERY.length}）`], ...rangeDefs().slice(1)];
+    const flagCount = listPool().filter(x => UI.isFlagged('idioms', String(x.id))).length;
     // 検索<input>は静的部分に1回だけ描き、結果リスト(#idiomList)だけを差し替える
     host.innerHTML = `
       <div class="bb-plus-bar">
@@ -607,7 +609,7 @@
         <span>＋α マイ熟語 <b>${CUSTOM.length}</b> 件 ・ 追加した熟語はここで検索・編集・削除できるよ</span>
       </div>
       <div class="lecture-block">
-        <div class="chips mb12">${lRanges.map(([k, l]) => `<button class="chip ${state.listRange === k ? 'active' : ''}" type="button" data-lrange="${k}">${l}</button>`).join('')}</div>
+        <div class="chips mb12">${lRanges.map(([k, l]) => `<button class="chip ${state.listRange === k ? 'active' : ''}" type="button" data-lrange="${k}">${l}</button>`).join('')}<button class="chip fl-chip ${state.listFlagOnly ? 'active' : ''}" type="button" data-lflag="1" aria-pressed="${state.listFlagOnly}">★ 苦手 <b class="fl-n">(${flagCount})</b></button></div>
         <input type="search" id="idiomSearch" placeholder="英語・日本語で検索（例：granted、腹を立てる）" value="${esc(state.search)}" aria-label="イディオムを検索" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <div class="small muted mt8" id="idiomCount"></div>
         <div class="list mt12" id="idiomList"></div>
@@ -638,10 +640,15 @@
         UI.toast('「' + x.en + '」を削除しました');
         render(main);
       }));
-      UI.qsa('[data-star]', listEl).forEach(btn => btn.addEventListener('click', () => {
-        const on = APP.toggleFlag('idioms', btn.dataset.star);
-        btn.classList.toggle('on', on); btn.textContent = on ? '★ 苦手' : '☆ 苦手';
-      }));
+      UI.bindFlagToggles(listEl, 'idioms');
+      if (!listEl._flagCountHooked) {
+        listEl._flagCountHooked = true;
+        listEl.addEventListener('flagtoggle', () => {
+          const fb = host.querySelector('[data-lflag] b');
+          if (fb) fb.textContent = '(' + listPool().filter(x => UI.isFlagged('idioms', String(x.id))).length + ')';
+          if (state.listFlagOnly) paintList();
+        });
+      }
       UI.qsa('[data-openprep]', listEl).forEach(btn => btn.addEventListener('click', () => {
         state.tab = 'guide'; state.guideTarget = 'prep-' + btn.dataset.openprep; render(main);
       }));
@@ -654,6 +661,7 @@
     UI.bindSearchInput(UI.qs('#idiomSearch', host), (v) => { state.search = v; paintList(); });
     UI.qs('#idiomAddCustomList', host).addEventListener('click', () => openCustomModal(main));
     UI.qsa('[data-lrange]', host).forEach(b => b.addEventListener('click', () => { state.listRange = b.dataset.lrange; renderList(host, main); }));
+    host.querySelectorAll('[data-lflag]').forEach(b => b.addEventListener('click', () => { state.listFlagOnly = !state.listFlagOnly; renderList(host, main); }));
   }
 
   /* ============================================================
