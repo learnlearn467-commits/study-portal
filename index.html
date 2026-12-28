@@ -11,22 +11,27 @@
 <div class="scroll-progress-bar" aria-hidden="true"></div>
 <a class="skip-link" href="#main">本文へスキップ</a>
 
-<header class="topbar">
+<header class="topbar" id="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="#/home" aria-label="ホームへ">
-      <span class="brand-mark" aria-hidden="true">S</span>
-      <span class="brand-text">
-        <strong>Study Portal</strong>
-        <small>涼太の学習ポータル</small>
-      </span>
-    </a>
-    <div class="topbar-actions">
-      <button class="icon-btn" id="logoutBtn" type="button" data-logout aria-label="ログアウト（合い言葉・ニックネーム変更）" title="ログアウト（合い言葉・ニックネーム変更）" hidden>🚪</button>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="テーマ切替" title="テーマ切替">◐</button>
-      <a class="icon-btn" href="#/data" aria-label="学習データ・設定" title="学習データ・設定">⚙</a>
+    <div class="tb-left">
+      <a class="tb-home" id="tbHome" href="#/home" aria-label="ホームへ"><span class="tb-logo" aria-hidden="true">S</span><span class="tb-home-tx">Study Portal</span></a>
+      <button class="tb-subj" id="tbSubjBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="tbMenu" aria-label="教科を切替">
+        <span class="tb-subj-ic" id="tbSubjIcon" aria-hidden="true">🏠</span>
+        <span class="tb-subj-name" id="tbSubjName">ホーム</span>
+        <span class="tb-caret" aria-hidden="true">⌄</span>
+      </button>
+      <div class="tb-menu" id="tbMenu" role="menu" aria-label="教科メニュー" hidden></div>
+    </div>
+    <div class="tb-right">
+      <span class="tb-pill tb-today" id="tbToday" title="今日の解答数">今日 <b>0</b>問</span>
+      <span class="tb-pill tb-streak" id="tbStreak" title="連続学習日数">🔥 <b>0</b>日</span>
+      <a class="tb-ic" href="#/ranking" aria-label="ランキング・みんな" title="ランキング">🏆</a>
+      <span class="tb-ic tb-user" id="tbUser" title="ニックネーム"><span aria-hidden="true">👤</span><span class="tb-user-name"></span></span>
+      <button class="tb-ic" id="themeBtn" type="button" aria-label="テーマ切替" title="テーマ切替">◐</button>
+      <a class="tb-ic tb-gear" href="#/data" aria-label="学習データ・設定" title="学習データ・設定">⚙</a>
+      <button class="tb-ic" id="logoutBtn" type="button" data-logout aria-label="ログアウト（合い言葉・ニックネーム変更）" title="ログアウト" hidden>🚪</button>
     </div>
   </div>
-  <nav class="tabbar" id="tabbar" aria-label="セクション"></nav>
 </header>
 
 <main id="main" class="main" tabindex="-1"></main>

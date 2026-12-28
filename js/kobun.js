@@ -63,9 +63,10 @@
     bGenre: 'all',
     /* クイズ */
     quizType: 'word',          // word | joshiki | bungaku
-    wordCh: 'all', wordLevel: 'all', wordDir: 'w2m', wordReview: false,
-    jSec: 'all', jDir: 'all', jReview: false,
-    bMode: 'author', bQuizGenre: 'all', bReview: false,
+    wordCh: 'all', wordLevel: 'all', wordDir: 'w2m',
+    jSec: 'all', jDir: 'all',
+    bMode: 'author', bQuizGenre: 'all',
+    quizFilter: 'all',          // all | todo(未達成) | wrong(間違えたやつ)
     quizCount: 10,
     reviewAuto: false,
     /* カード */
@@ -251,7 +252,7 @@
     }));
     const tq = UI.qs('#kWToQuiz', body);
     if (tq) tq.addEventListener('click', () => {
-      state.quizType = 'word'; state.wordCh = state.wChapter; state.wordLevel = state.wLevel; state.wordReview = false;
+      state.quizType = 'word'; state.wordCh = state.wChapter; state.wordLevel = state.wLevel;
       state.tab = 'quiz'; render(main);
     });
     bindStars(body);
@@ -444,7 +445,7 @@
     }));
     const tq = UI.qs('#kJToQuiz', body);
     if (tq) tq.addEventListener('click', () => {
-      state.quizType = 'joshiki'; state.jSec = state.jSection; state.jReview = false;
+      state.quizType = 'joshiki'; state.jSec = state.jSection;
       state.tab = 'quiz'; render(main);
     });
     bindStars(body);
@@ -543,7 +544,7 @@
       if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
     }));
     const tq = UI.qs('#kBToQuiz', body);
-    if (tq) tq.addEventListener('click', () => { state.quizType = 'bungaku'; state.bQuizGenre = state.bGenre; state.bReview = false; state.tab = 'quiz'; render(main); });
+    if (tq) tq.addEventListener('click', () => { state.quizType = 'bungaku'; state.bQuizGenre = state.bGenre; state.tab = 'quiz'; render(main); });
     bindStars(body);
   }
 
@@ -631,7 +632,7 @@
     };
   }
 
-  function wordQuizPool() {
+  function wordBasePool() {
     let list = W;
     if (state.wordCh !== 'all') list = list.filter(w => String(w.chapter) === state.wordCh);
     if (state.wordLevel !== 'all') list = list.filter(w => w.level === state.wordLevel);
@@ -640,30 +641,36 @@
       W.forEach(w => { const m = meanText(w); cnt[m] = (cnt[m] || 0) + 1; });
       list = list.filter(w => cnt[meanText(w)] === 1);
     }
-    if (state.wordReview) { const ks = wrongKeys(); list = list.filter(w => ks.has('w-' + w.id)); }
     return list;
   }
-  function joshikiQuizPool() {
+  function joshikiBasePool() {
     let list = PAIRS.filter(p => state.jDir === 'all' || p.type === state.jDir);
     if (state.jSec !== 'all') list = list.filter(p => p.section === state.jSec);
-    if (state.jReview) { const ks = wrongKeys(); list = list.filter(p => ks.has('j-' + p.id)); }
     return list;
   }
-  function bungakuQuizPool() {
+  function bungakuBasePool() {
     let list = B;
     if (state.bQuizGenre !== 'all') list = list.filter(b => b.genre === state.bQuizGenre);
-    if (state.bReview) { const ks = wrongKeys(); list = list.filter(b => ks.has('b-' + b.id)); }
     return list;
   }
-
+  function quizBasePool() {
+    if (state.quizType === 'joshiki') return joshikiBasePool();
+    if (state.quizType === 'bungaku') return bungakuBasePool();
+    return wordBasePool();
+  }
+  function quizBaseKey(x) {
+    if (state.quizType === 'joshiki') return 'j-' + x.id;
+    if (state.quizType === 'bungaku') return 'b-' + x.id;
+    return 'w-' + x.id;
+  }
   function quizPool() {
-    if (state.quizType === 'joshiki') return joshikiQuizPool();
-    if (state.quizType === 'bungaku') return bungakuQuizPool();
-    return wordQuizPool();
+    const base = quizBasePool();
+    if (state.quizFilter && state.quizFilter !== 'all') return base.filter(x => UI.filterMatch('kobun', quizBaseKey(x), state.quizFilter));
+    return base;
   }
   function buildQuestions() {
     const list = quizPool();
-    const picked = UI.sample(list, Math.min(list.length, state.quizCount));
+    const picked = UI.sample(list, UI.resolveCount(list.length, state.quizCount));
     if (state.quizType === 'joshiki') return picked.map(p => joshikiQuestion(p));
     if (state.quizType === 'bungaku') return picked.map(b => bungakuQuestion(b, state.bMode));
     return picked.map(w => wordQuestion(w, state.wordDir));
@@ -676,7 +683,7 @@
       else if (k.startsWith('j-')) { const p = PAIR_BY_ID[Number(k.slice(2))]; if (p) out.push(joshikiQuestion(p)); }
       else if (k.startsWith('b-')) { const b = B.find(x => 'b-' + x.id === Number(k.slice(2))); if (b) out.push(bungakuQuestion(b, 'author')); }
     });
-    return UI.sample(out, Math.min(out.length, state.quizCount));
+    return UI.sample(out, UI.resolveCount(out.length, state.quizCount));
   }
 
   function quizTitle() {
@@ -695,7 +702,7 @@
     UI.runQuiz(stage, {
       subject: 'kobun', title,
       questions,
-      onExit: () => { main.classList.remove('in-quiz'); setup.classList.remove('hidden'); stage.innerHTML = ''; }
+      onExit: () => { main.classList.remove('in-quiz'); stage.innerHTML = ''; renderQuizTab(host, main); }
     });
   }
 
@@ -718,8 +725,7 @@
         </div>
         <div class="setup-block">
           <div class="setup-label">✍️ 出題形式</div>
-          <div class="chips">${chipsHtml([['w2m', '単語 → 意味'], ['m2w', '意味 → 単語']], state.wordDir, 'data-wdir')}
-            <button class="chip ${state.wordReview ? 'active' : ''}" type="button" data-wrev>★ 苦手のみ</button></div>
+          <div class="chips">${chipsHtml([['w2m', '単語 → 意味'], ['m2w', '意味 → 単語']], state.wordDir, 'data-wdir')}</div>
         </div>`;
     } else if (state.quizType === 'joshiki') {
       opts = `
@@ -729,8 +735,7 @@
         </div>
         <div class="setup-block">
           <div class="setup-label">✍️ 出題形式</div>
-          <div class="chips">${chipsHtml([['all', '両方ミックス'], ['term_to_meaning', '用語 → 説明'], ['meaning_to_term', '説明 → 用語']], state.jDir, 'data-jdir')}
-            <button class="chip ${state.jReview ? 'active' : ''}" type="button" data-jrev>★ 苦手のみ</button></div>
+          <div class="chips">${chipsHtml([['all', '両方ミックス'], ['term_to_meaning', '用語 → 説明'], ['meaning_to_term', '説明 → 用語']], state.jDir, 'data-jdir')}</div>
         </div>`;
     } else {
       opts = `
@@ -741,15 +746,13 @@
         <div class="setup-block">
           <div class="setup-label">🏷 ジャンルでしぼる</div>
           <label class="field"><select id="kQuizGenre">${[['all', `すべてのジャンル（${B.length}作品）`], ...GENRES.map(g => [g, `${g}（${B.filter(b => b.genre === g).length}）`])].map(([v, l]) => `<option value="${esc(v)}" ${state.bQuizGenre === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-        </div>
-        <div class="setup-block">
-          <div class="setup-label">⭐ 復習</div>
-          <div class="chips"><button class="chip ${state.bReview ? 'active' : ''}" type="button" data-brev>★ 苦手のみ</button></div>
         </div>`;
     }
 
+    const base = quizBasePool();
+    const counts = UI.filterCounts('kobun', base.map(quizBaseKey));
     const pool = quizPool();
-    const n = Math.min(pool.length, state.quizCount);
+    const n = UI.resolveCount(pool.length, state.quizCount);
     host.innerHTML = `<div class="quiz-setup">
       <div class="lecture-block">
         <div class="setup-block">
@@ -757,14 +760,20 @@
           <div class="chips">${chipsHtml(typeDefs, state.quizType, 'data-kqtype')}</div>
         </div>
         ${opts}
+        <div class="setup-block">
+          <div class="setup-label">🎯 出題対象</div>
+          <div class="chips" id="kFilterChips">${UI.filterChipsHtml('kobun', state.quizFilter, 'qfilter', counts)}</div>
+          <div class="fl-hint">「未達成」はまだ1回も正解していない項目。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。</div>
+        </div>
         <div class="setup-block" style="margin-bottom:0">
           <div class="setup-label">🔢 問題数</div>
-          <div class="chips">${[5, 10, 20].map(v => `<button class="chip ${state.quizCount === v ? 'active' : ''}" type="button" data-kcount="${v}">${v}問</button>`).join('')}</div>
+          <div class="chips" id="kCountChips">${UI.countChipsHtml(state.quizCount, 'qcount', [5, 10, 20])}</div>
         </div>
         <div class="setup-summary">
           <div class="ss-text">対象 <b>${pool.length}</b> 問 ・ 出題 <b>${n}</b> 問</div>
-          <div class="btn-row"><button class="btn primary big" id="kStart" type="button">クイズ開始 →</button></div>
+          <div class="btn-row"><button class="btn primary big" id="kStart" type="button" ${pool.length ? '' : 'disabled'}>クイズ開始 →</button></div>
         </div>
+        ${UI.filterEmptyNote(pool.length)}
       </div>
     </div><div id="kStage"></div>`;
 
@@ -773,14 +782,12 @@
     UI.qsa('[data-wchq]', host).forEach(b => b.addEventListener('click', () => { state.wordCh = b.dataset.wchq; redraw(); }));
     UI.qsa('[data-wlvq]', host).forEach(b => b.addEventListener('click', () => { state.wordLevel = b.dataset.wlvq; redraw(); }));
     UI.qsa('[data-wdir]', host).forEach(b => b.addEventListener('click', () => { state.wordDir = b.dataset.wdir; redraw(); }));
-    const wrev = UI.qs('[data-wrev]', host); if (wrev) wrev.addEventListener('click', () => { state.wordReview = !state.wordReview; redraw(); });
     UI.qsa('[data-jsecq]', host).forEach(b => b.addEventListener('click', () => { state.jSec = b.dataset.jsecq; redraw(); }));
     UI.qsa('[data-jdir]', host).forEach(b => b.addEventListener('click', () => { state.jDir = b.dataset.jdir; redraw(); }));
-    const jrev = UI.qs('[data-jrev]', host); if (jrev) jrev.addEventListener('click', () => { state.jReview = !state.jReview; redraw(); });
     UI.qsa('[data-bmode]', host).forEach(b => b.addEventListener('click', () => { state.bMode = b.dataset.bmode; redraw(); }));
     const bsel = UI.qs('#kQuizGenre', host); if (bsel) bsel.addEventListener('change', () => { state.bQuizGenre = bsel.value; redraw(); });
-    const brev = UI.qs('[data-brev]', host); if (brev) brev.addEventListener('click', () => { state.bReview = !state.bReview; redraw(); });
-    UI.qsa('[data-kcount]', host).forEach(b => b.addEventListener('click', () => { state.quizCount = Number(b.dataset.kcount); redraw(); }));
+    UI.qsa('[data-qfilter]', host).forEach(b => b.addEventListener('click', () => { state.quizFilter = b.dataset.qfilter; redraw(); }));
+    UI.qsa('[data-qcount]', host).forEach(b => b.addEventListener('click', () => { state.quizCount = b.dataset.qcount === 'all' ? 'all' : Number(b.dataset.qcount); redraw(); }));
     UI.qs('#kStart', host).addEventListener('click', () => {
       const qs = buildQuestions();
       if (!qs.length) { UI.toast('この条件に問題がありません'); return; }

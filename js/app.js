@@ -14,17 +14,60 @@
     return { path: '/' + parts.join('/'), parts, query };
   }
 
-  function renderTabbar(activePath) {
-    const tb = document.getElementById('tabbar');
-    const items = [
-      { id: 'home', label: 'ホーム', icon: '🏠', route: '#/home' },
-      ...APP.SUBJECTS.map(s => ({ id: s.id, label: s.short || s.name, icon: s.icon, route: s.route, soon: s.status !== 'active' })),
-      { id: 'checklist', label: 'チェックリスト', icon: '✅', route: '#/checklist' },
-      { id: 'data', label: 'データ', icon: '⚙', route: '#/data' }
-    ];
-    tb.innerHTML = items.map(it => `<a class="tab ${it.id === activePath ? 'active' : ''} ${it.soon ? 'soon' : ''}" href="${it.route}">${it.icon ? `<span aria-hidden="true">${it.icon}</span>` : ''}${UI.esc(it.label)}${it.soon ? '<span class="dot" aria-hidden="true">●</span>' : ''}</a>`).join('');
-    const act = tb.querySelector('.tab.active');
-    if (act && act.scrollIntoView) { try { act.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { } }
+  /* ポルンガ風・ダークネイビー1行トップバー：←ホーム / 教科切替ドロップダウン / 今日・連続・🏆・ユーザー・テーマ・設定・ログアウト */
+  function renderTopbar(activePath) {
+    const home = document.getElementById('tbHome');
+    if (home) {
+      home.innerHTML = activePath === 'home'
+        ? '<span class="tb-logo" aria-hidden="true">S</span><span class="tb-home-tx">Study Portal</span>'
+        : '<span aria-hidden="true">←</span><span class="tb-home-tx">ホーム</span>';
+    }
+    const subj = APP.getSubject(activePath);
+    const fixed = { home: ['🏠', 'ホーム', 'ホーム'], ranking: ['🏆', 'ランキング・みんな', 'ランキング'], checklist: ['✅', 'チェックリスト', 'リスト'], data: ['⚙', '学習データ・設定', '設定'] }[activePath];
+    const ic = document.getElementById('tbSubjIcon'), nm = document.getElementById('tbSubjName');
+    if (ic) ic.textContent = subj ? (subj.icon || '📚') : (fixed ? fixed[0] : '🏠');
+    if (nm) {
+      const longN = subj ? subj.name : (fixed ? fixed[1] : 'ホーム');
+      const shortN = subj ? (subj.short || subj.name) : (fixed ? fixed[2] : 'ホーム');
+      nm.innerHTML = `<span class="tb-subj-long">${UI.esc(longN)}</span><span class="tb-subj-short">${UI.esc(shortN)}</span>`;
+    }
+    const btn = document.getElementById('tbSubjBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    const menu = document.getElementById('tbMenu');
+    if (menu) {
+      const items = [
+        { id: 'home', icon: '🏠', label: 'ホーム', route: '#/home' },
+        ...APP.SUBJECTS.map(s => ({ id: s.id, icon: s.icon, label: s.name, short: s.short, route: s.route, soon: s.status !== 'active' })),
+        { sep: true },
+        { id: 'checklist', icon: '✅', label: 'チェックリスト', route: '#/checklist' },
+        { id: 'ranking', icon: '🏆', label: 'ランキング', route: '#/ranking' },
+        { id: 'data', icon: '⚙', label: 'データ・設定', route: '#/data' }
+      ];
+      menu.innerHTML = items.map(it => it.sep
+        ? '<div class="tb-menu-sep" role="separator"></div>'
+        : `<a class="tb-menu-item ${it.id === activePath ? 'on' : ''} ${it.soon ? 'soon' : ''}" role="menuitem" href="${it.route}"><span class="tb-mi-ic" aria-hidden="true">${it.icon || '📚'}</span><span class="tb-menu-lb">${UI.esc(it.label)}</span>${it.soon ? '<span class="tb-menu-soon">準備中</span>' : ''}</a>`).join('');
+      menu.hidden = true;
+    }
+    const tEl = document.getElementById('tbToday');
+    if (tEl) tEl.innerHTML = `今日 <b>${APP.todayAnswered()}</b>問`;
+    const sEl = document.getElementById('tbStreak');
+    if (sEl) {
+      const st = APP.state().streak || {};
+      const today = APP.todayStr(), yest = APP.todayStr(new Date(Date.now() - 86400000));
+      const alive = st.last === today || st.last === yest;
+      sEl.innerHTML = `🔥 <b>${alive ? (st.count || 0) : 0}</b>日`;
+    }
+    const uEl = document.getElementById('tbUser');
+    if (uEl) {
+      let nick = '';
+      try {
+        const a = (window.PortalAuth && PortalAuth.get) ? PortalAuth.get() : null;
+        const r = (window.RankingUI && RankingUI.state) ? (RankingUI.state() || {}) : {};
+        nick = (a && a.nickname) || r.nickname || '';
+      } catch (e) { }
+      uEl.innerHTML = `<span aria-hidden="true">${nick ? '🙂' : '👤'}</span><span class="tb-user-name">${UI.esc(nick || 'ゲスト')}</span>`;
+      uEl.title = nick || 'ゲスト';
+    }
   }
 
   function renderSoon(main, id) {
@@ -55,21 +98,21 @@
     document.body.classList.remove('bb-route');
     main.classList.remove('in-quiz');
     try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
-    if (seg === 'home' || seg === '') { renderTabbar('home'); renderDashboard(main); active = 'home'; }
-    else if (seg === 'idioms') { renderTabbar('idioms'); renderIdioms(main, query); }
-    else if (seg === 'grammar') { renderTabbar('grammar'); renderGrammar(main, query); }
-    else if (seg === 'bonbon') { renderTabbar('bonbon'); renderBonbon(main, Object.assign({}, query, { __route: 1 })); }
-    else if (seg === 'leap') { renderTabbar('bonbon'); renderBonbon(main, Object.assign({}, query, { __route: 1 })); active = 'bonbon'; }
-    else if (seg === 'syntax') { renderTabbar('syntax'); renderSyntax(main, query); }
-    else if (seg === 'kobun') { renderTabbar('kobun'); renderKobun(main, query); }
-    else if (seg === 'world') { renderTabbar('world'); renderWorld(main, query); }
-    else if (seg === 'physics') { renderTabbar('physics'); renderPhysics(main, query); }
-    else if (seg === 'civics') { renderTabbar('civics'); renderCivics(main, query); }
-    else if (seg === 'checklist') { renderTabbar('checklist'); renderChecklist(main); }
-    else if (seg === 'ranking') { renderTabbar('home'); if (typeof renderRanking === 'function') renderRanking(main, query); active = 'ranking'; }
-    else if (seg === 'data') { renderTabbar('data'); renderData(main); }
-    else if (seg === 'soon') { const id = parts[1] || ''; renderTabbar(id); renderSoon(main, id); }
-    else { renderTabbar('home'); renderDashboard(main); active = 'home'; }
+    if (seg === 'home' || seg === '') { renderTopbar('home'); renderDashboard(main); active = 'home'; }
+    else if (seg === 'idioms') { renderTopbar('idioms'); renderIdioms(main, query); }
+    else if (seg === 'grammar') { renderTopbar('grammar'); renderGrammar(main, query); }
+    else if (seg === 'bonbon') { renderTopbar('bonbon'); renderBonbon(main, Object.assign({}, query, { __route: 1 })); }
+    else if (seg === 'leap') { renderTopbar('bonbon'); renderBonbon(main, Object.assign({}, query, { __route: 1 })); active = 'bonbon'; }
+    else if (seg === 'syntax') { renderTopbar('syntax'); renderSyntax(main, query); }
+    else if (seg === 'kobun') { renderTopbar('kobun'); renderKobun(main, query); }
+    else if (seg === 'world') { renderTopbar('world'); renderWorld(main, query); }
+    else if (seg === 'physics') { renderTopbar('physics'); renderPhysics(main, query); }
+    else if (seg === 'civics') { renderTopbar('civics'); renderCivics(main, query); }
+    else if (seg === 'checklist') { renderTopbar('checklist'); renderChecklist(main); }
+    else if (seg === 'ranking') { renderTopbar('ranking'); if (typeof renderRanking === 'function') renderRanking(main, query); active = 'ranking'; }
+    else if (seg === 'data') { renderTopbar('data'); renderData(main); }
+    else if (seg === 'soon') { const id = parts[1] || ''; renderTopbar(id); renderSoon(main, id); }
+    else { renderTopbar('home'); renderDashboard(main); active = 'home'; }
     if (active === 'ranking') { document.title = '🏆 ランキング・みんな｜Study Portal'; }
     else {
       const sub = APP.getSubject(active);
@@ -94,6 +137,28 @@
       UI.toast('テーマ：' + ({ auto: '自動', light: 'ライト', dark: 'ダーク' })[next]);
     });
     window.addEventListener('hashchange', route);
+    // 教科切替ドロップダウン
+    const subjBtn = document.getElementById('tbSubjBtn');
+    const menu = document.getElementById('tbMenu');
+    if (subjBtn && menu) {
+      subjBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = menu.hidden;
+        menu.hidden = !open;
+        subjBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      menu.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.tb-menu-item')) { menu.hidden = true; subjBtn.setAttribute('aria-expanded', 'false'); }
+      });
+      document.addEventListener('click', (e) => {
+        if (menu.hidden) return;
+        if (e.target && e.target.closest && (e.target.closest('#tbMenu') || e.target.closest('#tbSubjBtn'))) return;
+        menu.hidden = true; subjBtn.setAttribute('aria-expanded', 'false');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.hidden) { menu.hidden = true; subjBtn.setAttribute('aria-expanded', 'false'); subjBtn.focus(); }
+      });
+    }
     if (!location.hash) location.hash = '#/home';
     route();
   }

@@ -16,6 +16,7 @@
     quizCh: 'all',
     quizMode: 'quiz-blank',
     quizCount: 10,
+    filter: 'all',         // all | todo(未達成) | wrong(間違えたやつ)
     refCh: 'all',
     refQ: ''
   };
@@ -78,20 +79,33 @@
     return r ? `マジ講義 第${r.ch}章「${UI.esc(r.title)}」` : '';
   }
 
+  function judgeKey(j) { return 'judge-' + j.ch + '-' + JUDGE.indexOf(j); }
+  function judgeBase() { return state.quizCh === 'all' ? JUDGE.slice() : JUDGE.filter(j => j.ch === Number(state.quizCh)); }
+  function judgePool() {
+    let list = judgeBase();
+    if (state.filter && state.filter !== 'all') list = list.filter(j => UI.filterMatch('grammar', judgeKey(j), state.filter));
+    return list;
+  }
+  function filteredExPool() {
+    const base = exPool();
+    if (state.filter && state.filter !== 'all') return base.filter(e => UI.filterMatch('grammar', e.id, state.filter));
+    return base;
+  }
+
   function buildQuestions(list) {
-    const pool = list || exPool();
-    const n = Math.min(pool.length, state.quizCount);
-    const items = UI.sample(pool, n);
     if (state.quizMode === 'judge') {
-      const poolJ = state.quizCh === 'all' ? JUDGE : JUDGE.filter(j => j.ch === Number(state.quizCh));
-      return UI.sample(poolJ, Math.min(poolJ.length, state.quizCount)).map((j, i) => ({
-        key: 'judge-' + j.ch + '-' + JUDGE.indexOf(j),
+      const poolJ = list ? judgeBase() : judgePool();
+      return UI.sample(poolJ, UI.resolveCount(poolJ.length, state.quizCount)).map((j) => ({
+        key: judgeKey(j),
         prompt: UI.esc(j.en),
         sub: `第${j.ch}章 ${UI.esc(chTitle(j.ch))} — この英文は正しい？（○ / ×）`,
         choices: ['○ 正しい', '× 誤り'], answer: j.ok ? 0 : 1,
         explain: UI.esc(j.explain)
       }));
     }
+    const pool = list || filteredExPool();
+    const n = UI.resolveCount(pool.length, state.quizCount);
+    const items = UI.sample(pool, n);
     const out = [];
     for (const e of items) {
       if (state.quizMode === 'quiz-ja') {
@@ -374,11 +388,12 @@
      クイズタブ（設定画面 → 1問1画面フォーカスへ分離）
      ============================================================ */
   function setupHtml() {
-    const cnt = exPool().length;
     const chs = [['all', `すべて（${EX.length}）`], ...CH.map(c => [String(c.id), `第${c.id}章 ${c.title}（${EX.filter(e => e.ch === c.id).length}）`])];
     const modes = [['quiz-blank', '空所補充（4択）'], ['quiz-key', '語句選択（和訳ヒント）'], ['quiz-ja', '4択（英→日）'], ['judge', '正誤（○×）']];
-    const counts = [5, 10, 20];
-    const poolMax = state.quizMode === 'judge' ? (state.quizCh === 'all' ? JUDGE.length : JUDGE.filter(j => j.ch === Number(state.quizCh)).length) : cnt;
+    const srcKeys = state.quizMode === 'judge' ? judgeBase().map(judgeKey) : exPool().map(e => String(e.id));
+    const counts = UI.filterCounts('grammar', srcKeys);
+    const poolN = srcKeys.filter(k => UI.filterMatch('grammar', k, state.filter)).length;
+    const cnt = UI.resolveCount(poolN, state.quizCount);
     return `<div class="quiz-setup">
       <div class="lecture-block">
         <div class="setup-block">
@@ -386,20 +401,26 @@
           <div class="chips" id="gChChips">${chs.map(([k, l]) => `<button class="chip ${state.quizCh === k ? 'active' : ''}" data-ch="${k}" type="button">${UI.esc(l)}</button>`).join('')}</div>
         </div>
         <div class="setup-block">
+          <div class="setup-label">🎯 出題対象</div>
+          <div class="chips" id="gFilterChips">${UI.filterChipsHtml('grammar', state.filter, 'qfilter', counts)}</div>
+          <div class="fl-hint">「未達成」はまだ1回も正解していない項目。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。</div>
+        </div>
+        <div class="setup-block">
           <div class="setup-label">✍️ 出題形式</div>
           <div class="chips" id="gModeChips">${modes.map(([k, l]) => `<button class="chip ${state.quizMode === k ? 'active' : ''}" data-qmode="${k}" type="button">${l}</button>`).join('')}</div>
         </div>
         <div class="setup-block" style="margin-bottom:0">
           <div class="setup-label">🔢 問題数</div>
-          <div class="chips" id="gCountChips">${counts.map(n => `<button class="chip ${state.quizCount === n ? 'active' : ''}" data-count="${n}" type="button">${n}問</button>`).join('')}</div>
+          <div class="chips" id="gCountChips">${UI.countChipsHtml(state.quizCount, 'qcount', [5, 10, 20])}</div>
         </div>
         <div class="setup-summary">
-          <div class="ss-text">対象 <b>${poolMax}</b> ${state.quizMode === 'judge' ? '問（正誤バンク）' : '例文'} ・ 出題 <b>${Math.min(poolMax, state.quizCount)}</b> 問（毎回ランダム）</div>
+          <div class="ss-text">対象 <b>${poolN}</b> ${state.quizMode === 'judge' ? '問（正誤バンク）' : '例文'} ・ 出題 <b>${cnt}</b> 問（毎回ランダム）</div>
           <div class="btn-row">
             <button class="btn big" id="gRefBtn" type="button">📖 この章のマジ講義</button>
-            <button class="btn primary big" id="gStart" type="button">クイズ開始 →</button>
+            <button class="btn primary big" id="gStart" type="button" ${poolN ? '' : 'disabled'}>クイズ開始 →</button>
           </div>
         </div>
+        ${UI.filterEmptyNote(poolN)}
       </div>
     </div>`;
   }
@@ -410,8 +431,9 @@
     const stage = UI.qs('#gStage', host);
     const bind = () => {
       host.querySelectorAll('#gChChips .chip').forEach(c => c.addEventListener('click', () => { state.quizCh = c.dataset.ch; renderQuizTab(host, main); }));
+      host.querySelectorAll('#gFilterChips .chip').forEach(c => c.addEventListener('click', () => { state.filter = c.dataset.qfilter; renderQuizTab(host, main); }));
       host.querySelectorAll('#gModeChips .chip').forEach(c => c.addEventListener('click', () => { state.quizMode = c.dataset.qmode; renderQuizTab(host, main); }));
-      host.querySelectorAll('#gCountChips .chip').forEach(c => c.addEventListener('click', () => { state.quizCount = Number(c.dataset.count); renderQuizTab(host, main); }));
+      host.querySelectorAll('#gCountChips .chip').forEach(c => c.addEventListener('click', () => { state.quizCount = c.dataset.qcount === 'all' ? 'all' : Number(c.dataset.qcount); renderQuizTab(host, main); }));
       UI.qs('#gStart', host).addEventListener('click', start);
       UI.qs('#gRefBtn', host).addEventListener('click', () => { if (state.quizCh !== 'all') state.guideCh = state.quizCh; state.tab = 'guide'; render(main); });
     };
@@ -422,12 +444,12 @@
     };
     const leaveFocus = () => {
       main.classList.remove('in-quiz');
-      if (setup) setup.classList.remove('hidden');
       stage.innerHTML = '';
+      renderQuizTab(host, main);
     };
     function start() {
       const qs = buildQuestions();
-      if (!qs.length) { UI.toast('この条件では出題できません。別の形式を選んでください'); return; }
+      if (!qs.length) { UI.toast('この条件では出題できません。別の形式・フィルタを選んでください'); return; }
       enterFocus();
       UI.runQuiz(stage, { subject: 'grammar', title: `英文法クイズ ・ 第${state.quizCh === 'all' ? 'すべて' : state.quizCh + '章'}`, questions: qs, onExit: leaveFocus });
     }

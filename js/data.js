@@ -122,7 +122,16 @@
       main.querySelectorAll('#themeSeg button').forEach(x => x.classList.toggle('active', x === b));
     }));
     UI.qs('#btnExport', main).addEventListener('click', () => {
-      const blob = new Blob([APP.exportJSON()], { type: 'application/json' });
+      let payload = APP.exportJSON();
+      try {
+        const obj = JSON.parse(payload);
+        obj.custom = {
+          bonbon: JSON.parse(localStorage.getItem('esp_bonbon_custom_v1') || '[]'),
+          idioms: JSON.parse(localStorage.getItem('esp_idioms_custom_v1') || '[]')
+        };
+        payload = JSON.stringify(obj, null, 1);
+      } catch (e) { /* カスタム取得に失敗しても通常バックアップは書き出す */ }
+      const blob = new Blob([payload], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `study-portal-backup-${APP.todayStr()}.json`;
@@ -133,7 +142,21 @@
     UI.qs('#fileImport', main).addEventListener('change', e => {
       const f = e.target.files[0]; if (!f) return;
       const rd = new FileReader();
-      rd.onload = () => { try { APP.importJSON(rd.result); UI.applyTheme(); UI.toast('インポートしました'); render(main); } catch (err) { alert('インポートに失敗しました: ' + err.message); } };
+      rd.onload = () => {
+        try {
+          const obj = JSON.parse(rd.result);
+          const custom = obj && obj.custom;
+          if (obj && obj.custom) delete obj.custom;
+          APP.importJSON(JSON.stringify(obj));
+          if (custom && typeof custom === 'object') {
+            if (Array.isArray(custom.bonbon)) localStorage.setItem('esp_bonbon_custom_v1', JSON.stringify(custom.bonbon));
+            if (Array.isArray(custom.idioms)) localStorage.setItem('esp_idioms_custom_v1', JSON.stringify(custom.idioms));
+            if (window.BONBON_PLUS) BONBON_PLUS.reload();
+            if (window.IDIOM_PLUS) IDIOM_PLUS.reload();
+          }
+          UI.applyTheme(); UI.toast('インポートしました'); render(main);
+        } catch (err) { alert('インポートに失敗しました: ' + err.message); }
+      };
       rd.readAsText(f);
     });
     UI.qs('#btnResetStats', main).addEventListener('click', () => { if (confirm('学習進捗（記録・苦手キュー・連続日数）をリセットします。よろしいですか？')) { APP.resetStats(); UI.toast('リセットしました'); render(main); } });

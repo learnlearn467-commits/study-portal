@@ -18,6 +18,80 @@
   };
   UI.sample = function (a, n) { return UI.shuffle(a).slice(0, n); };
 
+  /* ---------- 出題数・出題対象フィルタの共通ヘルパー ----------
+     - 出題数: 数値（問）または 'all'（全問）。母数より大きい数値は母数すべてを出題。
+     - フィルタ: all(すべて) / todo(未達成) / wrong(間違えたやつ) / learning(習得中：合格3回の教科のみ)
+       todo     = passCount < need（3回合格の教科は未習得＋習得中1〜2/3、それ以外はまだ1回も正解していない項目）
+       wrong    = esp_state_v1.wrong[subject] に記録がある項目（誤答・分からないで記録。正解2回で自動的に外れる）
+       learning = need > 1 で 0 < passCount < need の項目
+  */
+  UI.countLabel = function (v) { return String(v) === 'all' ? '全問' : String(v) + '問'; };
+  UI.resolveCount = function (poolLength, count) {
+    if (String(count) === 'all' || String(count) === '99') return poolLength;
+    const n = Number(count) || 0;
+    return Math.min(poolLength, n);
+  };
+  UI.countChipsHtml = function (current, attr, base) {
+    const list = [];
+    (base || [10, 20]).forEach(v => { const s = String(v); if (!list.includes(s)) list.push(s); });
+    ['50', '100', 'all'].forEach(s => { if (!list.includes(s)) list.push(s); });
+    return list.map(s => `<button type="button" class="chip ${String(current) === s ? 'active' : ''}" data-${attr}="${s}" aria-pressed="${String(current) === s}">${UI.countLabel(s)}</button>`).join('');
+  };
+  UI.filterDefs = function (subjectId) {
+    const need = APP.passNeed(subjectId);
+    const defs = [
+      { id: 'all', label: 'すべて' },
+      { id: 'todo', label: '未達成' },
+      { id: 'wrong', label: '間違えたやつ' }
+    ];
+    if (need > 1) defs.push({ id: 'learning', label: '習得中(1〜2/' + need + ')' });
+    return defs;
+  };
+  UI.filterMatch = function (subjectId, key, filterId) {
+    if (!filterId || filterId === 'all') return true;
+    const k = String(key);
+    if (filterId === 'wrong') {
+      const w = (APP.state().wrong || {})[subjectId] || {};
+      return !!w[k];
+    }
+    const need = APP.passNeed(subjectId);
+    const c = APP.passCount(subjectId, k);
+    if (filterId === 'todo') return c < need;
+    if (filterId === 'learning') return need > 1 && c > 0 && c < need;
+    return true;
+  };
+  UI.applyFilter = function (subjectId, items, keyFn, filterId) {
+    if (!filterId || filterId === 'all') return items;
+    return items.filter(it => UI.filterMatch(subjectId, keyFn ? keyFn(it) : it.key, filterId));
+  };
+  UI.filterCounts = function (subjectId, keys) {
+    const out = { all: 0, todo: 0, wrong: 0, learning: 0 };
+    const need = APP.passNeed(subjectId);
+    const w = (APP.state().wrong || {})[subjectId] || {};
+    const seen = new Set();
+    (keys || []).forEach(raw => {
+      const k = String(raw);
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.all++;
+      const c = APP.passCount(subjectId, k);
+      if (c < need) out.todo++;
+      if (need > 1 && c > 0 && c < need) out.learning++;
+      if (w[k]) out.wrong++;
+    });
+    return out;
+  };
+  UI.filterChipsHtml = function (subjectId, current, attr, counts) {
+    return UI.filterDefs(subjectId).map(d => {
+      const n = counts && counts[d.id] != null ? counts[d.id] : null;
+      const on = current === d.id;
+      return `<button type="button" class="chip fl-chip ${on ? 'active' : ''}" data-${attr}="${d.id}" aria-pressed="${on}">${UI.esc(d.label)}${n != null ? ` <b class="fl-n">(${Number(n).toLocaleString('en-US')})</b>` : ''}</button>`;
+    }).join('');
+  };
+  UI.filterEmptyNote = function (poolLength) {
+    return poolLength ? '' : '<div class="filter-empty" role="status">🌱 該当する問題はまだありません。範囲やフィルタを変えてみてね。</div>';
+  };
+
   UI.toast = function (msg) {
     const t = document.getElementById('toast');
     if (!t) return;
@@ -236,15 +310,20 @@
       const passNote = need > 1
         ? `<div class="result-pass-note">🏅 合格${need}回で習得 ・ このセッションで新たに習得 <b>${newlyMastered}</b> 件</div>`
         : '';
-      const listHtml = results.length ? `<div class="result-list-wrap">
-          <div class="result-list-title">出題一覧（${results.length}問）</div>
-          <ol class="result-list">
-            ${results.map((r, ri) => `<li class="result-row ${r.correct ? 'ok' : 'ng'}">
+      /* 全問（数百〜2,000問）でも軽く保つため、出題一覧は先頭100件から「もっと見る」で追加表示 */
+      const ROW_STEP = 100;
+      const rowHtml = (r, ri) => `<li class="result-row ${r.correct ? 'ok' : 'ng'}">
               <span class="rl-mark" aria-label="${r.correct ? '正解' : '不正解'}">${r.correct ? '✓' : '✗'}</span>
               <span class="rl-no">${ri + 1}</span>
               <span class="rl-main"><span class="rl-prompt">${UI.esc(r.prompt)}</span><span class="rl-ans">${UI.esc(r.answer)}</span></span>
-            </li>`).join('')}
+            </li>`;
+      const firstRows = Math.min(results.length, ROW_STEP);
+      const listHtml = results.length ? `<div class="result-list-wrap">
+          <div class="result-list-title">出題一覧（${results.length}問）</div>
+          <ol class="result-list" id="qResultList">
+            ${results.slice(0, firstRows).map(rowHtml).join('')}
           </ol>
+          ${results.length > firstRows ? `<button class="btn big mt12" id="qMoreList" type="button">もっと見る（残り ${results.length - firstRows} 問）</button>` : ''}
         </div>` : '';
       host.innerHTML = `
         <div class="result-card">
@@ -275,6 +354,19 @@
         const sub = qs.filter(q => set.has(String(q.key)));
         UI.runQuiz(host, Object.assign({}, options, { questions: UI.shuffle(sub), title: (title ? title + '・' : '') + '間違えた問題' }));
       });
+      const more = UI.qs('#qMoreList', host);
+      if (more) {
+        let shownRows = firstRows;
+        more.addEventListener('click', () => {
+          const ol = UI.qs('#qResultList', host);
+          if (!ol) return;
+          const next = Math.min(results.length, shownRows + ROW_STEP);
+          ol.insertAdjacentHTML('beforeend', results.slice(shownRows, next).map(rowHtml).join(''));
+          shownRows = next;
+          if (shownRows >= results.length) more.remove();
+          else more.textContent = `もっと見る（残り ${results.length - shownRows} 問）`;
+        });
+      }
       const rs = UI.qs('#rSetup', host); if (rs) rs.addEventListener('click', exit);
       const rh = UI.qs('#rHome', host); if (rh) rh.addEventListener('click', () => { clearKeys(); endFocus(); location.hash = '#/home'; });
       if (options.onDone) options.onDone({ correct: correctCount, total: n, wrongKeys });

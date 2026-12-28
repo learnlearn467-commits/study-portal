@@ -7,7 +7,7 @@
 
   const D = window.SYNTAX_DATA;
   const SG = window.SYNTAX_GUIDES || { cards: {}, glossary: [], trees: {} };
-  const state = { tab: 'lecture', lecSub: 'cards', cardIdx: 0, treeIdx: 0, variant: 0, glossQ: '', glossTag: 'all', quizScope: 'quiz', quizCount: 10 };
+  const state = { tab: 'lecture', lecSub: 'cards', cardIdx: 0, treeIdx: 0, variant: 0, glossQ: '', glossTag: 'all', quizScope: 'quiz', quizCount: 10, filter: 'all' };
 
   /* ---------- 樹形図レイアウト ---------- */
   function layout(nodes, edges) {
@@ -305,12 +305,20 @@
     if (state.quizScope === 'all') return allQuizItems();
     return allQuizItems().filter(q => q.key.startsWith('q'));
   }
+  function filteredScopedItems() {
+    const base = scopedItems();
+    if (state.filter && state.filter !== 'all') return base.filter(q => UI.filterMatch('syntax', q.key, state.filter));
+    return base;
+  }
 
   function renderQuizTab(host, main) {
     const qItems = allQuizItems().filter(q => q.key.startsWith('q'));
     const cItems = allQuizItems().filter(q => q.key.startsWith('card-'));
-    const poolN = state.quizScope === 'card' ? cItems.length : state.quizScope === 'all' ? qItems.length + cItems.length : qItems.length;
-    const counts = [5, 10, 14, 99].filter(n => n === 99 || n < poolN).map(n => [n, n === 99 ? '全問' : `${n}問`]);
+    const baseItems = scopedItems();
+    const counts = UI.filterCounts('syntax', baseItems.map(q => q.key));
+    const pool = filteredScopedItems();
+    const poolN = pool.length;
+    const cnt = UI.resolveCount(poolN, state.quizCount);
     host.innerHTML = `<div class="quiz-setup">
       <div class="lecture-block">
         <div class="setup-block">
@@ -322,29 +330,37 @@
           </div>
         </div>
         <div class="setup-block">
+          <div class="setup-label">🎯 出題対象</div>
+          <div class="chips" id="sFilterChips">${UI.filterChipsHtml('syntax', state.filter, 'qfilter', counts)}</div>
+          <div class="fl-hint">「未達成」はまだ1回も正解していない項目。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。</div>
+        </div>
+        <div class="setup-block">
           <div class="setup-label">🔢 問題数</div>
-          <div class="chips" id="sCountChips">${counts.map(([n, l]) => `<button class="chip ${state.quizCount === n ? 'active' : ''}" data-scount="${n}" type="button">${l}</button>`).join('')}</div>
+          <div class="chips" id="sCountChips">${UI.countChipsHtml(state.quizCount, 'qcount', [5, 10, 14])}</div>
         </div>
         <div class="setup-summary">
-          <div class="ss-text">対象 <b>${poolN}</b> 問 ・ 出題 <b>${Math.min(poolN, state.quizCount === 99 ? poolN : state.quizCount)}</b> 問（毎回ランダム）</div>
+          <div class="ss-text">対象 <b>${poolN}</b> 問 ・ 出題 <b>${cnt}</b> 問（毎回ランダム）</div>
           <div class="btn-row">
             <button class="btn big" id="sGuideBtn" type="button">📖 マジ講義を読む</button>
-            <button class="btn primary big" id="sStart" type="button">クイズ開始 →</button>
+            <button class="btn primary big" id="sStart" type="button" ${poolN ? '' : 'disabled'}>クイズ開始 →</button>
           </div>
         </div>
+        ${UI.filterEmptyNote(poolN)}
       </div>
     </div><div id="synStage"></div>`;
     const setup = UI.qs('.quiz-setup', host);
     const stage = UI.qs('#synStage', host);
     host.querySelectorAll('[data-scope]').forEach(b => b.addEventListener('click', () => { state.quizScope = b.dataset.scope; renderQuizTab(host, main); }));
-    host.querySelectorAll('[data-scount]').forEach(b => b.addEventListener('click', () => { state.quizCount = Number(b.dataset.scount); renderQuizTab(host, main); }));
+    host.querySelectorAll('[data-qfilter]').forEach(b => b.addEventListener('click', () => { state.filter = b.dataset.qfilter; renderQuizTab(host, main); }));
+    host.querySelectorAll('[data-qcount]').forEach(b => b.addEventListener('click', () => { state.quizCount = b.dataset.qcount === 'all' ? 'all' : Number(b.dataset.qcount); renderQuizTab(host, main); }));
     UI.qs('#sGuideBtn', host).addEventListener('click', () => { state.tab = 'lecture'; render(main); });
     UI.qs('#sStart', host).addEventListener('click', () => {
-      const pool = scopedItems();
-      const n = Math.min(pool.length, state.quizCount === 99 ? pool.length : state.quizCount);
+      const pool = filteredScopedItems();
+      if (!pool.length) { UI.toast('該当する問題はまだありません'); return; }
+      const n = UI.resolveCount(pool.length, state.quizCount);
       const qs = UI.shuffle(pool).slice(0, n);
       main.classList.add('in-quiz'); setup.classList.add('hidden'); try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
-      UI.runQuiz(stage, { subject: 'syntax', title: '統語論ミニクイズ', questions: qs, onExit: () => { main.classList.remove('in-quiz'); setup.classList.remove('hidden'); stage.innerHTML = ''; } });
+      UI.runQuiz(stage, { subject: 'syntax', title: '統語論ミニクイズ', questions: qs, onExit: () => { main.classList.remove('in-quiz'); stage.innerHTML = ''; renderQuizTab(host, main); } });
     });
   }
 

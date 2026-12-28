@@ -400,7 +400,7 @@
     lecTheme: 'ch1-t1',
     highlight: null,
     /* クイズ */
-    quizChapter: 'all', quizTheme: 'all', quizFormat: 'mix', quizReview: false, quizCount: 10,
+    quizChapter: 'all', quizTheme: 'all', quizFormat: 'mix', quizFilter: 'all', quizCount: 10,
     reviewAuto: false,
     /* カード */
     cardChapter: 'all', cardTheme: 'all', cardReview: false,
@@ -587,7 +587,7 @@
     UI.qsa('[data-wsquiztheme]', host).forEach(b => b.addEventListener('click', () => {
       const t = THEME_BY_KEY[b.dataset.wsquiztheme];
       if (!t) return;
-      state.quizChapter = t.chapter; state.quizTheme = t.key; state.quizReview = false; state.quizFormat = 'mix';
+      state.quizChapter = t.chapter; state.quizTheme = t.key; state.quizFilter = 'all'; state.quizFormat = 'mix';
       state.tab = 'quiz'; render(main); scrollTop();
     }));
     bindStars(host);
@@ -671,18 +671,22 @@
     };
   }
 
-  function quizPool() {
+  function quizBasePool() {
     let list = QUIZZES;
     if (state.quizChapter !== 'all') list = list.filter(q => q.chapter === state.quizChapter);
     if (state.quizTheme !== 'all') list = list.filter(q => q.themeKey === state.quizTheme);
     if (state.quizFormat === 'choice') list = list.filter(q => q.type === 'choice');
     else if (state.quizFormat === 'flash') list = list.filter(q => q.type === 'flash');
-    if (state.quizReview) { const ks = wrongSet(); list = list.filter(q => ks.has(q.key)); }
     return list;
+  }
+  function quizPool() {
+    const base = quizBasePool();
+    if (state.quizFilter && state.quizFilter !== 'all') return base.filter(q => UI.filterMatch('world', q.key, state.quizFilter));
+    return base;
   }
   function buildQuestions() {
     const pool = quizPool();
-    const picked = UI.sample(pool, Math.min(pool.length, state.quizCount));
+    const picked = UI.sample(pool, UI.resolveCount(pool.length, state.quizCount));
     return picked.map(buildQuestion);
   }
   function reviewQuestions() {
@@ -697,7 +701,7 @@
         if (q) { seen.add(q.key); out.push(buildQuestion(q)); }
       }
     });
-    return UI.sample(out, Math.min(out.length, state.quizCount));
+    return UI.sample(out, UI.resolveCount(out.length, state.quizCount));
   }
   function quizTitle() {
     if (state.quizTheme !== 'all' && THEME_BY_KEY[state.quizTheme]) return THEME_BY_KEY[state.quizTheme].label + ' クイズ';
@@ -715,7 +719,7 @@
     UI.runQuiz(stage, {
       subject: 'world', title: title,
       questions: questions,
-      onExit: () => { main.classList.remove('in-quiz'); setup.classList.remove('hidden'); stage.innerHTML = ''; }
+      onExit: () => { main.classList.remove('in-quiz'); stage.innerHTML = ''; renderQuizTab(host, main); }
     });
   }
 
@@ -734,7 +738,8 @@
     const themeOpts = state.quizChapter === 'all' ? [] : (CHAPTER_THEMES[state.quizChapter] || []);
 
     const pool = quizPool();
-    const n = Math.min(pool.length, state.quizCount);
+    const n = UI.resolveCount(pool.length, state.quizCount);
+    const counts = UI.filterCounts('world', quizBasePool().map(q => q.key));
 
     host.innerHTML = `<div class="quiz-setup">
       <div class="lecture-block">
@@ -755,18 +760,23 @@
             <button class="chip ${state.quizFormat === 'mix' ? 'active' : ''}" type="button" data-wsformat="mix">混在（${choiceN + flashN}）</button>
             <button class="chip ${state.quizFormat === 'choice' ? 'active' : ''}" type="button" data-wsformat="choice">4択のみ（${choiceN}）</button>
             <button class="chip ${state.quizFormat === 'flash' ? 'active' : ''}" type="button" data-wsformat="flash">一問一答のみ（${flashN}）</button>
-            <button class="chip ${state.quizReview ? 'active' : ''}" type="button" data-wsrev>★ 苦手のみ</button>
           </div>
           <p class="small muted mt8">一問一答は、ほかの答えから選択肢を自動生成して4択で出題します。</p>
         </div>
+        <div class="setup-block">
+          <div class="setup-label">🎯 出題対象</div>
+          <div class="chips" id="wsFilterChips">${UI.filterChipsHtml('world', state.quizFilter, 'qfilter', counts)}</div>
+          <div class="fl-hint">「未達成」はまだ1回も正解していない項目。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。</div>
+        </div>
         <div class="setup-block" style="margin-bottom:0">
           <div class="setup-label">🔢 問題数</div>
-          <div class="chips">${[5, 10, 20].map(v => `<button class="chip ${state.quizCount === v ? 'active' : ''}" type="button" data-wscount="${v}">${v}問</button>`).join('')}</div>
+          <div class="chips" id="wsCountChips">${UI.countChipsHtml(state.quizCount, 'qcount', [5, 10, 20])}</div>
         </div>
         <div class="setup-summary">
           <div class="ss-text">対象 <b>${pool.length}</b> 問 ・ 出題 <b>${n}</b> 問</div>
-          <div class="btn-row"><button class="btn primary big" id="wsQuizStart" type="button">クイズ開始 →</button></div>
+          <div class="btn-row"><button class="btn primary big" id="wsQuizStart" type="button" ${pool.length ? '' : 'disabled'}>クイズ開始 →</button></div>
         </div>
+        ${UI.filterEmptyNote(pool.length)}
       </div>
     </div><div id="wsStage"></div>`;
 
@@ -775,9 +785,8 @@
     const tsel = UI.qs('#wsQuizTheme', host);
     if (tsel) tsel.addEventListener('change', () => { state.quizTheme = tsel.value; redraw(); });
     UI.qsa('[data-wsformat]', host).forEach(b => b.addEventListener('click', () => { state.quizFormat = b.dataset.wsformat; redraw(); }));
-    const rev = UI.qs('[data-wsrev]', host);
-    if (rev) rev.addEventListener('click', () => { state.quizReview = !state.quizReview; redraw(); });
-    UI.qsa('[data-wscount]', host).forEach(b => b.addEventListener('click', () => { state.quizCount = Number(b.dataset.wscount); redraw(); }));
+    UI.qsa('[data-qfilter]', host).forEach(b => b.addEventListener('click', () => { state.quizFilter = b.dataset.qfilter; redraw(); }));
+    UI.qsa('[data-qcount]', host).forEach(b => b.addEventListener('click', () => { state.quizCount = b.dataset.qcount === 'all' ? 'all' : Number(b.dataset.qcount); redraw(); }));
     UI.qs('#wsQuizStart', host).addEventListener('click', () => {
       const qs = buildQuestions();
       if (!qs.length) { UI.toast('この条件に問題がありません'); return; }

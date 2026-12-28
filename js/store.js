@@ -120,9 +120,11 @@
     const t = todayStr();
     const s = state.stats[subjectId] || (state.stats[subjectId] = { answered: 0, correct: 0 });
     s.answered++; if (correct) s.correct++;
-    const d = state.daily[t] || (state.daily[t] = { answered: 0, correct: 0, bySubject: {} });
+    const d = state.daily[t] || (state.daily[t] = { answered: 0, correct: 0, bySubject: {}, byCorrect: {} });
     d.answered++; if (correct) d.correct++;
     d.bySubject[subjectId] = (d.bySubject[subjectId] || 0) + 1;
+    d.byCorrect = d.byCorrect || {};
+    if (correct) d.byCorrect[subjectId] = (d.byCorrect[subjectId] || 0) + 1;
     if (itemKey !== undefined && itemKey !== null) {
       state.seen[subjectId] = state.seen[subjectId] || {};
       state.seen[subjectId][String(itemKey)] = true;
