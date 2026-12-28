@@ -76,7 +76,7 @@
     listRange: 'all',
     quizMode: 'quiz-en-ja', // quiz-en-ja | quiz-ja-en | quiz-blank
     quizCount: 10,
-    filter: 'all',         // all | todo(未達成) | wrong(間違えたやつ) | learning(習得中1〜2/3)
+    filter: 'all',         // all | todo(未達成=一度もクイズしていない) | wrong(間違えたやつ) | learning(習得中1〜2/3)
     search: '',
     guideTarget: ''         // 例: 'prep-in'
   };
@@ -499,7 +499,7 @@
         <div class="setup-block">
           <div class="setup-label">🎯 出題対象</div>
           <div class="chips" id="idiomFilterChips">${UI.filterChipsHtml('idioms', state.filter, 'qfilter', counts)}</div>
-          <div class="fl-hint">「未達成」は3回合格に届いていない項目（未習得＋習得中）。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。</div>
+          <div class="fl-hint">${UI.filterHintHtml('idioms')}</div>
         </div>
         <div class="setup-block">
           <div class="setup-label">✍️ 出題形式</div>

@@ -21,9 +21,11 @@
   /* ---------- 出題数・出題対象フィルタの共通ヘルパー ----------
      - 出題数: 数値（問）または 'all'（全問）。母数より大きい数値は母数すべてを出題。
      - フィルタ: all(すべて) / todo(未達成) / wrong(間違えたやつ) / learning(習得中：合格3回の教科のみ)
-       todo     = passCount < need（3回合格の教科は未習得＋習得中1〜2/3、それ以外はまだ1回も正解していない項目）
+       todo     = 3回合格の教科(need > 1)は「まだ1回もクイズしていない（未着手）」項目。
+                  esp_state_v1.seen に記録がなく、passCount 0・wrong 記録なしの項目だけ（習得中・誤答済みは含めない）。
+                  それ以外の教科(need === 1)は従来どおり「まだ1回も正解していない（未正解）」項目 = passCount < need。
        wrong    = esp_state_v1.wrong[subject] に記録がある項目（誤答・分からないで記録。正解2回で自動的に外れる）
-       learning = need > 1 で 0 < passCount < need の項目
+       learning = need > 1 で 0 < passCount < need の項目（合格1〜2回）
   */
   UI.countLabel = function (v) { return String(v) === 'all' ? '全問' : String(v) + '問'; };
   UI.resolveCount = function (poolLength, count) {
@@ -41,11 +43,20 @@
     const need = APP.passNeed(subjectId);
     const defs = [
       { id: 'all', label: 'すべて' },
-      { id: 'todo', label: '未達成' },
+      { id: 'todo', label: need > 1 ? '未達成' : '未達成(未正解)' },
       { id: 'wrong', label: '間違えたやつ' }
     ];
     if (need > 1) defs.push({ id: 'learning', label: '習得中(1〜2/' + need + ')' });
     return defs;
+  };
+  /* 1回でもクイズ・カードで解いた記録があるか（seen が正本。旧データ対策で pass>0 / wrong 記録も見る） */
+  UI.isAttempted = function (subjectId, key) {
+    const k = String(key);
+    const st = APP.state();
+    if (st.seen && st.seen[subjectId] && st.seen[subjectId][k]) return true;
+    if (APP.passCount(subjectId, k) > 0) return true;
+    const w = (st.wrong || {})[subjectId] || {};
+    return !!w[k];
   };
   UI.filterMatch = function (subjectId, key, filterId) {
     if (!filterId || filterId === 'all') return true;
@@ -56,9 +67,16 @@
     }
     const need = APP.passNeed(subjectId);
     const c = APP.passCount(subjectId, k);
-    if (filterId === 'todo') return c < need;
+    if (filterId === 'todo') return need > 1 ? !UI.isAttempted(subjectId, k) : c < need;
     if (filterId === 'learning') return need > 1 && c > 0 && c < need;
     return true;
+  };
+  UI.filterHintHtml = function (subjectId) {
+    const need = APP.passNeed(subjectId);
+    if (need > 1) {
+      return '「未達成」はまだ1回もクイズしていない項目（未着手）。「習得中(1〜2/' + need + ')」は合格1〜' + (need - 1) + '回（あと1〜' + (need - 1) + '回で習得）。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。';
+    }
+    return '「未達成(未正解)」はまだ1回も正解していない項目（1回正解で達成）。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。';
   };
   UI.applyFilter = function (subjectId, items, keyFn, filterId) {
     if (!filterId || filterId === 'all') return items;
@@ -75,7 +93,8 @@
       seen.add(k);
       out.all++;
       const c = APP.passCount(subjectId, k);
-      if (c < need) out.todo++;
+      if (need > 1) { if (!UI.isAttempted(subjectId, k)) out.todo++; }
+      else if (c < need) out.todo++;
       if (need > 1 && c > 0 && c < need) out.learning++;
       if (w[k]) out.wrong++;
     });

@@ -183,7 +183,7 @@
     tab: 'home',
     // ソロ学習
     stage: 'all', from: '', to: '', pos: 'all', tipsType: 'all',
-    filter: 'all',                  // all | todo(未達成) | wrong(間違えたやつ) | learning(習得中1〜2/3)
+    filter: 'all',                  // all | todo(未達成=一度もクイズしていない) | wrong(間違えたやつ) | learning(習得中1〜2/3)
     quizMode: 'en-ja', quizCount: 10, shuffle: true, meaningMode: 'first',
     // カード
     cBack: { pron: true, pos: true, meaning: true, deriv: true, ex: true, tips: true },
@@ -873,7 +873,7 @@
       <div class="bb-field mt16">
         <div class="bb-field-k">出題対象</div>
         <div class="chips" id="${prefix}FilterChips">${UI.filterChipsHtml(SUBJECT, st.filter, 'qfilter', counts)}</div>
-        <div class="fl-hint">「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。</div>
+        <div class="fl-hint">${UI.filterHintHtml(SUBJECT)}</div>
       </div>
       <div class="bb-toggle-row">
         <span class="bb-pool-count" id="${prefix}PoolCount"></span>

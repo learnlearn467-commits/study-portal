@@ -332,7 +332,7 @@
         <div class="setup-block">
           <div class="setup-label">🎯 出題対象</div>
           <div class="chips" id="sFilterChips">${UI.filterChipsHtml('syntax', state.filter, 'qfilter', counts)}</div>
-          <div class="fl-hint">「未達成」はまだ1回も正解していない項目。「間違えたやつ」は誤答・分からないで記録され、正解2回で自動的に外れます。</div>
+          <div class="fl-hint">${UI.filterHintHtml('syntax')}</div>
         </div>
         <div class="setup-block">
           <div class="setup-label">🔢 問題数</div>
