@@ -13,7 +13,7 @@
     idioms: {
       lecture: ['#/idioms?tab=guide', '📖 マジ講義'],
       quiz: ['#/idioms?tab=quiz', '⚡ クイズ'],
-      subs: [['#/idioms?tab=card', '🃏 カード'], ['#/idioms?tab=list', '🔍 一覧・検索']]
+      subs: [['#/idioms?tab=ex', '📝 例文穴埋め'], ['#/idioms?tab=card', '🃏 カード'], ['#/idioms?tab=list', '🔍 一覧・検索']]
     },
     grammar: {
       lecture: ['#/grammar?tab=guide', '📖 マジ講義'],

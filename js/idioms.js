@@ -78,7 +78,7 @@
   const STOP = new Set(['a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'for', 'with', 'and', 'or', 'be', 'by', 'as', 'is', 'it', 'one', 'ones', 'oneself', 'ones\'', 'someone', 'something', 'some', 'any', 'no', 'not', 'out', 'up', 'off', 'down', 'from', 'into', 'over', 'away', 'A', 'B', 'Ving', 'V', 'SV', 'A\'s']);
 
   const state = {
-    tab: 'guide',           // guide | quiz | card | list
+    tab: 'guide',           // guide | ex(例文穴埋め) | quiz | card | list
     range: 'all',
     listRange: 'all',
     quizMode: 'quiz-en-ja', // quiz-en-ja | quiz-ja-en | quiz-blank
@@ -87,7 +87,9 @@
     listFlagOnly: false,   // 一覧：★ 苦手だけに絞る
     search: '',
     autoStartDue: false,   // ?mode=due で今日の復習クイズを即開始
-    guideTarget: ''         // 例: 'prep-in'
+    guideTarget: '',        // 例: 'prep-in'
+    exMode: 'whole',        // whole(熟語まるごと4択) | prep(前置詞・副詞1語4択) | typing(熟語タイピング)
+    exHint: true            // 例文の和訳ヒント ON/OFF
   };
 
   const PREP_IDS = G.prepositions.map(p => p.id);
@@ -153,6 +155,21 @@
   }
   function quizPool() {
     const base = quizBasePool();
+    if (state.filter && state.filter !== 'all') return base.filter(x => UI.filterMatch('idioms', String(x.id), state.filter));
+    return base;
+  }
+  /* 例文穴埋め用：例文（ex）がある項目だけを対象にする（全522件＋＋αマイ熟語は例文があるものだけ） */
+  function exBasePool() {
+    const r = state.range === 'review' ? 'all' : state.range;
+    let arr;
+    if (r === 'hand') arr = HAND;
+    else if (r === 'custom') arr = CUSTOM.slice();
+    else if (r === 'all') arr = EVERY.slice();
+    else { const ab = r.split('-').map(Number); arr = ALL.filter(x => x.id >= ab[0] && x.id <= ab[1]); }
+    return arr.filter(x => String(x.ex || '').trim());
+  }
+  function exPool() {
+    const base = exBasePool();
     if (state.filter && state.filter !== 'all') return base.filter(x => UI.filterMatch('idioms', String(x.id), state.filter));
     return base;
   }
@@ -561,6 +578,530 @@
   }
 
   /* ============================================================
+     📝 例文穴埋め — マスク生成エンジン
+     ------------------------------------------------------------
+     ・例文中から熟語（活用形・プレースホルダ A/B/one's/someone/Ving/SV/… 込み）を
+       探し、その部分だけを空所化する。
+     ・strict(gap 2) → gap 3 → loose(gap 6, 冠詞 a/an・不定詞 to・be の省略可) の
+       3段階で試し、見つからなければ「この例文に合う熟語は？」形式にフォールバック。
+     ・「前置詞・副詞1語穴埋め」は、マッチした熟語の中で前置詞/副詞の1語だけを空所に。
+       候補がない熟語は自動で「熟語まるごと4択」に切り替える。
+     ============================================================ */
+  const IX_IRREG = {
+    be: ['am', 'is', 'are', 'was', 'were', 'been', 'being', "'s", "'re", "'m", 'become', 'becomes', 'became'],
+    bear: ['bore', 'borne', 'born', 'bears'], beat: ['beat', 'beaten'], become: ['became', 'becomes'], begin: ['began', 'begun'],
+    blow: ['blew', 'blown'], break: ['broke', 'broken'], bring: ['brought'], build: ['built'], burn: ['burnt'], buy: ['bought'],
+    catch: ['caught'], choose: ['chose', 'chosen'], come: ['came'], cut: ['cut'], deal: ['dealt'], dig: ['dug'], do: ['did', 'done', 'does'],
+    draw: ['drew', 'drawn'], drink: ['drank', 'drunk'], drive: ['drove', 'driven'], dwell: ['dwelt'], eat: ['ate', 'eaten'], fall: ['fell', 'fallen'],
+    feed: ['fed'], feel: ['felt'], fight: ['fought'], find: ['found'], fit: ['fit', 'fitted'], fly: ['flew', 'flown'], forbid: ['forbade', 'forbidden'],
+    forget: ['forgot', 'forgotten'], forgive: ['forgave', 'forgiven'], freeze: ['froze', 'frozen'], get: ['got', 'gotten'], give: ['gave', 'given'],
+    go: ['went', 'gone', 'goes'], grow: ['grew', 'grown'], hang: ['hung'], have: ['had', 'has', "'ve"], hear: ['heard'], hide: ['hid', 'hidden'],
+    hit: ['hit'], hold: ['held'], hurt: ['hurt'], keep: ['kept'], kneel: ['knelt'], know: ['knew', 'known'], lay: ['laid'], lead: ['led'],
+    lean: ['leant'], leave: ['left'], lend: ['lent'], let: ['let'], lie: ['lay', 'lain'], light: ['lit'], lose: ['lost'], make: ['made'],
+    mean: ['meant'], meet: ['met'], mow: ['mowed', 'mown'], pay: ['paid'], put: ['put'], quit: ['quit'], read: ['read'], ride: ['rode', 'ridden'],
+    ring: ['rang', 'rung'], rise: ['rose', 'risen'], run: ['ran'], say: ['said'], see: ['saw', 'seen'], seek: ['sought'], sell: ['sold'],
+    send: ['sent'], set: ['set'], shake: ['shook', 'shaken'], shine: ['shone'], shoot: ['shot'], show: ['showed', 'shown'], shut: ['shut'],
+    sing: ['sang', 'sung'], sink: ['sank', 'sunk'], sit: ['sat'], sleep: ['slept'], slide: ['slid'], speak: ['spoke', 'spoken'], spend: ['spent'],
+    spin: ['spun'], spread: ['spread'], stand: ['stood'], steal: ['stole', 'stolen'], stick: ['stuck'], strike: ['struck'], swear: ['swore', 'sworn'],
+    sweep: ['swept'], swim: ['swam', 'swum'], swing: ['swung'], take: ['took', 'taken'], teach: ['taught'], tear: ['tore', 'torn'], tell: ['told'],
+    think: ['thought'], throw: ['threw', 'thrown'], understand: ['understood'], wake: ['woke', 'woken'], wear: ['wore', 'worn'], weave: ['wove', 'woven'],
+    wind: ['wound'], win: ['won'], write: ['wrote', 'written']
+  };
+  const IX_FUNC = new Set('a an the to of in on at for with by from as and or but that this it its is am are was were be been being not no so than if then there here what who which how when where why do does did have has had will would can could may might must shall should i you he she we they me him her us them my your his our their'.split(' '));
+  const IX_PREP_ADV = new Set('about above across after against along among around as at away back before behind below beneath beside besides between beyond by down during for from in inside into like near of off on onto out outside over past since through throughout till to toward towards under until up upon with within without again ahead apart aside together ever never always still just only even too also already yet once twice almost enough far well fast hard late early home there now soon later first last more most less least much many really quite rather pretty else'.split(' '));
+  const IX_BOUND_RE = /[,;:.!?—–]/;
+  const IX_STOP_TRAIL = new Set('at in on during while for until till since because if when although though who which that what where why how after before by with without about from into over through as so but then there here last next yesterday tomorrow today now soon once again too also to'.split(' '));
+  const IX_CONTR = new Set('i he she it that there here what who where how let we you they do does did have has had is are was were would could should will can must need dare this'.split(' '));
+
+  function ixTokenize(str) {
+    const out = [];
+    const re = /[A-Za-z]+(?:['’][A-Za-z]+)?(?:-[A-Za-z]+)*/g;
+    let m;
+    while ((m = re.exec(str))) {
+      const t = m[0], st = m.index;
+      const mm = /^(.{1,}?)(n't|'s|'re|'m|'ll|'d|'ve)$/i.exec(t);
+      if (mm && IX_CONTR.has(mm[1].toLowerCase())) {
+        out.push({ t: mm[1], l: mm[1].toLowerCase(), i: st, e: st + mm[1].length });
+        out.push({ t: mm[2], l: mm[2].toLowerCase(), i: st + mm[1].length, e: m.index + t.length });
+      } else {
+        out.push({ t: t, l: t.toLowerCase(), i: st, e: st + t.length });
+      }
+    }
+    return out;
+  }
+  function ixVariants(w) {
+    w = String(w || '').toLowerCase();
+    if (w.indexOf('/') >= 0) {
+      const out = new Set();
+      w.split('/').forEach(p => ixVariants(p).forEach(x => out.add(x)));
+      return out;
+    }
+    if (w === 'be' || w === 'is' || w === 'am' || w === 'are' || w === 'was' || w === 'were' || w === 'been' || w === 'being') {
+      const s = new Set(IX_IRREG.be); s.add('be'); s.add('being'); s.add('been'); return s;
+    }
+    if (IX_IRREG[w]) {
+      const s = new Set(IX_IRREG[w]); s.add(w); s.add(w + 's'); s.add(w + 'es'); s.add(w + 'ing'); s.add(w + 'ed');
+      if (/e$/.test(w)) { s.add(w.slice(0, -1) + 'ing'); s.add(w.slice(0, -1) + 'ed'); }
+      if (w.length >= 3 && !/[aeiouwxy]$/.test(w)) { s.add(w + w.slice(-1) + 'ed'); s.add(w + w.slice(-1) + 'ing'); }
+      if (/y$/.test(w)) { s.add(w.slice(0, -1) + 'ies'); s.add(w.slice(0, -1) + 'ied'); }
+      return s;
+    }
+    if (w.length <= 2 || IX_FUNC.has(w)) return new Set([w]);
+    const v = new Set([w, w + 's', w + 'es', w + 'ed', w + 'ing', w + 'er', w + 'est']);
+    if (/e$/.test(w)) { v.add(w.slice(0, -1) + 'ing'); v.add(w.slice(0, -1) + 'ed'); v.add(w.slice(0, -1) + 'es'); }
+    if (/y$/.test(w)) { v.add(w.slice(0, -1) + 'ies'); v.add(w.slice(0, -1) + 'ied'); v.add(w.slice(0, -1) + 'ier'); v.add(w.slice(0, -1) + 'iest'); }
+    if (w.length >= 3 && !/[aeiouwxy]$/.test(w)) { v.add(w + w.slice(-1) + 'ed'); v.add(w + w.slice(-1) + 'ing'); v.add(w + w.slice(-1) + 'er'); v.add(w + w.slice(-1) + 'est'); }
+    if (/l$/.test(w)) { v.add(w + 'led'); v.add(w + 'ling'); }
+    return v;
+  }
+  function ixClassify(tok) {
+    const tl = String(tok).toLowerCase();
+    if (tl === 'a' || tl === 'b') return { kind: 'wild', lo: 1, hi: 8, raw: tok };
+    if (tl === "a's" || tl === "b's" || tl === "one's") return { kind: 'poss', lo: 1, hi: 1, raw: tok };
+    if (tl === 'oneself') return { kind: 'refl', lo: 1, hi: 1, raw: tok };
+    if (tl === 'someone' || tl === 'something') return { kind: 'wild', lo: 1, hi: 4, raw: tok };
+    if (tl === 'ving') return { kind: 'ving', lo: 1, hi: 1, raw: tok };
+    if (tl === 'v') return { kind: 'wild', lo: 1, hi: 1, raw: tok };
+    if (tl === 'v1' || tl === 'v2') return { kind: 'wild', lo: 1, hi: 6, raw: tok };
+    if (tl === 'sv' || tl === 'sv?') return { kind: 'wild', lo: 1, hi: 12, raw: tok };
+    if (tl === '~' || tl === '～' || tl === '…' || tl === '...' || tl === '—' || tl === '–') return { kind: 'wild', lo: 0, hi: 6, raw: tok };
+    if (tl === 'it') return { kind: 'wild', lo: 1, hi: 4, raw: tok };
+    return { kind: 'lit', data: ixVariants(tok), lo: 1, hi: 1, raw: tok };
+  }
+  function ixMatches(pe, tok) {
+    if (pe.kind === 'lit') return pe.data.has(tok.l);
+    if (pe.kind === 'poss') {
+      const l = tok.l;
+      return l === 'my' || l === 'your' || l === 'his' || l === 'her' || l === 'its' || l === 'our' || l === 'their' || l === "one's" || (l.length > 2 && (l.slice(-2) === "'s" || l.slice(-2) === '’s'));
+    }
+    if (pe.kind === 'refl') return ['myself', 'yourself', 'himself', 'herself', 'itself', 'ourselves', 'yourselves', 'themselves', 'oneself'].indexOf(tok.l) >= 0;
+    if (pe.kind === 'ving') return /^[a-z]+ing$/.test(tok.l) || tok.l === 'lying' || tok.l === 'dying' || tok.l === 'tying';
+    return false;
+  }
+  function ixBuildEls(alt) {
+    const els = [];
+    const re = /\(([^)]*)\)|\S+/g;
+    let m;
+    while ((m = re.exec(String(alt).trim()))) {
+      if (m[1] != null) {
+        const alts = [];
+        m[1].split(/\s*[,/]\s*/).forEach(part => { const p = part.trim(); if (p) alts.push(p.split(/\s+/).map(ixClassify)); });
+        els.push({ type: 'opt', alts: alts });
+      } else {
+        els.push({ type: 'tok', el: ixClassify(m[0]) });
+      }
+    }
+    return els;
+  }
+  function ixBoundaryEnd(toks, ex, si) {
+    for (let k = si + 1; k < toks.length; k++) {
+      if (IX_BOUND_RE.test(ex.slice(toks[k - 1].e, toks[k].i))) return k;
+    }
+    return toks.length;
+  }
+  function ixTrailEnd(toks, si, hi) {
+    let k = si;
+    while (k < toks.length && k - si < hi) {
+      if (k > si && IX_STOP_TRAIL.has(toks[k].l)) break;
+      k++;
+    }
+    return k;
+  }
+  function ixFindMatch(alt, toks, gap, loose, ex) {
+    const els = ixBuildEls(alt);
+    const E = els.length, n = toks.length;
+    let result = null;
+    function onlyOptsAfter(i) { for (let k = i; k < E; k++) if (els[k].type !== 'opt') return false; return true; }
+    function wildLens(pe, si, atEnd) {
+      const lo = loose ? 0 : pe.lo, hi = pe.hi;
+      if (atEnd) {
+        let h2 = Math.min(ixTrailEnd(toks, si, hi), ixBoundaryEnd(toks, ex, si)) - si;
+        if (h2 < lo) h2 = lo;
+        if (h2 > 0) return [h2];
+      }
+      const arr = [];
+      for (let L = lo; L <= hi; L++) arr.push(L);
+      return arr;
+    }
+    function go(idx, pending, si, gaps, acc) {
+      if (result) return;
+      if (idx === E && (!pending || !pending.length)) { result = { st: acc.length ? acc[0][1] : si, end: si, acc: acc.slice() }; return; }
+      if (pending && pending.length) {
+        const pe = pending[0], rest = pending.slice(1);
+        if (pe.kind === 'wild') {
+          const atEnd = rest.length === 0 && onlyOptsAfter(idx);
+          const lens = wildLens(pe, si, atEnd);
+          for (let li = 0; li < lens.length; li++) {
+            const L = lens[li];
+            if (si + L > n) continue;
+            acc.push(['wild', si, si + L, '']);
+            go(idx, rest, si + L, gaps, acc);
+            acc.pop();
+            if (result) return;
+          }
+          return;
+        }
+        if (pe.kind === 'poss') {
+          const lens = [];
+          if (si < n && ixMatches(pe, toks[si])) lens.push(1);
+          if (si + 1 < n && (toks[si].l === 'the' || toks[si].l === 'a' || toks[si].l === 'an') && ixMatches(pe, toks[si + 1])) lens.push(2);
+          for (let li = 0; li < lens.length; li++) {
+            const L = lens[li];
+            acc.push(['poss', si, si + L, '']);
+            go(idx, rest, si + L, gaps, acc);
+            acc.pop();
+            if (result) return;
+          }
+          for (let skip = 1; skip <= gaps; skip++) {
+            const j = si + skip;
+            if (j < n && ixMatches(pe, toks[j])) {
+              acc.push(['poss', j, j + 1, '']);
+              go(idx, rest, j + 1, gaps - skip, acc);
+              acc.pop();
+              if (result) return;
+            }
+          }
+          return;
+        }
+        for (let skip = 0; skip <= gaps; skip++) {
+          const j = si + skip;
+          if (j >= n) break;
+          if (ixMatches(pe, toks[j])) {
+            acc.push([pe.kind, j, j + 1, pe.raw]);
+            go(idx, rest, j + 1, gaps - skip, acc);
+            acc.pop();
+            if (result) return;
+          }
+        }
+        return;
+      }
+      const it = els[idx];
+      if (it.type === 'tok') {
+        const pe = it.el;
+        if (pe.kind === 'wild') {
+          const atEnd = onlyOptsAfter(idx + 1);
+          const lens = wildLens(pe, si, atEnd);
+          for (let li = 0; li < lens.length; li++) {
+            const L = lens[li];
+            if (si + L > n) continue;
+            acc.push(['wild', si, si + L, '']);
+            go(idx + 1, [], si + L, gaps, acc);
+            acc.pop();
+            if (result) return;
+          }
+          for (let skip = 1; skip <= gaps; skip++) {
+            if (si + skip >= n) break;
+            acc.push(['gap', si, si + skip, '']);
+            go(idx, [], si + skip, gaps - skip, acc);
+            acc.pop();
+            if (result) return;
+          }
+          return;
+        }
+        if (pe.kind === 'poss') {
+          const lens = [];
+          if (si < n && ixMatches(pe, toks[si])) lens.push(1);
+          if (si + 1 < n && (toks[si].l === 'the' || toks[si].l === 'a' || toks[si].l === 'an') && ixMatches(pe, toks[si + 1])) lens.push(2);
+          for (let li = 0; li < lens.length; li++) {
+            const L = lens[li];
+            acc.push(['poss', si, si + L, '']);
+            go(idx + 1, [], si + L, gaps, acc);
+            acc.pop();
+            if (result) return;
+          }
+          for (let skip = 1; skip <= gaps; skip++) {
+            const j = si + skip;
+            if (j < n && ixMatches(pe, toks[j])) {
+              acc.push(['poss', j, j + 1, '']);
+              go(idx + 1, [], j + 1, gaps - skip, acc);
+              acc.pop();
+              if (result) return;
+            }
+          }
+          return;
+        }
+        for (let skip = 0; skip <= gaps; skip++) {
+          const j = si + skip;
+          if (j >= n) break;
+          if (ixMatches(pe, toks[j])) {
+            acc.push([pe.kind, j, j + 1, pe.raw]);
+            go(idx + 1, [], j + 1, gaps - skip, acc);
+            acc.pop();
+            if (result) return;
+          }
+        }
+        /* 直後の (cut) のような任意グループは、直前の語の言い換えにもなる（make (cut) a figure → cut a figure） */
+        if (idx + 1 < E && els[idx + 1].type === 'opt') {
+          const alts = els[idx + 1].alts;
+          for (let ai = 0; ai < alts.length; ai++) {
+            if (!alts[ai].length) continue;
+            go(idx + 2, alts[ai], si, gaps, acc);
+            if (result) return;
+          }
+        }
+        if (loose && pe.kind === 'lit' && (pe.raw.toLowerCase() === 'a' || pe.raw.toLowerCase() === 'an')) {
+          go(idx + 1, [], si, gaps, acc);
+          if (result) return;
+        }
+        if (loose && idx === 0 && pe.kind === 'lit' && pe.raw.toLowerCase() === 'to') {
+          go(idx + 1, [], si, gaps, acc);
+          if (result) return;
+        }
+        if (loose && idx === 0 && pe.kind === 'lit' && pe.raw.toLowerCase() === 'be') {
+          go(idx + 1, [], si, gaps, acc);
+          if (result) return;
+        }
+        return;
+      }
+      for (let ai = 0; ai < it.alts.length; ai++) {
+        if (!it.alts[ai].length) continue;
+        go(idx + 1, it.alts[ai], si, gaps, acc);
+        if (result) return;
+      }
+      go(idx + 1, [], si, gaps, acc);
+    }
+    for (let st = 0; st < n; st++) {
+      const acc = []; result = null;
+      go(0, [], st, gap, acc);
+      if (result) return { st: result.st, end: result.end, acc: result.acc };
+    }
+    return null;
+  }
+  const ixCache = new Map();
+  function ixMaskInfo(x) {
+    const en = String(x.en || '').trim(), ex = String(x.ex || '').trim();
+    const key = String(x.id) + '|' + en + '|' + ex;
+    if (ixCache.has(key)) return ixCache.get(key);
+    let info = null;
+    if (ex && en) {
+      const toks = ixTokenize(ex);
+      if (toks.length) {
+        const alts = en.split(/\s+\/\s+/);
+        const passes = [[2, false], [3, false], [6, true]];
+        let best = null;
+        for (let pi = 0; pi < passes.length && !best; pi++) {
+          const gap = passes[pi][0], loose = passes[pi][1];
+          for (let ai = 0; ai < alts.length; ai++) {
+            const r = ixFindMatch(alts[ai], toks, gap, loose, ex);
+            if (!r) continue;
+            const s = toks[r.st].i, e = toks[r.end - 1].e;
+            if (e <= s) continue;
+            if (!best || (e - s) < (best.end - best.start)) best = { start: s, end: e, acc: r.acc, gap: gap, loose: loose };
+          }
+        }
+        if (best) {
+          info = { ex: ex, toks: toks, start: best.start, end: best.end, before: ex.slice(0, best.start), target: ex.slice(best.start, best.end), after: ex.slice(best.end), acc: best.acc, gap: best.gap, loose: best.loose };
+          /* 前置詞・副詞1語の候補：熟語側の lit 語で、例文中でも同じ語形・文全体で1回だけ出現するもの */
+          const lows = toks.map(t => t.l);
+          const cands = [];
+          info.acc.forEach(a => {
+            if (a[0] !== 'lit' || !a[3]) return;
+            const raw = String(a[3]).toLowerCase();
+            if (!IX_PREP_ADV.has(raw)) return;
+            const tk = toks[a[1]];
+            if (!tk || tk.l !== raw) return;
+            if (lows.filter(l => l === raw).length !== 1) return;
+            if (tk.i < info.start || tk.e > info.end) return;
+            cands.push({ word: raw, tokIdx: a[1], s: tk.i, e: tk.e });
+          });
+          info.cand = cands;
+        }
+      }
+    }
+    ixCache.set(key, info);
+    return info;
+  }
+  function ixNormAnswer(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?;:"]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  /* タイピング正解として認める熟語の表記ゆれ（括弧の省略/展開・スラッシュ両案・プレースホルダ除去） */
+  function ixEnForms(en) {
+    let s = String(en || '').trim();
+    const forms = new Set([s]);
+    s.split(/\s+\/\s+/).forEach(a => forms.add(a));
+    Array.from(forms).forEach(f => {
+      forms.add(f.replace(/\s*\([^)]*\)/g, ' '));
+      const m = /\(([^)]*)\)/.exec(f);
+      if (m) m[1].split(/[,/]/).forEach(inner => forms.add(f.replace(/\([^)]*\)/, inner.trim())));
+    });
+    Array.from(forms).forEach(f => {
+      const parts = f.split(/\s+/);
+      const idx = parts.findIndex(p => p.indexOf('/') >= 0);
+      if (idx >= 0) parts[idx].split('/').forEach(side => { const copy = parts.slice(); copy[idx] = side; forms.add(copy.join(' ')); });
+    });
+    Array.from(forms).forEach(f => {
+      const toks = f.split(/\s+/).filter(t => !/^(A|B|A's|B's|one's|oneself|someone|something|Ving|V\d*|SV\??|~|～|…)$/.test(t));
+      forms.add(toks.join(' '));
+    });
+    const out = [];
+    forms.forEach(f => { const n = ixNormAnswer(f); if (n && out.indexOf(n) < 0) out.push(n); });
+    return out;
+  }
+  function ixDistractors(x, n) {
+    const correct = String(x.en || '').trim().toLowerCase();
+    const seen = new Set([correct]);
+    const pool = [];
+    EVERY.forEach(y => { const k = String(y.en || '').trim().toLowerCase(); if (k && !seen.has(k)) { seen.add(k); pool.push(String(y.en)); } });
+    return UI.sample(pool, n);
+  }
+  function ixPrepDistractors(word, n) {
+    const pool = [];
+    IX_PREP_ADV.forEach(w => { if (w !== word) pool.push(w); });
+    return UI.sample(pool, n);
+  }
+
+  /* ---------- 例文穴埋めの設問ビルダー ---------- */
+  const EXMODES = [['whole', '熟語まるごと 4択', '例文の熟語部分をまとめて穴埋め'], ['prep', '前置詞・副詞 1語 4択', '熟語の中の前置詞/副詞だけを狙い撃ち'], ['typing', '熟語タイピング', '空欄に当てはまる熟語を入力']];
+  const EXMODE_TITLE = { whole: '熟語まるごと4択', prep: '前置詞・副詞1語4択', typing: '熟語タイピング' };
+
+  function exHintHtml(x) {
+    return (state.exHint && x && x.exJa) ? `<div class="ix-hint">💡 和訳：${esc(x.exJa)}</div>` : '';
+  }
+  function exExplainHtml(x, extra) {
+    return `<span class="ec-answer">${esc(x.en)} ＝ ${esc(x.ja)}</span>${eqText(x) ? `（＝ ${esc(eqText(x))}）` : ''}${extra || ''}${exampleBox(x)}${x.note ? `<div class="small muted" style="margin-top:6px">📝 ${esc(x.note)}</div>` : ''}`;
+  }
+  function exWholePrompt(info) {
+    return `<div class="ix-sentence">${esc(info.before)}<span class="blank">（　　　）</span>${esc(info.after)}</div>`;
+  }
+  function exPrepPrompt(info, cand) {
+    return `<div class="ix-sentence">${esc(info.ex.slice(0, cand.s))}<span class="blank">（　）</span>${esc(info.ex.slice(cand.e))}</div>`;
+  }
+  function exMakeWhole(x, info) {
+    const hint = exHintHtml(x);
+    const choices = UI.shuffle([x.en].concat(ixDistractors(x, 3)));
+    if (!info) {
+      /* フォールバック：例文そのものを見せて「この例文に合う熟語は？」 */
+      return {
+        key: x.id, word: x.en,
+        prompt: `<div class="ix-sentence">${esc(x.ex)}</div>${hint}`,
+        sub: 'この例文に合う熟語は？',
+        choices: choices.map(esc), answer: choices.indexOf(x.en),
+        explain: exExplainHtml(x), hint: guideHint(x.en)
+      };
+    }
+    return {
+      key: x.id, word: x.en,
+      prompt: exWholePrompt(info) + hint,
+      sub: '（　　　）に当てはまる熟語は？',
+      choices: choices.map(esc), answer: choices.indexOf(x.en),
+      explain: exExplainHtml(x), hint: guideHint(x.en)
+    };
+  }
+  function exMakePrep(x, info) {
+    const cands = info && info.cand ? info.cand : [];
+    if (!cands.length) return exMakeWhole(x, info);   /* 対象外は熟語まるごと4択へ自動フォールバック */
+    const cand = cands[Math.floor(Math.random() * cands.length)];
+    const word = cand.word;
+    const choices = UI.shuffle([word].concat(ixPrepDistractors(word, 3)));
+    return {
+      key: x.id, word: x.en,
+      prompt: exPrepPrompt(info, cand) + exHintHtml(x),
+      sub: '（　）に当てはまる前置詞・副詞は？',
+      choices: choices.map(esc), answer: choices.indexOf(word),
+      explain: exExplainHtml(x, `<div class="ix-prep-ans">（　）に入るのは <b>${esc(word)}</b></div>`), hint: guideHint(x.en)
+    };
+  }
+  function exMakeTyping(x, info) {
+    const hint = exHintHtml(x);
+    const accept = ixEnForms(x.en);
+    if (info) {
+      const t = ixNormAnswer(info.target);
+      if (t && accept.indexOf(t) < 0) accept.push(t);
+      return {
+        key: x.id, word: x.en, type: 'typing', accept: accept, answerText: x.en, placeholder: '熟語を英語で入力',
+        prompt: exWholePrompt(info) + hint,
+        sub: '（　　　）に当てはまる熟語を英語で入力',
+        explain: exExplainHtml(x), hint: guideHint(x.en)
+      };
+    }
+    return {
+      key: x.id, word: x.en, type: 'typing', accept: accept, answerText: x.en, placeholder: '熟語を英語で入力',
+      prompt: `<div class="ix-sentence">${esc(x.ex)}</div>${hint}`,
+      sub: 'この例文に合う熟語を英語で入力',
+      explain: exExplainHtml(x), hint: guideHint(x.en)
+    };
+  }
+  function exMakeQuestion(x) {
+    const info = ixMaskInfo(x);
+    if (state.exMode === 'typing') return exMakeTyping(x, info);
+    if (state.exMode === 'prep') return exMakePrep(x, info);
+    return exMakeWhole(x, info);
+  }
+
+  /* ---------- 📝 例文穴埋めタブ ---------- */
+  function renderExTab(host, main) {
+    const base = exBasePool();
+    const counts = UI.filterCounts('idioms', base.map(x => String(x.id)));
+    const poolNow = exPool();
+    const n = UI.resolveCount(poolNow.length, state.quizCount);
+    let masked = 0, prepOk = 0;
+    poolNow.forEach(x => { const info = ixMaskInfo(x); if (info) { masked++; if (info.cand && info.cand.length) prepOk++; } });
+    const modeNote = state.exMode === 'prep'
+      ? `前置詞・副詞1語の穴埋めが作れるのは <b>${prepOk}</b> / ${poolNow.length} 件。残り ${poolNow.length - prepOk} 件は「熟語まるごと4択」に自動で切り替わります。`
+      : state.exMode === 'typing'
+        ? `タイピング穴埋めを生成できる例文：<b>${masked}</b> / ${poolNow.length} 件（大文字小文字・前後空白のゆれは許容）`
+        : `穴埋めを自動生成できる例文：<b>${masked}</b> / ${poolNow.length} 件（作れない例文は「この例文に合う熟語は？」形式に自動フォールバック）`;
+    host.innerHTML = `<div class="quiz-setup">
+      <div class="ix-hero">
+        <div class="ix-hero-k">📝 例文穴埋め ・ IDIOMS 500</div>
+        <h2>例文の空所に熟語をはめこもう</h2>
+        <p>全522件の例文から <b>熟語まるごと4択</b>／<b>前置詞・副詞1語4択</b>／<b>熟語タイピング</b>。和訳ヒントのON/OFFも選べるよ。</p>
+      </div>
+      <div class="lecture-block">
+        <div class="setup-block">
+          <div class="setup-label">✍️ 出題形式</div>
+          <div class="chips" id="exModeChips">${EXMODES.map(([k, l]) => `<button class="chip ${state.exMode === k ? 'active' : ''}" data-exmode="${k}" type="button" aria-pressed="${state.exMode === k}"><b>${l}</b></button>`).join('')}</div>
+        </div>
+        <div class="setup-block">
+          <div class="setup-label">🈳 和訳ヒント（例文の日本語訳）</div>
+          <div class="chips" id="exHintChips">
+            <button class="chip ${state.exHint ? 'active' : ''}" data-exhint="1" type="button" aria-pressed="${state.exHint}">ON（和訳を見せる）</button>
+            <button class="chip ${!state.exHint ? 'active' : ''}" data-exhint="0" type="button" aria-pressed="${!state.exHint}">OFF（和訳なし）</button>
+          </div>
+        </div>
+        <div class="setup-block">
+          <div class="setup-label">📏 出題範囲</div>
+          <div id="exRangeChips"><div class="chips">${rangeDefs().filter(r => r[0] !== 'review').map(([k, l]) => `<button class="chip ${state.range === k ? 'active' : ''}" data-range="${k}" type="button">${k === 'all' ? `全範囲 ${ALL.length + HAND.length}${CUSTOM.length ? '＋α' : ''}` : l}</button>`).join('')}</div></div>
+        </div>
+        <div class="setup-block">
+          <div class="setup-label">🎯 出題対象</div>
+          <div class="chips" id="exFilterChips">${UI.filterChipsHtml('idioms', state.filter, 'exfilter', counts, { flag: true })}</div>
+          <div class="fl-hint">${UI.filterHintHtml('idioms', { flag: true })}</div>
+        </div>
+        <div class="setup-block" style="margin-bottom:0">
+          <div class="setup-label">🔢 問題数</div>
+          <div class="chips" id="exCountChips">${UI.countChipsHtml(state.quizCount, 'excount', [10, 20])}</div>
+        </div>
+        <div class="ix-coverage" id="ixCoverage">${modeNote}</div>
+        <div class="setup-summary">
+          <div class="ss-text">対象 <b>${poolNow.length}</b> 件 ・ 出題 <b>${n}</b> 問</div>
+          <div class="btn-row">
+            <button class="btn primary big" id="exStart" type="button" ${poolNow.length ? '' : 'disabled'}>例文穴埋めスタート →</button>
+          </div>
+        </div>
+        ${UI.filterEmptyNote(poolNow.length)}
+      </div>
+    </div><div id="exStage"></div>`;
+    const setup = UI.qs('.quiz-setup', host);
+    const stage = UI.qs('#exStage', host);
+    host.querySelectorAll('[data-exmode]').forEach(c => c.addEventListener('click', () => { state.exMode = c.dataset.exmode; renderExTab(host, main); }));
+    host.querySelectorAll('[data-exhint]').forEach(c => c.addEventListener('click', () => { state.exHint = c.dataset.exhint === '1'; renderExTab(host, main); }));
+    host.querySelectorAll('[data-range]').forEach(c => c.addEventListener('click', () => { state.range = c.dataset.range; renderExTab(host, main); }));
+    host.querySelectorAll('[data-exfilter]').forEach(c => c.addEventListener('click', () => { state.filter = c.dataset.exfilter; renderExTab(host, main); }));
+    host.querySelectorAll('[data-excount]').forEach(c => c.addEventListener('click', () => { state.quizCount = c.dataset.excount === 'all' ? 'all' : Number(c.dataset.excount); renderExTab(host, main); }));
+    UI.qs('#exStart', host).addEventListener('click', () => {
+      const list = exPool();
+      if (!list.length) { UI.toast('この条件に例文がありません'); return; }
+      const picked = UI.sample(list, UI.resolveCount(list.length, state.quizCount));
+      const questions = picked.map(exMakeQuestion).filter(Boolean);
+      if (!questions.length) { UI.toast('出題できる例文がありません'); return; }
+      main.classList.add('in-quiz'); setup.classList.add('hidden');
+      try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+      UI.runQuiz(stage, { subject: 'idioms', title: '📝 例文穴埋め ・ ' + EXMODE_TITLE[state.exMode], questions: questions, flagToggle: true, onExit: () => { main.classList.remove('in-quiz'); stage.innerHTML = ''; renderExTab(host, main); } });
+    });
+  }
+
+  /* ============================================================
      カードタブ（フラッシュカード）
      ============================================================ */
   function renderCardTab(host, main) {
@@ -693,14 +1234,21 @@
     if (query && query.tab) {
       const t = query.tab;
       if (t === 'guide' || t === 'lecture') state.tab = 'guide';
+      else if (t === 'ex' || t === 'example' || t === 'cloze') state.tab = 'ex';
       else if (t === 'quiz') state.tab = 'quiz';
       else if (t === 'card' || t === 'flash') state.tab = 'card';
       else if (t === 'list' || t === 'search') state.tab = 'list';
     }
+    if (query && query.exmode) {
+      const em = query.exmode;
+      if (em === 'whole' || em === 'prep' || em === 'typing') { state.exMode = em; state.tab = 'ex'; }
+    }
+    if (query && query.tab === 'ex' && query.hint === '0') state.exHint = false;
     if (query && query.prep) { state.tab = 'guide'; state.guideTarget = 'prep-' + query.prep; }
 
     const modes = [
       { id: 'guide', icon: '📖', label: 'マジ講義', sub: '前置詞・動詞・ペア比較' },
+      { id: 'ex', icon: '📝', label: '例文穴埋め', sub: '熟語・前置詞・タイピング', hot: true },
       { id: 'quiz', icon: '⚡', label: 'クイズ', sub: '4択・空所補充・50/100/全問' },
       { id: 'card', icon: '🃏', label: 'カード', sub: 'フラッシュカード' },
       { id: 'list', icon: '🔍', label: '一覧・検索', sub: '500＋手書き22＋＋α' }
@@ -718,6 +1266,7 @@
     UI.qsa('.mode-item', main).forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.mode; render(main); }));
 
     if (state.tab === 'guide') renderGuide(body, main);
+    else if (state.tab === 'ex') renderExTab(body, main);
     else if (state.tab === 'quiz') renderQuizTab(body, main);
     else if (state.tab === 'card') renderCardTab(body, main);
     else renderList(body, main);
@@ -737,6 +1286,14 @@
   });
 
   window.renderIdioms = render;
+  /* 例文穴埋めの検証用フック（マスク生成の成功率集計などに使用。画面からは使わない） */
+  window.IDIOM_EX = {
+    maskInfo: ixMaskInfo,
+    enForms: ixEnForms,
+    normAnswer: ixNormAnswer,
+    all: () => EVERY.slice(),
+    exPool: exPool
+  };
   window.IDIOM_PLUS = {
     key: IKEY,
     reload: loadCustom,

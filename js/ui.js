@@ -257,7 +257,7 @@
   /* ---------- 統一モードバー（📖 マジ講義 / ⚡ クイズ / …） ---------- */
   UI.modebar = function (items, active) {
     return `<nav class="modebar" role="tablist" aria-label="学習モード">${items.map(it => `
-      <button class="mode-item ${it.id === active ? 'on' : ''}" data-mode="${it.id}" type="button" role="tab" aria-selected="${it.id === active}">
+      <button class="mode-item ${it.id === active ? 'on' : ''}${it.hot ? ' mode-hot' : ''}" data-mode="${it.id}" type="button" role="tab" aria-selected="${it.id === active}">
         <span class="mi-ic" aria-hidden="true">${it.icon}</span>
         <span class="mi-tx"><b>${UI.esc(it.label)}</b>${it.sub ? `<small>${UI.esc(it.sub)}</small>` : ''}</span>
       </button>`).join('')}</nav>`;
@@ -311,6 +311,7 @@
           if (e.key === 'Enter') { e.preventDefault(); const nb = UI.qs('#qNext', host); if (nb) nb.click(); }
           return;
         }
+        if (qs[idx] && qs[idx].type === 'typing') return;   /* タイピング問題は入力欄のEnterで回答 */
         if (/^[1-4]$/.test(e.key)) { e.preventDefault(); onChoose(parseInt(e.key, 10) - 1); }
         else if (e.key === '0') { e.preventDefault(); onChoose(-1); }
         else if (flagToggle && (e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -324,6 +325,7 @@
     function render() {
       if (idx >= total) return renderResult();
       const q = qs[idx]; answered = false;
+      const isTyping = q.type === 'typing';
       host.innerHTML = `
         <div class="quiz-card" role="group" aria-label="クイズ">
           <div class="quiz-top">
@@ -341,24 +343,55 @@
             : (need > 1 ? `<div class="q-pass-badge ${APP.passCount(subject, q.key) >= need ? 'good' : ''}">${APP.passCount(subject, q.key) >= need ? '✓ 習得 ' + need + '/' + need : '合格 ' + APP.passCount(subject, q.key) + '/' + need}</div>` : '')}
           <div class="quiz-prompt">${q.prompt}</div>
           ${q.sub ? `<div class="quiz-sub">${q.sub}</div>` : ''}
-          <div class="choices" id="qChoices">
+          ${isTyping
+            ? `<div class="ix-type-box">
+                 <input type="text" id="qTypeInput" class="ix-type-input" placeholder="${UI.esc(q.placeholder || '英語で入力')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="答えを英語で入力">
+                 <button class="btn primary ix-type-submit" id="qTypeSubmit" type="button">答える</button>
+               </div>
+               <div class="ix-type-fb" id="qTypeFeedback" role="status"></div>`
+            : `<div class="choices" id="qChoices">
             ${q.choices.map((c, i) => `<button class="choice" data-i="${i}" type="button"><span class="k" aria-hidden="true">${i + 1}</span><span class="ct">${c}</span></button>`).join('')}
-          </div>
-          <button class="qn-dontknow" id="qDontKnow" type="button">？ 分からない（要復習に記録）<span class="kbd" aria-hidden="true">0</span></button>
+          </div>`}
+          <button class="qn-dontknow" id="qDontKnow" type="button">？ 分からない（要復習に記録）<span class="kbd" aria-hidden="true">${isTyping ? '?' : '0'}</span></button>
           <div id="qExplain"></div>
         </div>`;
-      UI.qsa('.choice', host).forEach(btn => btn.addEventListener('click', () => onChoose(parseInt(btn.dataset.i, 10))));
+      if (isTyping) {
+        const inp = UI.qs('#qTypeInput', host);
+        const sb = UI.qs('#qTypeSubmit', host);
+        const submitTyping = () => {
+          if (answered) return;
+          const v = inp ? String(inp.value || '') : '';
+          if (!v.trim()) { if (inp) inp.focus(); return; }
+          onChoose(0, v);
+        };
+        if (sb) sb.addEventListener('click', submitTyping);
+        if (inp) {
+          inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitTyping(); } });
+          setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) { } } }, 30);
+        }
+      } else {
+        UI.qsa('.choice', host).forEach(btn => btn.addEventListener('click', () => onChoose(parseInt(btn.dataset.i, 10))));
+      }
       const dk = UI.qs('#qDontKnow', host); if (dk) dk.addEventListener('click', () => onChoose(-1));
       UI.qs('#qQuit', host).addEventListener('click', exit);
       if (flagToggle) UI.bindFlagToggles(host, subject);
       bindKeys();
     }
 
-    function onChoose(i) {
+    function onChoose(i, typed) {
       if (answered) return; answered = true;
       clearKeys();
       const q = qs[idx];
-      const correct = i >= 0 && i === q.answer;
+      const isTyping = q.type === 'typing';
+      let correct;
+      let typedText = '';
+      if (isTyping) {
+        typedText = String(typed == null ? '' : typed).trim();
+        const norm = (s) => String(s == null ? '' : s).toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?;:"]/g, ' ').replace(/\s+/g, ' ').trim();
+        correct = i >= 0 && !!typedText && (q.accept || []).some(a => norm(a) === norm(typedText));
+      } else {
+        correct = i >= 0 && i === q.answer;
+      }
       const before = APP.passCount(subject, q.key);
       if (correct) {
         correctCount++; combo++; if (combo > maxCombo) maxCombo = combo;
@@ -370,13 +403,24 @@
       const isNew = correct && need > 1 && before < need && after >= need;
       if (isNew) newlyMastered++;
       results.push({ correct: correct, prompt: stripHtml(q.prompt), answer: stripHtml(q.explain), key: q.key });
-      UI.qsa('.choice', host).forEach(btn => {
-        const bi = parseInt(btn.dataset.i, 10);
-        btn.disabled = true;
-        if (bi === q.answer) btn.classList.add('correct');
-        else if (bi === i) btn.classList.add('wrong');
-        else btn.classList.add('dim');
-      });
+      if (isTyping) {
+        const inp = UI.qs('#qTypeInput', host);
+        const sb = UI.qs('#qTypeSubmit', host);
+        if (inp) { inp.disabled = true; inp.classList.add(correct ? 'correct' : 'wrong'); }
+        if (sb) sb.disabled = true;
+        const fb = UI.qs('#qTypeFeedback', host);
+        if (fb) fb.innerHTML = correct
+          ? `⭕ 正解！ <b>${UI.esc(q.answerText || typedText)}</b>`
+          : `答え： <b>${UI.esc(q.answerText || '')}</b>${typedText ? `（あなたの答え：${UI.esc(typedText)}）` : ''}`;
+      } else {
+        UI.qsa('.choice', host).forEach(btn => {
+          const bi = parseInt(btn.dataset.i, 10);
+          btn.disabled = true;
+          if (bi === q.answer) btn.classList.add('correct');
+          else if (bi === i) btn.classList.add('wrong');
+          else btn.classList.add('dim');
+        });
+      }
       const dk = UI.qs('#qDontKnow', host); if (dk) dk.disabled = true;
       const pb = UI.qs('.q-pass-badge', host);
       if (pb && need > 1) {

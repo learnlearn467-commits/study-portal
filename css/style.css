@@ -2392,6 +2392,7 @@ button.bb-hm{display:flex; flex-direction:column; align-items:flex-start; justif
   .srs-subj-badge{min-height:44px; padding:0 10px; font-size:12.5px}
 }
 
+
 /* ぼんたん：100語ブロック選択（ソロ学習・カード・単語帳） */
 .bb-block-field{grid-column:1 / -1}
 .bb-block-row{display:flex; flex-direction:column; gap:8px}
@@ -2404,3 +2405,36 @@ button.bb-hm{display:flex; flex-direction:column; align-items:flex-start; justif
 .bb-list-sep:first-child{margin-top:0}
 .bb-list-sep b{font-size:13px; font-variant-numeric:tabular-nums}
 .bb-list-sep span{font-size:11px; font-weight:700; color:var(--ink-mute)}
+
+/* ============================================================
+   📝 イディオム例文穴埋めコーナー（#/idioms?tab=ex）
+   ============================================================ */
+.mode-item.mode-hot{background:linear-gradient(135deg, color-mix(in srgb, var(--brand) 11%, transparent), color-mix(in srgb, var(--brand-2) 13%, transparent))}
+.mode-item.mode-hot .mi-tx b{color:var(--brand-600)}
+.mode-item.mode-hot.on{background:linear-gradient(135deg, color-mix(in srgb, var(--brand) 20%, var(--surface)), color-mix(in srgb, var(--brand-2) 16%, var(--surface))); border-color:color-mix(in srgb, var(--brand) 45%, var(--line))}
+.ix-hero{margin:0 0 var(--sp-4); padding:var(--sp-4) var(--sp-5); border-radius:var(--r-lg); background:linear-gradient(135deg, color-mix(in srgb, var(--brand) 13%, var(--surface)), var(--surface)); border:1px solid color-mix(in srgb, var(--brand) 30%, var(--line))}
+.ix-hero-k{font-size:var(--fs-caption); font-weight:800; letter-spacing:.06em; color:var(--brand-600)}
+.ix-hero h2{margin:4px 0; font-size:var(--fs-headline); line-height:1.35; color:var(--ink)}
+.ix-hero p{margin:0; font-size:var(--fs-sub); color:var(--ink-soft); line-height:1.65}
+.ix-hint{margin-top:10px; padding:8px 12px; border-radius:10px; background:var(--surface-2); border-left:3px solid var(--brand); font-size:14px; font-weight:600; color:var(--ink-soft); line-height:1.55; text-align:left; text-wrap:pretty}
+.ix-sentence{line-height:1.5; overflow-wrap:anywhere}
+.ix-coverage{margin-top:var(--sp-3); font-size:var(--fs-caption); line-height:1.65; color:var(--ink-mute)}
+.ix-coverage b{color:var(--brand-600)}
+.ix-prep-ans{margin-top:8px; padding:6px 10px; border-radius:10px; background:var(--brand-soft); color:var(--brand-600); font-size:14px; font-weight:700; display:inline-block}
+.ix-type-box{display:flex; gap:8px; margin-top:var(--sp-3); flex-wrap:wrap}
+.ix-type-input{flex:1 1 200px; min-width:0; min-height:52px; padding:0 var(--sp-4); font-size:17px; font-weight:700; font-family:inherit; border:1.5px solid var(--line-strong); border-radius:12px; background:var(--surface); color:var(--ink)}
+.ix-type-input:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent)}
+.ix-type-input.correct{border-color:var(--good); background:var(--good-soft)}
+.ix-type-input.wrong{border-color:var(--bad); background:var(--bad-soft)}
+.ix-type-input[disabled]{opacity:.9}
+.ix-type-submit{min-height:52px; padding:0 var(--sp-5); flex:0 0 auto}
+.ix-type-fb{min-height:20px; margin-top:8px; font-size:14px; font-weight:700; color:var(--ink-soft); line-height:1.5}
+.ix-type-fb b{color:var(--brand-600)}
+@media (max-width:560px){
+  .ix-hero{padding:var(--sp-3) var(--sp-4)}
+  .ix-hero h2{font-size:var(--fs-sub)}
+  .ix-hero p{font-size:var(--fs-caption)}
+}
+@media (max-width:560px){
+  .modebar:has(.mode-hot) .mode-item:last-child:nth-child(odd){flex:1 1 100%; min-width:0}
+}
