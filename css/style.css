@@ -2391,3 +2391,16 @@ button.bb-hm{display:flex; flex-direction:column; align-items:flex-start; justif
   .srs-home-title b{font-size:18px}
   .srs-subj-badge{min-height:44px; padding:0 10px; font-size:12.5px}
 }
+
+/* ぼんたん：100語ブロック選択（ソロ学習・カード・単語帳） */
+.bb-block-field{grid-column:1 / -1}
+.bb-block-row{display:flex; flex-direction:column; gap:8px}
+.bb-block-row .bb-select{width:100%; font-weight:700}
+.bb-block-nav{display:flex; gap:8px}
+.bb-block-nav .bb-btn{flex:1 1 0; min-height:40px; padding:0 10px; font-size:12.5px; white-space:nowrap}
+.bb-block-nav .bb-btn[disabled]{opacity:.45; cursor:default; box-shadow:none}
+.bb-search-row select.bb-list-range{flex:1 1 220px; min-width:0; max-width:100%}
+.bb-list-sep{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 2px; padding:7px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--line); font-size:12.5px; font-weight:800; color:var(--brand-600); letter-spacing:.02em}
+.bb-list-sep:first-child{margin-top:0}
+.bb-list-sep b{font-size:13px; font-variant-numeric:tabular-nums}
+.bb-list-sep span{font-size:11px; font-weight:700; color:var(--ink-mute)}

@@ -188,7 +188,7 @@
     // カード
     cBack: { pron: true, pos: true, meaning: true, deriv: true, ex: true, tips: true },
     // 単語帳
-    listQ: '', listStage: 'all', listType: 'all', listLimit: 50,
+    listQ: '', listStage: 'all', listRange: 'all', listType: 'all', listLimit: 50,
     // 対戦
     battleLevel: '中級', battleCount: 10,
     // 内部
@@ -586,6 +586,57 @@
     }
   }
 
+  /* ---------- 100語ブロック（ホーム・ソロ学習・カード・単語帳で共通） ---------- */
+  const BLOCKS = (function () {
+    const max = DATA.reduce((m, w) => Math.max(m, Number(w.id) || 0), 0) || CUSTOM_BASE_ID;
+    const out = [];
+    for (let a = 1; a <= max; a += 100) {
+      const z = a + 99;
+      out.push({ key: a + '-' + z, from: a, to: z, label: `${a}–${z}` });
+    }
+    return out;
+  })();
+  const BLOCK_KEYS = BLOCKS.map(b => b.key);
+  function wordBlockKey(w) {
+    if (w.custom || Number(w.id) > CUSTOM_BASE_ID) return 'custom';
+    const a = Math.floor((Number(w.id) - 1) / 100) * 100 + 1;
+    return a + '-' + (a + 99);
+  }
+  function masterySnapshot() {
+    const blocks = {}, stages = {};
+    BLOCKS.forEach(b => { blocks[b.key] = { total: 0, mastered: 0 }; });
+    STAGES.forEach(s => { stages[String(s.id)] = { total: 0, mastered: 0 }; });
+    DATA.forEach(w => {
+      const k = wordBlockKey(w);
+      const b = blocks[k] || (blocks[k] = { total: 0, mastered: 0 });
+      const m = isMastered(w) ? 1 : 0;
+      b.total++; b.mastered += m;
+      const sk = String(w.stage);
+      if (stages[sk]) { stages[sk].total++; stages[sk].mastered += m; }
+    });
+    const custom = { total: CUSTOM.length, mastered: 0 };
+    CUSTOM.forEach(w => { if (isMastered(w)) custom.mastered++; });
+    return { blocks: blocks, stages: stages, custom: custom };
+  }
+  function rangeBlockKey(from, to) {
+    if (from === '' || to === '' || from == null || to == null) return '';
+    const k = Number(from) + '-' + Number(to);
+    return BLOCK_KEYS.indexOf(k) >= 0 ? k : '';
+  }
+  function currentBlockKey(st) {
+    if (st.stage === 'custom' && st.from === '' && st.to === '') return 'custom';
+    if (st.stage === 'all') return rangeBlockKey(st.from, st.to);
+    return '';
+  }
+  function currentRangeSelKey(st) {
+    if (st.stage === 'all' && st.from === '' && st.to === '') return 'all';
+    if (/^[123]$/.test(String(st.stage)) && st.from === '' && st.to === '') return 'stage-' + st.stage;
+    if (st.stage === 'custom' && st.from === '' && st.to === '') return 'custom';
+    if (st.stage === 'all') return rangeBlockKey(st.from, st.to);
+    return '';
+  }
+  function rangeBlockSeq() { return BLOCK_KEYS.concat(CUSTOM.length ? ['custom'] : []); }
+
   /* ============================================================
      🏠 ホーム（ポルンガ LEAP ホーム風）
      ============================================================ */
@@ -858,8 +909,30 @@
     const tipOpts = [['all', 'すべてのカテゴリ']].concat(TIPS_TYPES.map(t => [t.name, `${t.name}（${t.count}）`]));
     const base = rangePool(st);
     const counts = UI.filterCounts(SUBJECT, base.map(w => String(w.id)));
+    const snap = masterySnapshot();
+    const selKey = currentRangeSelKey(st);
+    const seq = rangeBlockSeq();
+    const curIdx = selKey ? seq.indexOf(selKey) : -1;
+    const prevIdx = curIdx > 0 ? curIdx - 1 : -1;
+    const nextIdx = curIdx < 0 ? (seq.length ? 0 : -1) : (curIdx + 1 < seq.length ? curIdx + 1 : -1);
     return `
       <div class="bb-filter-grid">
+        <div class="bb-field bb-block-field">
+          <div class="bb-field-k">100語ブロック（選ぶと番号範囲に即反映）</div>
+          <div class="bb-block-row">
+            <select id="${prefix}Block" class="bb-select" aria-label="100語ブロックで絞り込む">
+              ${selKey === '' ? '<option value="" selected disabled>（番号範囲を指定中）</option>' : ''}
+              <option value="all" ${selKey === 'all' ? 'selected' : ''}>すべて（全${allWords().length}語）</option>
+              ${STAGES.map(s => `<option value="stage-${s.id}" ${selKey === 'stage-' + s.id ? 'selected' : ''}>${esc(s.label)}（${s.from}–${s.to}）・習得 ${snap.stages[String(s.id)].mastered}/${snap.stages[String(s.id)].total}</option>`).join('')}
+              ${BLOCKS.map(b => `<option value="${b.key}" ${selKey === b.key ? 'selected' : ''}>#${b.label} ・習得 ${snap.blocks[b.key].mastered}/${snap.blocks[b.key].total}</option>`).join('')}
+              <option value="custom" ${selKey === 'custom' ? 'selected' : ''} ${CUSTOM.length ? '' : 'disabled'}>＋α マイ単語（${CUSTOM.length}語）・習得 ${snap.custom.mastered}/${snap.custom.total}</option>
+            </select>
+            <div class="bb-block-nav">
+              <button type="button" class="bb-btn ghost small" id="${prefix}BlockPrev" ${prevIdx < 0 ? 'disabled' : ''}>← 前の100語</button>
+              <button type="button" class="bb-btn primary small" id="${prefix}BlockNext" ${nextIdx < 0 ? 'disabled' : ''}>次の100語 →</button>
+            </div>
+          </div>
+        </div>
         <div class="bb-field">
           <div class="bb-field-k">Stage</div>
           <div class="chips" data-bbstage-group>
@@ -896,7 +969,34 @@
       </div>`;
   }
   function bindFilterControls(body, prefix, st, redraw, main) {
-    body.querySelectorAll('[data-bbstage]').forEach(b => b.addEventListener('click', () => { st.stage = b.dataset.bbstage; redraw(); }));
+    body.querySelectorAll('[data-bbstage]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.bbstage;
+      st.stage = v;
+      /* Stageや＋αを選んだら番号範囲はクリアして、そのStage全体を対象にする */
+      if (v !== 'all') { st.from = ''; st.to = ''; }
+      redraw();
+    }));
+    const applyBlockSel = (v) => {
+      if (v === 'all') { st.stage = 'all'; st.from = ''; st.to = ''; }
+      else if (/^stage-[123]$/.test(v)) { st.stage = v.slice(6); st.from = ''; st.to = ''; }
+      else if (v === 'custom') { st.stage = 'custom'; st.from = ''; st.to = ''; }
+      else if (v) { const p = v.split('-'); st.stage = 'all'; st.from = p[0]; st.to = p[1]; }
+      redraw();
+    };
+    const blkSel = document.getElementById(prefix + 'Block');
+    if (blkSel) blkSel.addEventListener('change', () => applyBlockSel(blkSel.value));
+    const stepBlock = (dir) => {
+      const seq = rangeBlockSeq();
+      const cur = currentBlockKey(st);
+      const i = cur ? seq.indexOf(cur) : -1;
+      const ni = i < 0 ? (dir > 0 ? 0 : -1) : i + dir;
+      if (ni < 0 || ni >= seq.length) return;
+      applyBlockSel(seq[ni]);
+    };
+    const bp = document.getElementById(prefix + 'BlockPrev');
+    if (bp) bp.addEventListener('click', () => stepBlock(-1));
+    const bn = document.getElementById(prefix + 'BlockNext');
+    if (bn) bn.addEventListener('click', () => stepBlock(1));
     const from = document.getElementById(prefix + 'From'), to = document.getElementById(prefix + 'To');
     const onRange = () => { st.from = from.value; st.to = to.value; sanitizeRanges(); redraw(); };
     if (from) from.addEventListener('change', onRange);
@@ -1504,9 +1604,15 @@
   /* ============================================================
      📖 単語帳・語源
      ============================================================ */
+  function listDefaultLimit() { return state.listRange === 'all' ? 50 : 100; }
   function listFiltered() {
     let list = state.listStage === 'custom' ? CUSTOM.slice() : allWords();
     if (state.listStage !== 'all' && state.listStage !== 'custom') list = list.filter(w => w.stage === Number(state.listStage));
+    if (state.listRange === 'custom') list = list.filter(w => w.custom);
+    else if (state.listRange !== 'all') {
+      const mm = String(state.listRange).match(/^(\d+)-(\d+)$/);
+      if (mm) { const a = Number(mm[1]), z = Number(mm[2]); list = list.filter(w => !w.custom && w.id >= a && w.id <= z); }
+    }
     if (state.listType === '__mine') list = list.filter(w => w.custom);
     else if (state.listType === '__flag') list = list.filter(w => UI.isFlagged(SUBJECT, String(w.id)));
     else if (state.listType !== 'all') list = list.filter(w => w.tipsType === state.listType);
@@ -1523,14 +1629,25 @@
     const list = listFiltered();
     const shown = list.slice(0, state.listLimit);
     const q = state.listQ.trim().toLowerCase();
-    return `
-      <div class="bb-list-meta">${list.length} 語ヒット${list.length > shown.length ? `（上位 ${shown.length} 語を表示）` : ''}</div>
-      <div class="bb-word-list">
-        ${shown.map(w => {
-          const mastered = isMastered(w);
-          const pcnt = mstreak(w.id);
-          const srsLb = APP.nextReviewLabel(SUBJECT, String(w.id));
-          return `<details class="bb-word">
+    const sepMode = state.listRange === 'all';
+    const sepCounts = {};
+    if (sepMode) list.forEach(w => { const k = wordBlockKey(w); sepCounts[k] = (sepCounts[k] || 0) + 1; });
+    let lastSep = null;
+    const rows = shown.map(w => {
+      let sep = '';
+      if (sepMode) {
+        const sk = wordBlockKey(w);
+        if (sk !== lastSep) {
+          lastSep = sk;
+          sep = sk === 'custom'
+            ? `<div class="bb-list-sep" data-bbsep="custom"><b>＋α マイ単語</b><span>${sepCounts[sk] || 0}語</span></div>`
+            : `<div class="bb-list-sep" data-bbsep="${sk}"><b>${sk.split('-').map(x => '#' + x).join('–')}</b><span>${sepCounts[sk] || 0}語</span></div>`;
+        }
+      }
+      const mastered = isMastered(w);
+      const pcnt = mstreak(w.id);
+      const srsLb = APP.nextReviewLabel(SUBJECT, String(w.id));
+      return sep + `<details class="bb-word">
             <summary>
               <span class="bb-wid">${w.custom ? '＋' : ''}${w.id}</span>
               <span class="bb-wmain">
@@ -1548,11 +1665,15 @@
               </div>
             </div>
           </details>`;
-        }).join('') || '<div class="empty">見つかりませんでした</div>'}
+    }).join('');
+    return `
+      <div class="bb-list-meta">${list.length} 語ヒット${list.length > shown.length ? `（上位 ${shown.length} 語を表示）` : ''}</div>
+      <div class="bb-word-list">
+        ${rows || '<div class="empty">見つかりませんでした</div>'}
       </div>
       ${list.length > shown.length ? `<div class="center mt12"><button type="button" class="btn small" id="bbMore">もっと見る（＋50）</button></div>` : ''}`;
   }
-  function bindList(wrap, main) {
+  function bindList(wrap, main, redrawList) {
     wrap.querySelectorAll('[data-bbsay]').forEach(b => b.addEventListener('click', () => speak(b.dataset.bbsay)));
     UI.bindFlagToggles(wrap, SUBJECT);
     wrap.querySelectorAll('[data-bbedit]').forEach(b => b.addEventListener('click', () => openCustomModal(main, b.dataset.bbedit)));
@@ -1568,6 +1689,7 @@
   }
   function renderListTab(body, main) {
     const flagCount = allWords().filter(w => UI.isFlagged(SUBJECT, String(w.id))).length;
+    const snap = masterySnapshot();
     body.innerHTML = `
       <div class="bb-plus-bar">
         <button type="button" class="bb-btn primary" id="bbAddWordList">＋ マイ単語を追加</button>
@@ -1582,6 +1704,11 @@
             ${STAGES.map(s => `<option value="${s.id}" ${state.listStage === String(s.id) ? 'selected' : ''}>${esc(s.label)}（${s.from}–${s.to}）</option>`).join('')}
             <option value="custom" ${state.listStage === 'custom' ? 'selected' : ''}>＋α マイ単語（${CUSTOM.length}語）</option>
           </select>
+          <select id="bbListRange" class="bb-select bb-list-range" aria-label="100語ブロックで絞る">
+            <option value="all" ${state.listRange === 'all' ? 'selected' : ''}>すべて（${allWords().length}語・区切り見出しつき）</option>
+            ${BLOCKS.map(b => `<option value="${b.key}" ${state.listRange === b.key ? 'selected' : ''}>#${b.label} ・習得 ${snap.blocks[b.key].mastered}/${snap.blocks[b.key].total}</option>`).join('')}
+            <option value="custom" ${state.listRange === 'custom' ? 'selected' : ''}>＋α マイ単語（${CUSTOM.length}語）</option>
+          </select>
         </div>
         <div class="bb-typemap" role="group" aria-label="語源・Tipsタイプで絞る">
           <button type="button" class="bb-typecard ${state.listType === 'all' ? 'on' : ''}" data-bbtype="all"><b>すべて</b><small>${allWords().length}語</small></button>
@@ -1592,7 +1719,7 @@
       </section>
       <section class="bb-panel" id="bbListWrap"></section>`;
     const wrap = document.getElementById('bbListWrap');
-    const redrawList = () => { wrap.innerHTML = listHtml(); bindList(wrap, main); };
+    const redrawList = () => { wrap.innerHTML = listHtml(); bindList(wrap, main, redrawList); };
     redrawList();
     /* 一覧で★を押したら「★ 苦手」タイプカードの件数も即更新（絞り込み中なら行も反映） */
     wrap.addEventListener('flagtoggle', () => {
@@ -1603,13 +1730,29 @@
     document.getElementById('bbAddWordList').addEventListener('click', () => openCustomModal(main));
     const inp = document.getElementById('bbSearch');
     // IME未確定中は描画スキップ・確定時に1回だけ描画（input自体は再生成しない）
-    UI.bindSearchInput(inp, (v) => { state.listQ = v; state.listLimit = 50; redrawList(); });
+    UI.bindSearchInput(inp, (v) => { state.listQ = v; state.listLimit = listDefaultLimit(); redrawList(); });
     document.getElementById('bbListStage').addEventListener('change', e => {
-      state.listStage = e.target.value; state.listLimit = 50;
+      state.listStage = e.target.value;
+      if (state.listStage !== 'all') { state.listRange = 'all'; const lr = document.getElementById('bbListRange'); if (lr) lr.value = 'all'; }
+      state.listLimit = 50;
       redrawList();
     });
+    document.getElementById('bbListRange').addEventListener('change', e => {
+      state.listRange = e.target.value;
+      if (state.listRange !== 'all') {
+        state.listStage = 'all'; const ls = document.getElementById('bbListStage'); if (ls) ls.value = 'all';
+        state.listLimit = 100;   /* 100語ブロックは全100語を一気に表示 */
+      } else {
+        state.listLimit = 50;
+      }
+      redrawList();
+      try {
+        const w = document.getElementById('bbListWrap');
+        if (w) w.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) { }
+    });
     body.querySelectorAll('[data-bbtype]').forEach(b => b.addEventListener('click', () => {
-      state.listType = b.dataset.bbtype; state.listLimit = 50;
+      state.listType = b.dataset.bbtype; state.listLimit = listDefaultLimit();
       body.querySelectorAll('[data-bbtype]').forEach(x => x.classList.toggle('on', x === b));
       redrawList();
     }));
