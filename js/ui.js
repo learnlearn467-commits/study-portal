@@ -184,6 +184,35 @@
     return poolLength ? '' : '<div class="filter-empty" role="status">🌱 該当する問題はまだありません。範囲やフィルタを変えてみてね。</div>';
   };
 
+  /* ---------- セッション完了画面：詳細モーダル（ぼんぼん・汎用クイズ共通） ---------- */
+  UI.openDetailModal = function (title, bodyHtml, opts) {
+    opts = opts || {};
+    const prevModal = document.getElementById('resDetailModal');
+    if (prevModal) prevModal.remove();
+    const prevFocus = document.activeElement;
+    const el = document.createElement('div');
+    el.className = 'res-modal';
+    el.id = 'resDetailModal';
+    el.innerHTML = `<div class="res-modal-back" data-res-close></div>
+      <div class="res-modal-card" role="dialog" aria-modal="true" aria-label="${UI.esc(title || '詳細')}">
+        <div class="res-modal-head"><span class="res-modal-title">${UI.esc(title || '詳細')}</span><button type="button" class="res-modal-x" data-res-close aria-label="閉じる">✕</button></div>
+        <div class="res-modal-body">${bodyHtml}</div>
+      </div>`;
+    document.body.appendChild(el);
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+    const close = () => {
+      document.removeEventListener('keydown', onKey);
+      if (el.parentNode) el.remove();
+      try { if (prevFocus && prevFocus.focus && document.contains(prevFocus)) prevFocus.focus({ preventScroll: true }); } catch (e) { }
+    };
+    el.querySelectorAll('[data-res-close]').forEach(b => b.addEventListener('click', close));
+    document.addEventListener('keydown', onKey);
+    const x = el.querySelector('.res-modal-x'); if (x) { try { x.focus({ preventScroll: true }); } catch (e) { } }
+    el._close = close;
+    if (opts.onOpen) opts.onOpen(el, close);
+    return el;
+  };
+
   UI.toast = function (msg) {
     const t = document.getElementById('toast');
     if (!t) return;
@@ -225,8 +254,20 @@
       '</div>';
   };
 
+  function decodeEntities(s) {
+    return String(s == null ? '' : s).replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos|nbsp);/g, (m, e) => {
+      if (e === 'amp') return '&';
+      if (e === 'lt') return '<';
+      if (e === 'gt') return '>';
+      if (e === 'quot') return '"';
+      if (e === 'apos') return "'";
+      if (e === 'nbsp') return ' ';
+      const n = e.charAt(1) === 'x' || e.charAt(1) === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      try { return isNaN(n) ? m : String.fromCodePoint(n); } catch (err) { return m; }
+    });
+  }
   function stripHtml(s) {
-    return String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    return decodeEntities(String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim());
   }
 
   /* ---------- 達成率パネル（全教科共通・3回合格基準の明示） ---------- */
@@ -402,7 +443,7 @@
       const after = APP.passCount(subject, q.key);
       const isNew = correct && need > 1 && before < need && after >= need;
       if (isNew) newlyMastered++;
-      results.push({ correct: correct, prompt: stripHtml(q.prompt), answer: stripHtml(q.explain), key: q.key });
+      results.push({ correct: correct, prompt: stripHtml(q.prompt), answer: stripHtml(q.explain), key: q.key, rawPrompt: q.prompt, rawExplain: q.explain, rawSub: q.sub, rawHint: q.hint, word: q.word || '' });
       if (isTyping) {
         const inp = UI.qs('#qTypeInput', host);
         const sb = UI.qs('#qTypeSubmit', host);
@@ -469,48 +510,74 @@
 
     function renderResult() {
       clearKeys();
+      try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
       const n = qs.length, pct = Math.round(correctCount / n * 100);
       if (window.FX && FX.se) FX.se.complete(pct);
       const secs = Math.round((Date.now() - startTime) / 1000);
       const msg = pct >= 90 ? '最高！この調子 🎉' : pct >= 70 ? 'いい感じ！👍' : pct >= 50 ? '半分クリア。あと少し 💪' : 'ここは復習リストに入れておこう 📝';
-      const passNote = need > 1
-        ? `<div class="result-pass-note">🏅 合格${need}回で習得 ・ このセッションで新たに習得 <b>${newlyMastered}</b> 件</div>`
-        : '';
+      const wrongN = wrongKeys.length;
+      const isExCloze = /例文穴埋め/.test(title || '');
+      const listTitle = subject === 'idioms' ? (isExCloze ? '出題一覧' : '出題イディオム一覧') : '出題一覧';
+      const fmtNo = (r, ri) => {
+        const k = String(r.key == null ? '' : r.key);
+        if (subject === 'idioms' && /^\d+$/.test(k)) return k.padStart(3, '0');
+        if (/^\d+$/.test(k) && k.length <= 4) return k.padStart(4, '0');
+        return String(ri + 1).padStart(3, '0');
+      };
+      const listMean = (r) => {
+        let t = r.answer || '';
+        if (subject === 'idioms') {
+          const mm = r.rawExplain ? /<span class="ec-answer">([\s\S]*?)<\/span>/.exec(r.rawExplain) : null;
+          if (mm) t = stripHtml(mm[1]);
+          const w = String(r.word || '');
+          if (w && t.indexOf(w) === 0) t = t.slice(w.length).replace(/^\s*[＝=]\s*/, '');
+          const eqPos = t.indexOf('＝') >= 0 ? t.indexOf('＝') : t.indexOf('=');
+          if (eqPos >= 0) {
+            const right = t.slice(eqPos + 1).trim();
+            t = right || t.slice(0, eqPos).trim();
+          }
+        }
+        return t;
+      };
       /* 全問（数百〜2,000問）でも軽く保つため、出題一覧は先頭100件から「もっと見る」で追加表示 */
       const ROW_STEP = 100;
-      const rowHtml = (r, ri) => `<li class="result-row ${r.correct ? 'ok' : 'ng'}">
-              <span class="rl-mark" aria-label="${r.correct ? '正解' : '不正解'}">${r.correct ? '✓' : '✗'}</span>
-              <span class="rl-no">${ri + 1}</span>
-              <span class="rl-main"><span class="rl-prompt">${UI.esc(r.prompt)}</span><span class="rl-ans">${UI.esc(r.answer)}</span></span>
-              ${flagToggle ? `<span class="rl-flag">${UI.flagBtnHtml(subject, r.key, { title: '苦手マーク' })}</span>` : ''}
+      const rowHtml = (r, ri) => `<li class="res-row result-row ${r.correct ? 'ok' : 'ng'}" data-res-ri="${ri}">
+              <span class="rl-mark res-mark" aria-label="${r.correct ? '正解' : '不正解'}">${r.correct ? '✓' : '✕'}</span>
+              <span class="rl-no res-no">${fmtNo(r, ri)}</span>
+              <span class="rl-main res-main"><b class="rl-prompt res-word">${UI.esc(r.prompt || r.word || '')}</b><span class="rl-ans res-mean">${UI.esc(listMean(r))}</span></span>
+              <button type="button" class="res-det" data-res-detail="${ri}" aria-label="${UI.esc((r.word || r.prompt || '').slice(0, 30))}の詳細を開く">詳細</button>
             </li>`;
       const firstRows = Math.min(results.length, ROW_STEP);
-      const listHtml = results.length ? `<div class="result-list-wrap">
-          <div class="result-list-title">出題一覧（${results.length}問）</div>
-          <ol class="result-list" id="qResultList">
+      const listHtml = results.length ? `<div class="res-card res-list-card result-list-wrap">
+          <div class="res-list-h result-list-title">${listTitle}<span>（${results.length}問）</span></div>
+          <ol class="res-list result-list" id="qResultList">
             ${results.slice(0, firstRows).map(rowHtml).join('')}
           </ol>
-          ${results.length > firstRows ? `<button class="btn big mt12" id="qMoreList" type="button">もっと見る（残り ${results.length - firstRows} 問）</button>` : ''}
+          ${results.length > firstRows ? `<button class="res-more-btn" id="qMoreList" type="button">もっと見る（残り ${results.length - firstRows} 問）</button>` : ''}
         </div>` : '';
+      const metaPills = [
+        `<span class="res-meta-pill">⏱ ${secs}秒 ・ ${UI.esc(msg)}</span>`,
+        (maxCombo >= 2 || need > 1) ? `<span class="res-meta-pill">${maxCombo >= 2 ? `🔥 最大 ${maxCombo} 連続正解` : ''}${maxCombo >= 2 && need > 1 ? ' ・ ' : ''}${need > 1 ? `🏅 新たに習得 ${newlyMastered} 件（合格${need}回で習得）` : ''}</span>` : '',
+        wrongN ? `<span class="res-meta-pill">📝 間違えた${wrongN}問は「苦手復習キュー」へ</span>` : ''
+      ].filter(Boolean).join('');
       host.innerHTML = `
-        <div class="result-card">
-          <div class="kicker">SESSION COMPLETE</div>
-          <h2 class="result-title">セッション完了</h2>
-          <div class="result-stats">
-            <div class="rs-box"><span class="rs-k">正解数</span><b class="rs-v">${correctCount}<small> / ${n}</small></b></div>
-            <div class="rs-box"><span class="rs-k">正答率</span><b class="rs-v">${pct}<small>%</small></b></div>
+        <div class="res-screen">
+          <div class="res-card res-main-card result-card">
+            <h2 class="res-title result-title">セッション完了</h2>
+            <div class="res-kpis result-stats">
+              <div class="res-kpi"><span class="res-kpi-k">正解数</span><b class="res-kpi-v ok">${correctCount}<span class="res-kpi-sub"> / ${n}</span></b></div>
+              <div class="res-kpi"><span class="res-kpi-k">正答率</span><b class="res-kpi-v pct">${pct}<span class="res-kpi-sub">%</span></b></div>
+            </div>
+            <div class="res-actions">
+              ${wrongN ? `<button class="res-btn retry" id="rRetryWrong" type="button">↻ 間違えた${wrongN}問だけ復習</button>` : ''}
+              <div class="res-sub">
+                <button class="res-btn go" id="rAgain" type="button">▷ 同じ設定でもう一度</button>
+                ${options.onExit ? '<button class="res-btn back" id="rSetup" type="button">設定に戻る</button>' : ''}
+              </div>
+              <button class="res-home" id="rHome" type="button">ホームへ</button>
+            </div>
           </div>
-          <p class="result-msg">${secs}秒 ・ ${msg}</p>
-          <div class="result-bar"><i style="width:${pct}%"></i></div>
-          ${maxCombo >= 2 ? `<div class="result-combo">🔥 最大 ${maxCombo} 連続正解</div>` : ''}
-          ${passNote}
-          ${wrongKeys.length ? `<p class="small muted mt12">間違えた ${wrongKeys.length} 問は「苦手復習キュー」に入りました。</p>` : ''}
-          <div class="result-actions">
-            <button class="btn primary big" id="rAgain" type="button">▷ 同じ設定でもう一度</button>
-            ${wrongKeys.length ? '<button class="btn big" id="rRetryWrong" type="button">間違えた問題をもう一度</button>' : ''}
-            ${options.onExit ? '<button class="btn big" id="rSetup" type="button">設定に戻る</button>' : ''}
-            <button class="btn ghost big" id="rHome" type="button">ホームへ</button>
-          </div>
+          ${metaPills ? `<div class="res-meta-row">${metaPills}</div>` : ''}
           ${listHtml}
         </div>`;
       const again = UI.qs('#rAgain', host);
@@ -521,14 +588,34 @@
         const sub = qs.filter(q => set.has(String(q.key)));
         UI.runQuiz(host, Object.assign({}, options, { questions: UI.shuffle(sub), title: (title ? title + '・' : '') + '間違えた問題' }));
       });
+      const openDetail = (ri) => {
+        const r = results[ri]; if (!r) return;
+        const body = `
+          <div class="res-m-status ${r.correct ? 'ok' : 'ng'}"><span class="res-mark">${r.correct ? '✓' : '✕'}</span><b>${r.correct ? '正解' : '不正解'}</b></div>
+          ${r.rawSub ? `<div class="res-m-sub">${r.rawSub}</div>` : ''}
+          <div class="res-m-prompt">${r.rawPrompt || UI.esc(r.prompt || '')}</div>
+          ${r.rawExplain ? `<div class="res-m-explain">${r.rawExplain}</div>` : (r.answer ? `<div class="res-m-explain">${UI.esc(r.answer)}</div>` : '')}
+          ${r.rawHint ? `<div class="res-m-hint">💡 ${r.rawHint}</div>` : ''}
+          ${UI.srsLineHtml(subject, r.key)}
+          ${flagToggle ? `<div class="res-m-flag">${UI.flagBtnHtml(subject, r.key, { long: true, title: '苦手マーク' })}</div>` : ''}
+          <div class="res-m-key">No. ${fmtNo(r, ri)}</div>`;
+        UI.openDetailModal('詳細', body, {
+          onOpen: (m) => { if (flagToggle) UI.bindFlagToggles(m, subject); }
+        });
+      };
+      const ol = UI.qs('#qResultList', host);
+      if (ol) ol.addEventListener('click', (e) => {
+        const b = e.target && e.target.closest ? e.target.closest('[data-res-detail]') : null;
+        if (b) openDetail(parseInt(b.dataset.resDetail, 10));
+      });
       const more = UI.qs('#qMoreList', host);
       if (more) {
         let shownRows = firstRows;
         more.addEventListener('click', () => {
-          const ol = UI.qs('#qResultList', host);
-          if (!ol) return;
+          const listEl = UI.qs('#qResultList', host);
+          if (!listEl) return;
           const next = Math.min(results.length, shownRows + ROW_STEP);
-          ol.insertAdjacentHTML('beforeend', results.slice(shownRows, next).map(rowHtml).join(''));
+          listEl.insertAdjacentHTML('beforeend', results.slice(shownRows, next).map((r, k) => rowHtml(r, shownRows + k)).join(''));
           shownRows = next;
           if (shownRows >= results.length) more.remove();
           else more.textContent = `もっと見る（残り ${results.length - shownRows} 問）`;

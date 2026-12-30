@@ -1357,6 +1357,7 @@
 
   function renderResult(body, main) {
     clearKey();
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
     const s = state.session; if (!s) { renderQuizTab(body, main); return; }
     const total = Math.max(1, s.answeredCount);
     const pct = total ? Math.round(s.correct / total * 100) : 0;
@@ -1370,59 +1371,83 @@
       : (pct >= 90 ? '最高！この調子 🎉' : pct >= 70 ? 'いい感じ！👍' : pct >= 50 ? '半分クリア。あと少し 💪' : '要復習に入った語を回そう 📝');
     const wrongWords = Array.from(new Set(s.wrongKeys)).map(id => byId(id)).filter(Boolean);
     const LIST_STEP = 100;
-    const listRowHtml = (q) => {
+    const listRowHtml = (q, qi) => {
       const w = q.w;
       const ok = q._result === 'ok', ng = q._result === 'ng';
-      const pc = APP.passCount(SUBJECT, String(q.key));
-      return `<div class="bb-rl-row ${ok ? 'ok' : (ng ? 'ng' : '')}">
-        <span class="bb-rl-mark" aria-label="${ok ? '正解' : (ng ? '不正解' : '未回答')}">${ok ? '✓' : (ng ? '✗' : '—')}</span>
-        <span class="bb-rl-id">${String(w.id).padStart(4, '0')}</span>
-        <span class="bb-rl-main"><b class="bb-rl-word">${esc(w.word)}</b><span class="bb-rl-pron">${esc(w.pron || '')}</span><span class="bb-rl-mean">${esc(meaningText(w))}</span></span>
-        <span class="bb-rl-pass ${pc >= NEED ? 'good' : ''}">${pc >= NEED ? '✓ 習得' : `${pc}/3`}</span>
-        ${UI.flagBtnHtml(SUBJECT, String(q.key), { title: '苦手マーク' })}
-        <button type="button" class="bb-rl-say" data-bbsay="${esc(w.word)}" aria-label="${esc(w.word)}の音声を再生">🔊</button>
-        <details class="bb-rl-det"><summary>詳細</summary><div class="bb-rl-detbody">${detailHtml(w)}</div></details>
+      return `<div class="res-row bb-rl-row ${ok ? 'ok' : (ng ? 'ng' : '')}" data-bb-ri="${qi}">
+        <span class="bb-rl-mark res-mark" aria-label="${ok ? '正解' : (ng ? '不正解' : '未回答')}">${ok ? '✓' : (ng ? '✕' : '—')}</span>
+        <span class="bb-rl-id res-no">${String(w.id).padStart(4, '0')}</span>
+        <span class="bb-rl-main res-main"><b class="bb-rl-word res-word">${esc(w.word)}</b><span class="bb-rl-mean res-mean">${esc(meaningText(w))}</span></span>
+        <button type="button" class="res-say bb-rl-say" data-bbsay="${esc(w.word)}" aria-label="${esc(w.word)}の音声を再生">🔊</button>
+        <button type="button" class="res-det" data-bb-detail="${qi}" aria-label="${esc(w.word)}の詳細を開く">詳細</button>
       </div>`;
     };
     const shownRows = Math.min(s.questions.length, LIST_STEP);
-    const listRows = s.questions.slice(0, shownRows).map(listRowHtml).join('');
+    const listRows = s.questions.slice(0, shownRows).map((q, qi) => listRowHtml(q, qi)).join('');
+    const openDetail = (qi) => {
+      const q = s.questions[qi]; if (!q) return;
+      const w = q.w; const pc = APP.passCount(SUBJECT, String(q.key));
+      const ok = q._result === 'ok', ng = q._result === 'ng';
+      const detail = `
+        <div class="res-m-status ${ok ? 'ok' : (ng ? 'ng' : '')}"><span class="res-mark">${ok ? '✓' : (ng ? '✕' : '—')}</span><b>${ok ? '正解' : (ng ? '不正解' : '未回答')}</b></div>
+        <div class="res-m-detail">${detailHtml(w)}</div>
+        <div class="res-m-foot">
+          <span class="bb-rl-pass res-m-pass ${pc >= NEED ? 'good' : ''}">${pc >= NEED ? '✓ 習得 3/3' : `合格 ${pc}/3 ・ あと${NEED - pc}回で習得`}</span>
+          <button type="button" class="res-m-say" data-bbsay="${esc(w.word)}">🔊 発音</button>
+          ${UI.flagBtnHtml(SUBJECT, String(q.key), { long: true, title: '苦手マーク' })}
+        </div>`;
+      UI.openDetailModal('詳細', detail, {
+        onOpen: (m) => {
+          UI.bindFlagToggles(m, SUBJECT);
+          m.addEventListener('click', (e) => { const b = e.target && e.target.closest ? e.target.closest('[data-bbsay]') : null; if (b) speak(b.dataset.bbsay); });
+        }
+      });
+    };
+    const metaPills = [
+      `<span class="res-meta-pill">⏱ ${secs}秒 ・ ${esc(msg)}</span>`,
+      `<span class="res-meta-pill">${s.maxCombo >= 2 ? `🔥 最大 ${s.maxCombo} 連続正解 ・ ` : ''}🏅 今回の新規習得 <b>+${s.newlyMastered || 0}</b> 語（3回合格で習得）</span>`,
+      s.battle ? `<span class="res-meta-pill">あなた HP ${Math.max(0, s.battle.hpPlayer)} ／ AI HP ${Math.max(0, s.battle.hpAi)}</span>` : '',
+      wrongWords.length ? `<span class="res-meta-pill">📝 間違えた${wrongWords.length}語は要復習に入りました</span>` : ''
+    ].filter(Boolean).join('');
     body.innerHTML = `
-      <div class="bb-result bb-panel">
-        <div class="bb-result-kicker">${s.battle ? 'BATTLE RESULT' : 'SESSION COMPLETE'}</div>
-        <h2 class="bb-result-title">${s.battle ? '対戦結果' : 'セッション完了'}</h2>
-        <div class="bb-result-stats">
-          <div class="bb-rs"><span>正解数</span><b>${s.correct}<small> / ${total}</small></b></div>
-          <div class="bb-rs"><span>正答率</span><b>${pct}<small>%</small></b></div>
-          <div class="bb-rs gold"><span>新規MASTERED</span><b>+${s.newlyMastered || 0}<small> 語</small></b></div>
+      <div class="bb-result res-screen">
+        <div class="res-card res-main-card">
+          <h2 class="res-title bb-result-title">${s.battle ? '対戦結果' : 'セッション完了'}</h2>
+          <div class="res-kpis bb-result-stats">
+            <div class="res-kpi"><span class="res-kpi-k">正解数</span><b class="res-kpi-v ok">${s.correct}<span class="res-kpi-sub"> / ${total}</span></b></div>
+            <div class="res-kpi"><span class="res-kpi-k">正答率</span><b class="res-kpi-v pct">${pct}<span class="res-kpi-sub">%</span></b></div>
+          </div>
+          <div class="res-actions">
+            ${wrongWords.length ? `<button type="button" class="res-btn retry" id="bbRetryWrong">↻ 間違えた${wrongWords.length}語だけ復習</button>` : ''}
+            <div class="res-sub">
+              <button type="button" class="res-btn go" id="bbAgain">▷ 同じ設定でもう一度</button>
+              <button type="button" class="res-btn back" id="bbToSetup">設定に戻る</button>
+            </div>
+            <button type="button" class="res-home" id="bbToHome">ホームへ</button>
+          </div>
         </div>
-        <p class="bb-result-msg">${secs}秒 ・ ${esc(msg)}</p>
-        ${s.battle ? `<div class="bb-result-battle">あなた HP ${Math.max(0, s.battle.hpPlayer)} ／ AI HP ${Math.max(0, s.battle.hpAi)}</div>` : ''}
-        <div class="bb-result-bar"><i style="width:${pct}%"></i></div>
-        ${s.maxCombo >= 2 ? `<div class="bb-result-combo">🔥 最大 ${s.maxCombo} 連続正解</div>` : ''}
-        <div class="bb-result-rule">🏅 単語は3回合格で習得 ・ 今回の新規習得 <b>+${s.newlyMastered || 0}</b> 語</div>
-        ${wrongWords.length ? `<div class="bb-wrong-list"><div class="bb-d-k">間違えた単語（${wrongWords.length}）— 要復習に入りました</div>
-          ${wrongWords.map(w => `<div class="bb-wrong-item"><b>${esc(w.word)}</b> <span class="bb-d-pron">${esc(w.pron)}</span> — ${esc(meaningText(w))}</div>`).join('')}</div>` : ''}
-        <div class="bb-result-actions">
-          <button type="button" class="bb-btn primary big" id="bbAgain">▷ 同じ設定でもう一度</button>
-          ${wrongWords.length ? '<button type="button" class="bb-btn big" id="bbRetryWrong">間違えた語をもう一度</button>' : ''}
-          <button type="button" class="bb-btn" id="bbToSetup">設定に戻る</button>
-          <button type="button" class="bb-btn ghost" id="bbToHome">ホームへ</button>
-        </div>
-        <div class="bb-result-list">
-          <div class="bb-result-list-h">出題単語一覧（${s.questions.length}語）</div>
-          <div id="bbResultRows">${listRows}</div>
-          ${s.questions.length > shownRows ? `<button type="button" class="bb-btn big mt12" id="bbListMore">もっと見る（残り ${s.questions.length - shownRows} 語）</button>` : ''}
+        ${metaPills ? `<div class="res-meta-row">${metaPills}</div>` : ''}
+        <div class="res-card res-list-card">
+          <div class="res-list-h bb-result-list-h">出題単語一覧<span>（${s.questions.length}語）</span></div>
+          <div id="bbResultRows" class="res-list">${listRows}</div>
+          ${s.questions.length > shownRows ? `<button type="button" class="res-more-btn" id="bbListMore">もっと見る（残り ${s.questions.length - shownRows} 語）</button>` : ''}
         </div>
       </div>`;
     UI.bindFlagToggles(body, SUBJECT);
     const rowsBox = document.getElementById('bbResultRows');
-    if (rowsBox) rowsBox.addEventListener('click', (e) => { const b = e.target && e.target.closest ? e.target.closest('[data-bbsay]') : null; if (b) speak(b.dataset.bbsay); });
+    if (rowsBox) rowsBox.addEventListener('click', (e) => {
+      const t = e.target;
+      const b = t && t.closest ? t.closest('[data-bbsay]') : null;
+      if (b) { speak(b.dataset.bbsay); return; }
+      const d = t && t.closest ? t.closest('[data-bb-detail]') : null;
+      if (d) openDetail(parseInt(d.dataset.bbDetail, 10));
+    });
     const moreBtn = document.getElementById('bbListMore');
     if (moreBtn) {
       let shown = shownRows;
       moreBtn.addEventListener('click', () => {
         const next = Math.min(s.questions.length, shown + LIST_STEP);
-        rowsBox.insertAdjacentHTML('beforeend', s.questions.slice(shown, next).map(listRowHtml).join(''));
+        rowsBox.insertAdjacentHTML('beforeend', s.questions.slice(shown, next).map((q, k) => listRowHtml(q, shown + k)).join(''));
         shown = next;
         if (shown >= s.questions.length) moreBtn.remove();
         else moreBtn.textContent = `もっと見る（残り ${s.questions.length - shown} 語）`;
