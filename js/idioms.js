@@ -1396,9 +1396,21 @@
     all: () => EVERY.slice(),
     exPool: exPool
   };
+  /* クラウド同期などで届いた変更を、今の画面（タブ・検索・スクロール位置）を保ったまま反映 */
+  function refreshInPlace() {
+    loadCustom();
+    if (document.body.classList.contains('quiz-focus')) return;
+    const main = document.getElementById('main');
+    if (!main || !document.getElementById('idiomBody')) return;
+    if (main.classList.contains('in-quiz')) return;
+    const sy = (typeof window.scrollY === 'number') ? window.scrollY : 0;
+    render(main);
+    try { window.scrollTo({ top: sy, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, sy); }
+  }
   window.IDIOM_PLUS = {
     key: IKEY,
     reload: loadCustom,
+    refresh: refreshInPlace,
     list: () => CUSTOM.slice(),
     add: addCustom, update: updateCustom, remove: removeCustom,
     open: (editId) => openCustomModal(document.getElementById('main'), editId)

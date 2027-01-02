@@ -669,6 +669,17 @@
       }
     } catch (e) { /* ignore */ }
   }
+  let modalRefreshTimer = null;
+  function currentSeg() {
+    try {
+      const h = location.hash || '#/home';
+      const path = h.slice(1).split('?')[0];
+      return path.split('/').filter(Boolean)[0] || 'home';
+    } catch (e) { return 'home'; }
+  }
+  /* 現在の画面状態（タブ・フィルタ・スクロール位置）を保ったまま、同期で届いたデータを反映する。
+     ※ 以前は PortalRoute() を丸ごと実行していたため、単語追加直後のバックグラウンド同期で
+       ぼんたんがホームタブ＋先頭スクロールに戻ってしまっていた（「時々初期画面に戻る」原因）。 */
   function refreshUI(changed) {
     if (!changed) return;
     const active = document.activeElement;
@@ -676,10 +687,35 @@
     const busy = document.body.classList.contains('login-locked') ||
       document.body.classList.contains('quiz-focus') ||
       document.body.classList.contains('bb-focus');
-    if (!typing && !busy && typeof window.PortalRoute === 'function') {
-      try { window.PortalRoute(); } catch (e) { /* ignore */ }
+    /* ＋α 追加・編集モーダルを開いている間は画面を作り直さない（入力中のフォームを守る） */
+    const modalOpen = !!document.querySelector('.plus-modal');
+    if (!typing && !busy && !modalOpen) {
+      const seg = currentSeg();
+      const sy = (typeof window.scrollY === 'number') ? window.scrollY : 0;
+      let did = false;
+      try {
+        if ((seg === 'bonbon' || seg === 'leap') && window.BONBON_PLUS && typeof window.BONBON_PLUS.refresh === 'function') {
+          window.BONBON_PLUS.refresh(); did = true;
+        } else if (seg === 'idioms' && window.IDIOM_PLUS && typeof window.IDIOM_PLUS.refresh === 'function') {
+          window.IDIOM_PLUS.refresh(); did = true;
+        }
+      } catch (e) { did = false; }
+      if (!did && typeof window.PortalRoute === 'function') {
+        try { window.PortalRoute(); } catch (e) { /* ignore */ }
+        try { window.scrollTo({ top: sy, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, sy); }
+      }
     } else {
       refreshTopbarCounts();
+      /* モーダルを閉じたあとに、開いていた画面のまま中身だけ更新する */
+      if (modalOpen && !busy) {
+        clearTimeout(modalRefreshTimer);
+        let tries = 0;
+        const retry = function () {
+          if (!document.querySelector('.plus-modal')) { refreshUI(true); return; }
+          if (++tries < 45) modalRefreshTimer = setTimeout(retry, 800);
+        };
+        modalRefreshTimer = setTimeout(retry, 800);
+      }
     }
     paintStatus();
   }

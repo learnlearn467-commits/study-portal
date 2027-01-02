@@ -2108,9 +2108,31 @@
   /* ---------- 公開 ---------- */
   window.renderBonbon = render;
   window.BONBON = { state: () => B, reload: loadB, need: NEED };
+  /* クラウド同期などで届いた変更を、今の画面（タブ・フィルタ・スクロール位置）を保ったまま反映 */
+  function refreshInPlace() {
+    loadB();
+    loadCustom();
+    if (state.session || state.cardDeck) return;
+    if (document.body.classList.contains('bb-focus')) return;
+    const main = document.getElementById('main');
+    if (!main || !document.getElementById('bbBody') || !document.querySelector('.bb-hero')) return;
+    const sy = (typeof window.scrollY === 'number') ? window.scrollY : 0;
+    const openIds = Array.from(main.querySelectorAll('details.bb-word[open]')).map(d => {
+      const id = d.querySelector('.bb-wid'); return id ? id.textContent.trim() : '';
+    }).filter(Boolean);
+    render(main);
+    if (openIds.length) {
+      main.querySelectorAll('details.bb-word').forEach(d => {
+        const id = d.querySelector('.bb-wid');
+        if (id && openIds.indexOf(id.textContent.trim()) >= 0) d.open = true;
+      });
+    }
+    try { window.scrollTo({ top: sy, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, sy); }
+  }
   window.BONBON_PLUS = {
     key: CKEY,
     reload: loadCustom,
+    refresh: refreshInPlace,
     list: () => CUSTOM.slice(),
     add: addCustom, update: updateCustom, remove: removeCustom,
     open: (editId) => openCustomModal(document.getElementById('main'), editId)
