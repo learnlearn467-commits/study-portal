@@ -2565,3 +2565,34 @@ html[data-theme="dark"]{--res-teal:#2dd4bf; --res-blue:#38bdf8; --res-rose:#e11d
 .plus-fetch{flex:0 0 auto; border-radius:999px !important; white-space:nowrap}
 .plus-msg.warn{color:var(--warn)}
 @media (max-width:420px){ .bb-d-endef{font-size:13.5px} .plus-field-head{align-items:flex-start} }
+
+/* ============================================================
+   ぼんたん 語法（文型・前置詞）ブロック＋語法4択
+   ============================================================ */
+.bb-usage-block{margin-top:12px; padding:10px 12px 11px; border-radius:14px; background:linear-gradient(180deg, var(--brand-soft), var(--surface)); border:1px solid color-mix(in srgb, var(--brand) 34%, var(--line)); border-left:4px solid var(--brand); text-align:left; width:100%; word-break:break-word}
+.bb-usage-block .bb-usage-k{color:var(--brand-600); font-size:11.5px; font-weight:800; letter-spacing:.02em; margin-bottom:5px}
+.bb-usage-vtvi{display:inline-flex; align-items:center; gap:4px; min-height:24px; padding:2px 10px; margin-bottom:6px; border-radius:999px; background:var(--surface); border:1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); color:var(--ink); font-size:11.5px; font-weight:800; line-height:1.4}
+.bb-usage-pats{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
+.bb-usage-pats li{position:relative; padding-left:14px; font-size:13.5px; line-height:1.55; color:var(--ink); font-weight:600}
+.bb-usage-pats li::before{content:""; position:absolute; left:3px; top:.62em; width:5px; height:5px; border-radius:50%; background:var(--brand)}
+.bb-usage-note{margin-top:6px; font-size:12.5px; line-height:1.6; color:var(--ink-soft)}
+.bb-usage-trap{margin-top:6px; padding:6px 9px; border-radius:10px; background:var(--bad-soft, rgba(244,63,94,.12)); border:1px dashed color-mix(in srgb, var(--bad) 40%, var(--line)); font-size:12.5px; line-height:1.55; color:var(--ink)}
+.bb-usage-lb{display:inline-block; margin-right:6px; padding:0 6px; border-radius:6px; font-size:10.5px; font-weight:800; letter-spacing:.02em; background:var(--surface); border:1px solid var(--line); color:var(--ink-soft); vertical-align:1px}
+.bb-usage-trap .bb-usage-lb{border-color:color-mix(in srgb, var(--bad) 40%, var(--line)); color:var(--bad)}
+.bb-usage-trap .bb-usage-lb::after{content:""}
+.bb-uq-stem{font-size:clamp(17px,3.8vw,22px); font-weight:700; line-height:1.65; color:var(--ink); word-break:break-word; overflow-wrap:anywhere}
+.bb-uq-blank{display:inline-block; min-width:3.2em; padding:0 6px; margin:0 2px; border-bottom:2px solid var(--brand); color:var(--brand-600); font-weight:800; text-align:center; letter-spacing:.02em}
+.bb-uq-ja{margin-top:6px; font-size:13px; line-height:1.6; color:var(--ink-soft)}
+.bb-uq-jak{display:inline-block; margin-right:6px; padding:0 6px; border-radius:6px; font-size:10.5px; font-weight:800; background:var(--brand-soft); color:var(--brand-600); border:1px solid color-mix(in srgb, var(--brand) 30%, var(--line))}
+.bb-choice .tx{white-space:normal}
+.bb-wusage{display:block; font-size:11.5px; color:var(--brand-600); font-weight:700; line-height:1.5; margin-top:2px; word-break:break-word}
+.bb-tag.usage-tag{background:var(--brand-soft); border-color:color-mix(in srgb, var(--brand) 34%, var(--line)); color:var(--brand-600)}
+.bb-tag.vtvi-tag{background:var(--warn-soft); border-color:color-mix(in srgb, var(--warn) 40%, var(--line)); color:var(--warn)}
+.bb-tag.quiz-tag{background:var(--surface-2); border-color:var(--line); color:var(--ink-soft)}
+.bb-card .bb-usage-block{text-align:left; width:100%}
+@media (max-width:420px){
+  .bb-usage-block{padding:9px 10px 10px}
+  .bb-usage-pats li{font-size:13px}
+  .bb-usage-note, .bb-usage-trap{font-size:12px}
+  .bb-uq-stem{font-size:16.5px}
+}

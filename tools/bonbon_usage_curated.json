@@ -1,0 +1,3284 @@
+[
+  {
+    "word": "prove",
+    "vtvi": "自・他で意味が変わる",
+    "patterns": [
+      "prove A（他：Aを証明する）",
+      "prove (to be) C（自：Cだとわかる・判明する）",
+      "prove that SV（他：SVだと証明する）"
+    ],
+    "note": "後ろが形容詞・名詞・to be なら「（〜だと）わかる・判明する」の自動詞用法。目的語を続けるなら「〜を証明する」。",
+    "trap": "× The theory proved wrong. を「理論が間違いを証明した」と訳す → 正しくは「理論が間違いだと判明した」",
+    "quiz": {
+      "stem": "The theory proved [ ___ ] be wrong.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "of",
+        "for",
+        "with"
+      ],
+      "ja": "その理論は間違いだとわかった。"
+    }
+  },
+  {
+    "word": "arise",
+    "vtvi": "自動詞（目的語なし）",
+    "patterns": [
+      "arise from A（自：Aから生じる・Aに起因する）",
+      "arise（自：起こる・生じる）"
+    ],
+    "note": "「問題が生じる」「疑念がわく」のように、主語は出来事。arise–arose–arisen。",
+    "trap": "× arise a problem（正：raise a problem / a problem arises）",
+    "quiz": {
+      "stem": "A serious problem might [ ___ ] from this decision.",
+      "answer": "arise",
+      "choices": [
+        "arise",
+        "raise",
+        "rise",
+        "arouse"
+      ],
+      "ja": "この決定から深刻な問題が生じるかもしれない。"
+    }
+  },
+  {
+    "word": "raise",
+    "vtvi": "他動詞（目的語が必要）",
+    "patterns": [
+      "raise A（他：Aを上げる・育てる・集める）",
+      "raise A to B（他）"
+    ],
+    "note": "raise は他動詞で後ろに目的語が必要。自動詞「上がる・起きる」は rise–rose–risen。",
+    "trap": "× The sun raises in the east.（正：The sun rises in the east.）",
+    "quiz": {
+      "stem": "Please [ ___ ] your hand if you know the answer.",
+      "answer": "raise",
+      "choices": [
+        "raise",
+        "rise",
+        "arise",
+        "arouse"
+      ],
+      "ja": "答えがわかる人は手を挙げてください。"
+    }
+  },
+  {
+    "word": "lie",
+    "vtvi": "自動詞（活用で意味を区別）",
+    "patterns": [
+      "lie（自：横になる）— lay – lain",
+      "lie in A（自：Aにある）",
+      "lie to A（自：Aにうそをつく）— lied – lied"
+    ],
+    "note": "「横になる」は lie–lay–lain（目的語なし）。「うそをつく」は lie–lied–lied。どちらも自動詞。",
+    "trap": "× lie the book on the table（正：lay the book on the table）",
+    "quiz": {
+      "stem": "He [ ___ ] down on the sofa and fell asleep.",
+      "answer": "lay",
+      "choices": [
+        "lay",
+        "laid",
+        "lied",
+        "lain"
+      ],
+      "ja": "彼はソファに横になって眠ってしまった。"
+    }
+  },
+  {
+    "word": "lay",
+    "vtvi": "他動詞（目的語が必要）",
+    "patterns": [
+      "lay A（他：Aを置く・横たえる）— laid – laid"
+    ],
+    "note": "「〜を置く・横たえる」の他動詞。lay–laid–laid。自動詞「横になる」は lie–lay–lain。",
+    "trap": "× lie A と書く（正：lay A）",
+    "quiz": {
+      "stem": "She gently [ ___ ] the baby on the bed.",
+      "answer": "laid",
+      "choices": [
+        "laid",
+        "lay",
+        "lied",
+        "lain"
+      ],
+      "ja": "彼女はそっと赤ちゃんをベッドに寝かせた。"
+    }
+  },
+  {
+    "word": "attribute",
+    "patterns": [
+      "attribute A to B（他：AをBのせいだとする・AはBに起因する）",
+      "attribute A to B（他：AをBの作だとする）"
+    ],
+    "note": "A（結果）を B（原因・出典）に帰する。受動形 be attributed to B も頻出。",
+    "trap": "× attribute A for B（正：attribute A to B）",
+    "quiz": {
+      "stem": "She attributed her success [ ___ ] hard work.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "with",
+        "at"
+      ],
+      "ja": "彼女は自分の成功を努力のたまものだとした。"
+    }
+  },
+  {
+    "word": "prevent",
+    "patterns": [
+      "prevent A from doing（他：Aがdoするのを妨げる）",
+      "prevent A（他：Aを妨げる・予防する）"
+    ],
+    "note": "「〜させないようにする」は prevent A from doing（from は省略可）。",
+    "trap": "× prevent A to do（正：prevent A from doing）",
+    "quiz": {
+      "stem": "The heavy rain prevented us [ ___ ] going out.",
+      "answer": "from",
+      "choices": [
+        "from",
+        "to",
+        "of",
+        "for"
+      ],
+      "ja": "大雨のせいで私たちは外出できなかった。"
+    }
+  },
+  {
+    "word": "rob",
+    "patterns": [
+      "rob A of B（他：AからBを奪う）"
+    ],
+    "note": "人（A）を目的語に、奪うものを of で示す。",
+    "trap": "× rob A from B（正：rob A of B）",
+    "quiz": {
+      "stem": "The thief robbed her [ ___ ] her bag.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "from",
+        "with",
+        "to"
+      ],
+      "ja": "泥棒は彼女からバッグを奪った。"
+    }
+  },
+  {
+    "word": "deprive",
+    "patterns": [
+      "deprive A of B（他：AからBを奪う）"
+    ],
+    "note": "「AからBを奪う」は deprive A of B（受動 deprive A of B も頻出）。",
+    "trap": "× deprive A from B（正：deprive A of B）",
+    "quiz": {
+      "stem": "The accident deprived him [ ___ ] his sight.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "from",
+        "with",
+        "to"
+      ],
+      "ja": "その事故で彼は視力を失った。"
+    }
+  },
+  {
+    "word": "inform",
+    "patterns": [
+      "inform A of B（他：AにBを知らせる）",
+      "inform A that SV（他：AにSVだと知らせる）"
+    ],
+    "note": "inform A of B / inform A that SV の語順。「Aに知らせる」の A が目的語。",
+    "trap": "× inform B to A（正：inform A of B）",
+    "quiz": {
+      "stem": "Please inform us [ ___ ] any change of address.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "to",
+        "for",
+        "with"
+      ],
+      "ja": "住所が変わったら私たちに知らせてください。"
+    }
+  },
+  {
+    "word": "convince",
+    "patterns": [
+      "convince A that SV（他：AにSVだと確信させる）",
+      "convince A of B（他：AにBを確信させる）"
+    ],
+    "note": "convince A of B ＝ AにBを確信させる／convince A that SV ＝ AにSVだと納得させる。",
+    "trap": "× convince A to B（正：convince A of B）",
+    "quiz": {
+      "stem": "I convinced her [ ___ ] my innocence.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "to",
+        "for",
+        "with"
+      ],
+      "ja": "私は彼女に自分の無実を確信させた。"
+    }
+  },
+  {
+    "word": "remind",
+    "patterns": [
+      "remind A of B（他：AにBを思い出させる）",
+      "remind A to do（他：Aにdoするよう念を押す）",
+      "remind A that SV（他：AにSVだと気づかせる）"
+    ],
+    "note": "remind A of B ＝ AにBを思い出させる／remind A to do ＝ Aにdoするよう念を押す。",
+    "trap": "× remind me your name（正：remind me of your name）",
+    "quiz": {
+      "stem": "This song reminds me [ ___ ] my childhood.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "to",
+        "with",
+        "at"
+      ],
+      "ja": "この歌を聞くと子どものころを思い出す。"
+    }
+  },
+  {
+    "word": "accuse",
+    "patterns": [
+      "accuse A of B（他：AをBのことで非難する・告発する）"
+    ],
+    "note": "accuse A of doing（Aがdoしたと非難する）。",
+    "trap": "× accuse A for B（正：accuse A of B）",
+    "quiz": {
+      "stem": "He was accused [ ___ ] stealing the money.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "for",
+        "with",
+        "to"
+      ],
+      "ja": "彼はそのお金を盗んだとして非難された。"
+    }
+  },
+  {
+    "word": "blame",
+    "patterns": [
+      "blame A for B（他：AをBのことで責める）",
+      "blame B on A（他：BをAのせいにする）",
+      "be to blame（責められるべきだ）"
+    ],
+    "note": "blame A for B（人を責める）／blame B on A（BをAのせいにする）の語順に注意。be to blame for B で「Bについて責められるべきだ」。",
+    "trap": "× He blamed the accident for me.（正：He blamed me for the accident. / He blamed the accident on me.）",
+    "quiz": {
+      "stem": "Don't blame me [ ___ ] the mistake.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "of",
+        "to",
+        "with"
+      ],
+      "ja": "その間違いのことで私を責めないで。"
+    }
+  },
+  {
+    "word": "apologize",
+    "vtvi": "自動詞（to が必要）",
+    "patterns": [
+      "apologize to A for B（自：AにBについて謝る）",
+      "apologize for doing（自：doしたことを謝る）"
+    ],
+    "note": "「Aに謝る」は apologize to A。謝る理由は for B。",
+    "trap": "× apologize A for B（正：apologize to A for B）",
+    "quiz": {
+      "stem": "She apologized [ ___ ] me for being late.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "at",
+        "with"
+      ],
+      "ja": "彼女は遅刻したことを私に謝った。"
+    }
+  },
+  {
+    "word": "insist",
+    "vtvi": "自動詞（on が必要）",
+    "patterns": [
+      "insist on A（自：Aを言い張る・主張する）",
+      "insist on doing（自：doすることを強く要求する）",
+      "insist that SV（自：SVだと主張する）"
+    ],
+    "note": "「〜するよう強く要求する」は insist on doing。that節では insist that S (should) do。",
+    "trap": "× insist to do（正：insist on doing）",
+    "quiz": {
+      "stem": "He insisted [ ___ ] paying the bill.",
+      "answer": "on",
+      "choices": [
+        "on",
+        "to",
+        "for",
+        "of"
+      ],
+      "ja": "彼は自分が勘定を払うと言い張った。"
+    }
+  },
+  {
+    "word": "depend",
+    "vtvi": "自動詞（on が必要）",
+    "patterns": [
+      "depend on A（自：Aに依存する・A次第である）",
+      "be dependent on A（形：Aに依存している）"
+    ],
+    "note": "「A次第である」「Aに頼る」は depend on A。depend の後ろに前置詞なしで目的語は続かない。",
+    "trap": "× depend of A（正：depend on A）",
+    "quiz": {
+      "stem": "Whether we go depends [ ___ ] the weather.",
+      "answer": "on",
+      "choices": [
+        "on",
+        "to",
+        "of",
+        "for"
+      ],
+      "ja": "行くかどうかは天気次第だ。"
+    }
+  },
+  {
+    "word": "rely",
+    "vtvi": "自動詞（on が必要）",
+    "patterns": [
+      "rely on A（自：Aに頼る）",
+      "rely on A to do（自：Aがdoするのを当てにする）"
+    ],
+    "note": "「Aを頼りにする」は rely on A。rely on A to do で「Aがdoすると当てにする」。",
+    "trap": "× rely in A（正：rely on A）",
+    "quiz": {
+      "stem": "You can rely [ ___ ] him to keep his promise.",
+      "answer": "on",
+      "choices": [
+        "on",
+        "of",
+        "to",
+        "for"
+      ],
+      "ja": "彼は約束を守るので頼りにできる。"
+    }
+  },
+  {
+    "word": "consist",
+    "vtvi": "自動詞（受身形にしない）",
+    "patterns": [
+      "consist of A（自：Aから成る）",
+      "consist in A（自：Aに本質がある）"
+    ],
+    "note": "「Aから成る」は consist of A。進行形・受身形（is consisted of）にはしない。consist in A は「Aにある」。",
+    "trap": "× be consisted of A（正：consist of A）",
+    "quiz": {
+      "stem": "The committee consists [ ___ ] ten members.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "in",
+        "from",
+        "with"
+      ],
+      "ja": "その委員会は10人の委員から成る。"
+    },
+    "quizzes": [
+      {
+        "stem": "Happiness consists [ ___ ] being content with little.",
+        "answer": "in",
+        "choices": [
+          "in",
+          "of",
+          "from",
+          "with"
+        ],
+        "ja": "幸福は少ないもので満足することにある。"
+      }
+    ]
+  },
+  {
+    "word": "result",
+    "patterns": [
+      "result in A（自：結果としてAになる）",
+      "result from A（自：Aから生じる）",
+      "as a result (of A)（その結果として）"
+    ],
+    "note": "result in（〜という結果になる）と result from（〜から生じる）は向きが逆。結果を主語にするなら result from。",
+    "trap": "× 原因を主語にして result from を使う（正：His carelessness resulted in the accident.）",
+    "quiz": {
+      "stem": "The accident resulted [ ___ ] the death of two people.",
+      "answer": "in",
+      "choices": [
+        "in",
+        "from",
+        "of",
+        "to"
+      ],
+      "ja": "その事故は2人の死という結果になった。"
+    },
+    "quizzes": [
+      {
+        "stem": "His failure resulted [ ___ ] carelessness.",
+        "answer": "from",
+        "choices": [
+          "from",
+          "in",
+          "of",
+          "to"
+        ],
+        "ja": "彼の失敗は不注意から生じた。"
+      }
+    ]
+  },
+  {
+    "word": "lead",
+    "patterns": [
+      "lead A（他：Aを導く）",
+      "lead A to do（他：Aをdoするよう導く）",
+      "lead to A（自：Aにつながる）"
+    ],
+    "note": "lead to A ＝ 〜につながる。lead A to do ＝ Aがdoするよう導く。",
+    "trap": "× lead to do A（正：lead A to do）",
+    "quiz": {
+      "stem": "This road leads [ ___ ] the station.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "at",
+        "of"
+      ],
+      "ja": "この道を行くと駅に出る。"
+    }
+  },
+  {
+    "word": "prefer",
+    "patterns": [
+      "prefer A to B（他：BよりAを好む）",
+      "prefer doing to doing（doするよりdoするほうが好きだ）",
+      "prefer to do rather than do（doするほうがましだ）"
+    ],
+    "note": "prefer A to B の to は前置詞なので、後ろに動詞が来るなら doing。",
+    "trap": "× prefer A than B（正：prefer A to B）",
+    "quiz": {
+      "stem": "I prefer tea [ ___ ] coffee.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "than",
+        "with",
+        "for"
+      ],
+      "ja": "私はコーヒーより紅茶のほうが好きだ。"
+    },
+    "quizzes": [
+      {
+        "stem": "I prefer [ ___ ] at home to going out at night.",
+        "answer": "staying",
+        "choices": [
+          "staying",
+          "stay",
+          "to stay",
+          "stayed"
+        ],
+        "ja": "私は夜出かけるより家にいるほうが好きだ。"
+      }
+    ]
+  },
+  {
+    "word": "contribute",
+    "patterns": [
+      "contribute to A（自：Aに貢献する・寄与する）",
+      "contribute A to B（他：AをBに寄付する・提供する）"
+    ],
+    "note": "「Aに貢献する」は contribute to A。「AをBに寄付する」は contribute A to B。",
+    "trap": "× contribute A for B（正：contribute A to B）",
+    "quiz": {
+      "stem": "Everyone contributed [ ___ ] the success of the project.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "with",
+        "in"
+      ],
+      "ja": "全員がそのプロジェクトの成功に貢献した。"
+    }
+  },
+  {
+    "word": "devote",
+    "patterns": [
+      "devote A to B（他：AをBにささげる）",
+      "devote A to doing（他：Aをdoすることにささげる）",
+      "be devoted to A（形：Aに専念している・Aを愛している）"
+    ],
+    "note": "to は前置詞なので、後ろに動詞が来るなら devote A to doing。",
+    "trap": "× devote A to do（正：devote A to doing）",
+    "quiz": {
+      "stem": "He devoted his life [ ___ ] helping the poor.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "in",
+        "with"
+      ],
+      "ja": "彼は貧しい人を助けることに一生をささげた。"
+    },
+    "quizzes": [
+      {
+        "stem": "She is devoted [ ___ ] caring for her parents.",
+        "answer": "to",
+        "choices": [
+          "to",
+          "for",
+          "in",
+          "with"
+        ],
+        "ja": "彼女は両親の介護に専念している。"
+      }
+    ]
+  },
+  {
+    "word": "belong",
+    "vtvi": "自動詞（進行形・受身形にしない）",
+    "patterns": [
+      "belong to A（自：Aのものである・Aに所属する）"
+    ],
+    "note": "belong は「〜に属する」。進行形・受身形にはしない。",
+    "trap": "× This book is belonging to me.（正：This book belongs to me.）",
+    "quiz": {
+      "stem": "This book belongs [ ___ ] me.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "of",
+        "for",
+        "with"
+      ],
+      "ja": "この本は私のものだ。"
+    }
+  },
+  {
+    "word": "occur",
+    "vtvi": "自動詞（目的語なし）",
+    "patterns": [
+      "occur to A（自：Aの心に浮かぶ）",
+      "occur（自：起こる・生じる）"
+    ],
+    "note": "It occurs to A that SV で「AにSVという考えが浮かぶ」。occur–occurred–occurred と綴りに注意。",
+    "trap": "× It occurred to me that ... を「私に起こった」と直訳する（正：「〜という考えが私に浮かんだ」）",
+    "quiz": {
+      "stem": "It never occurred [ ___ ] me that she would leave.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "on",
+        "at"
+      ],
+      "ja": "彼女が去るなんて私には思いもよらなかった。"
+    }
+  },
+  {
+    "word": "happen",
+    "vtvi": "自動詞（目的語なし）",
+    "patterns": [
+      "happen to A（自：A(の身)に起こる）",
+      "happen to do（自：偶然doする）",
+      "It happens that SV（偶然SVする）"
+    ],
+    "note": "happen to do ＝ 偶然〜する（to は不定詞）。happen to A ＝ Aに起こる（to は前置詞）。",
+    "trap": "× happen to doing（正：happen to do）",
+    "quiz": {
+      "stem": "I happened [ ___ ] meet him at the station.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "at",
+        "on"
+      ],
+      "ja": "私は駅で偶然彼に会った。"
+    }
+  },
+  {
+    "word": "apply",
+    "patterns": [
+      "apply for A（自：Aに応募する・申請する）",
+      "apply to A（自：Aに当てはまる）",
+      "apply A to B（他：AをBにあてはめる・応用する）",
+      "apply A（他：Aを塗る）"
+    ],
+    "note": "apply for（申請する）／apply to（当てはまる）／apply A to B（AをBに応用する）の使い分け。",
+    "trap": "× He applied a job.（正：He applied for a job.）",
+    "quiz": {
+      "stem": "She applied [ ___ ] the company for a job.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "at",
+        "with"
+      ],
+      "ja": "彼女はその会社に仕事を申し込んだ。"
+    },
+    "quizzes": [
+      {
+        "stem": "He applied [ ___ ] a scholarship to study abroad.",
+        "answer": "for",
+        "choices": [
+          "for",
+          "to",
+          "at",
+          "on"
+        ],
+        "ja": "彼は留学のための奨学金に応募した。"
+      },
+      {
+        "stem": "The rule applies [ ___ ] all students.",
+        "answer": "to",
+        "choices": [
+          "to",
+          "for",
+          "with",
+          "in"
+        ],
+        "ja": "その規則は全生徒に当てはまる。"
+      }
+    ]
+  },
+  {
+    "word": "attend",
+    "vtvi": "他動詞「出席する」／自動詞「attend to」",
+    "patterns": [
+      "attend A（他：Aに出席する）",
+      "attend to A（自：Aに注意を払う・Aの世話をする）"
+    ],
+    "note": "attend の後ろに前置詞は不要（attend the meeting）。to が付くと「注意を払う・世話をする」。",
+    "trap": "× attend to the meeting（正：attend the meeting）",
+    "quiz": {
+      "stem": "She attended [ ___ ] the injured child.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "at",
+        "of"
+      ],
+      "ja": "彼女はけがをした子どもの世話をした。"
+    },
+    "quizzes": [
+      {
+        "stem": "「彼は昨日の会議に出席した。」の正しい英文は？",
+        "answer": "He attended the meeting yesterday.",
+        "choices": [
+          "He attended the meeting yesterday.",
+          "He attended to the meeting yesterday.",
+          "He attended at the meeting yesterday.",
+          "He attended in the meeting yesterday."
+        ],
+        "ja": "attend は他動詞なので前置詞は不要（to は別の意味になる）。"
+      }
+    ]
+  },
+  {
+    "word": "reach",
+    "vtvi": "他動詞（前置詞不要）",
+    "patterns": [
+      "reach A（他：Aに到着する・Aに届く）",
+      "reach for A（自：Aを取ろうと手を伸ばす）"
+    ],
+    "note": "reach A は他動詞で前置詞不要。arrive at A / get to A との言い換え。reach for A は「手を伸ばす」。",
+    "trap": "× reach to the station（正：reach the station）",
+    "quiz": {
+      "stem": "He reached [ ___ ] the book on the shelf.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "to",
+        "at",
+        "of"
+      ],
+      "ja": "彼は棚の本に手を伸ばした。"
+    },
+    "quizzes": [
+      {
+        "stem": "「私たちは駅に到着した。」の正しい英文は？",
+        "answer": "We reached the station.",
+        "choices": [
+          "We reached the station.",
+          "We reached to the station.",
+          "We reached at the station.",
+          "We reached for the station."
+        ],
+        "ja": "reach は他動詞なので前置詞は不要。"
+      }
+    ]
+  },
+  {
+    "word": "suffer",
+    "patterns": [
+      "suffer from A（自：Aで苦しむ・Aに悩む）",
+      "suffer A（他：Aを被る・経験する）"
+    ],
+    "note": "病気・災害などに苦しむ → suffer from A。被害・損失などを直接受ける → suffer A（目的語）。",
+    "trap": "× suffer the flu（正：suffer from the flu）",
+    "quiz": {
+      "stem": "Many people suffer [ ___ ] hunger in this area.",
+      "answer": "from",
+      "choices": [
+        "from",
+        "of",
+        "with",
+        "at"
+      ],
+      "ja": "この地域では多くの人が飢えに苦しんでいる。"
+    }
+  },
+  {
+    "word": "care",
+    "patterns": [
+      "care for A（自：Aの世話をする・Aが好きだ）",
+      "care about A（自：Aを気にかける・関心がある）",
+      "care to do（自：(あえて)doしたいと思う）",
+      "care if SV（自：SVかどうか気にする）"
+    ],
+    "note": "care for（世話をする・好む）／care about（関心がある・気にかける）／don't care to do（doする気がない）。",
+    "trap": "× care A（正：care for A / care about A）",
+    "quiz": {
+      "stem": "「彼女は高齢の両親の世話をしている。」の正しい英文は？",
+      "answer": "She cares for her elderly parents.",
+      "choices": [
+        "She cares for her elderly parents.",
+        "She cares of her elderly parents.",
+        "She cares to her elderly parents.",
+        "She cares at her elderly parents."
+      ],
+      "ja": "「世話をする」は care for A。"
+    }
+  },
+  {
+    "word": "agree",
+    "vtvi": "自動詞（前置詞に注意）",
+    "patterns": [
+      "agree with A（自：Aに同意する・Aと同じ意見だ）",
+      "agree to A（自：Aを承諾する）",
+      "agree on A（自：Aについて意見が一致する）"
+    ],
+    "note": "agree with 人／agree to 提案・計画／agree on 議題。",
+    "trap": "× agree to you（正：agree with you）",
+    "quiz": {
+      "stem": "I agree [ ___ ] you on this point.",
+      "answer": "with",
+      "choices": [
+        "with",
+        "to",
+        "for",
+        "on"
+      ],
+      "ja": "この点ではあなたに賛成だ。"
+    }
+  },
+  {
+    "word": "arrive",
+    "vtvi": "自動詞（at / in が必要）",
+    "patterns": [
+      "arrive at A（自：A(狭い場所)に到着する）",
+      "arrive in A（自：A(広い場所)に到着する）"
+    ],
+    "note": "arrive at（駅・空港など狭い場所）／arrive in（都市・国など広い場所）。他動詞の reach は前置詞不要。",
+    "trap": "× arrive to the airport（正：arrive at the airport）",
+    "quiz": {
+      "stem": "We arrived [ ___ ] the airport at ten.",
+      "answer": "at",
+      "choices": [
+        "at",
+        "in",
+        "to",
+        "on"
+      ],
+      "ja": "私たちは10時に空港に到着した。"
+    },
+    "quizzes": [
+      {
+        "stem": "They arrived [ ___ ] Japan on Sunday.",
+        "answer": "in",
+        "choices": [
+          "in",
+          "at",
+          "to",
+          "on"
+        ],
+        "ja": "彼らは日曜日に日本に到着した。"
+      }
+    ]
+  },
+  {
+    "word": "regard",
+    "patterns": [
+      "regard A as B（他：AをBとみなす）",
+      "in this regard（この点について）",
+      "regarding A（前：Aに関して）"
+    ],
+    "note": "regard A as B（as は前置詞）。受動 be regarded as B も頻出。",
+    "trap": "× regard A to be B（正：regard A as B）",
+    "quiz": {
+      "stem": "Many people regard him [ ___ ] a genius.",
+      "answer": "as",
+      "choices": [
+        "as",
+        "to",
+        "for",
+        "like"
+      ],
+      "ja": "多くの人が彼を天才とみなしている。"
+    }
+  },
+  {
+    "word": "refer",
+    "vtvi": "自動詞（to が必要）",
+    "patterns": [
+      "refer to A（自：Aに言及する・Aを参照する・Aのことを指す）"
+    ],
+    "note": "refer to A で「言及する・参照する・表す」。名詞は reference（with reference to A）。",
+    "trap": "× refer A（正：refer to A）",
+    "quiz": {
+      "stem": "This word refers [ ___ ] a kind of animal.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "at",
+        "with"
+      ],
+      "ja": "この単語はある種の動物を表す。"
+    }
+  },
+  {
+    "word": "access",
+    "patterns": [
+      "have access to A（名：Aを利用できる・Aに近づける）",
+      "access A（他：Aにアクセスする）"
+    ],
+    "note": "名詞では have access to A（to は前置詞）。「利用権・近づく手段」の意味。",
+    "trap": "× have access for A（正：have access to A）",
+    "quiz": {
+      "stem": "Students have free access [ ___ ] the library.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "of",
+        "with"
+      ],
+      "ja": "生徒は図書館を無料で利用できる。"
+    }
+  },
+  {
+    "word": "lack",
+    "vtvi": "他動詞「Aを欠く」／名詞「lack of A」",
+    "patterns": [
+      "lack A（他：Aを欠く）",
+      "a lack of A（名：Aの不足）",
+      "be lacking in A（形：Aを欠いている）"
+    ],
+    "note": "動詞の lack は他動詞なので lack of とはしない。名詞なら a lack of A。形容詞は be lacking in A。",
+    "trap": "× He lacks of confidence.（正：He lacks confidence. / He is lacking in confidence.）",
+    "quiz": {
+      "stem": "There is a lack [ ___ ] water in this town.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "for",
+        "in",
+        "with"
+      ],
+      "ja": "この町は水が不足している。"
+    }
+  },
+  {
+    "word": "cure",
+    "patterns": [
+      "cure A of B（他：AのBを治す）"
+    ],
+    "note": "人を目的語に、病気を of で示す。「AのBを治す」。",
+    "trap": "× cure A from B（正：cure A of B）",
+    "quiz": {
+      "stem": "The new medicine cured him [ ___ ] his disease.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "from",
+        "with",
+        "to"
+      ],
+      "ja": "その新薬で彼の病気は治った。"
+    }
+  },
+  {
+    "word": "substitute",
+    "patterns": [
+      "substitute A for B（他：Bの代わりにAを使う）",
+      "substitute for A（自：Aの代わりをする）"
+    ],
+    "note": "substitute A for B ＝ B の代わりに A を使う（for の後ろが「代わられる側」）。replace B with A と対応。",
+    "trap": "× substitute B by A（正：substitute A for B）",
+    "quiz": {
+      "stem": "You can substitute honey [ ___ ] sugar in this recipe.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "with",
+        "to",
+        "of"
+      ],
+      "ja": "このレシピでは砂糖の代わりに蜂蜜が使える。"
+    }
+  },
+  {
+    "word": "escape",
+    "vtvi": "自動詞（from が必要）",
+    "patterns": [
+      "escape from A（自：Aから逃れる）",
+      "escape A（他：Aを免れる）"
+    ],
+    "note": "「危険などから逃れる」は escape from A。escape death / escape notice のように目的語を直接とる用法もある。",
+    "trap": "× escape the prison を「刑務所から逃げる」と覚える（正：escape from the prison）",
+    "quiz": {
+      "stem": "The bird escaped [ ___ ] the cage.",
+      "answer": "from",
+      "choices": [
+        "from",
+        "of",
+        "to",
+        "with"
+      ],
+      "ja": "その鳥はかごから逃げ出した。"
+    }
+  },
+  {
+    "word": "succeed",
+    "vtvi": "自動詞「成功する」／他動詞「後を継ぐ」",
+    "patterns": [
+      "succeed in A（自：Aに成功する）",
+      "succeed in doing（自：doすることに成功する）",
+      "succeed to A（自：Aを受け継ぐ）",
+      "succeed A（他：Aの後を継ぐ）"
+    ],
+    "note": "「〜に成功する」は succeed in (doing) A。",
+    "trap": "× succeed to do（正：succeed in doing）",
+    "quiz": {
+      "stem": "He succeeded [ ___ ] winning the race.",
+      "answer": "in",
+      "choices": [
+        "in",
+        "to",
+        "at",
+        "for"
+      ],
+      "ja": "彼はそのレースに勝つことに成功した。"
+    }
+  },
+  {
+    "word": "object",
+    "vtvi": "自動詞（to が必要）",
+    "patterns": [
+      "object to A（自：Aに反対する）",
+      "object to doing（自：doすることに反対する）"
+    ],
+    "note": "object to の to は前置詞なので、後ろは名詞か動名詞。",
+    "trap": "× object to do（正：object to doing）",
+    "quiz": {
+      "stem": "They objected [ ___ ] changing the plan.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "against",
+        "with"
+      ],
+      "ja": "彼らは計画の変更に反対した。"
+    },
+    "quizzes": [
+      {
+        "stem": "They objected to [ ___ ] the plan.",
+        "answer": "changing",
+        "choices": [
+          "changing",
+          "change",
+          "to change",
+          "changed"
+        ],
+        "ja": "彼らはその計画を変えることに反対した。"
+      }
+    ]
+  },
+  {
+    "word": "reply",
+    "vtvi": "自動詞（to が必要）",
+    "patterns": [
+      "reply to A（自：Aに返事をする）"
+    ],
+    "note": "「Aに返事をする」は reply to A。answer は他動詞（answer A）で前置詞不要。",
+    "trap": "× reply A（正：reply to A / answer A）",
+    "quiz": {
+      "stem": "He didn't reply [ ___ ] my letter.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "of",
+        "with"
+      ],
+      "ja": "彼は私の手紙に返事をくれなかった。"
+    }
+  },
+  {
+    "word": "due",
+    "patterns": [
+      "be due to A（形：Aのためである・Aが原因である）",
+      "be due to do（形：doする予定である）"
+    ],
+    "note": "be due to A ＝ 〜が原因・おかげ。be due to do ＝ 〜する予定だ。",
+    "trap": "× due to を「おかげ」だけの意味と覚える（原因・悪いことにも使う）",
+    "quiz": {
+      "stem": "The accident was due [ ___ ] his careless driving.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "of",
+        "with"
+      ],
+      "ja": "その事故は彼の不注意な運転によるものだった。"
+    }
+  },
+  {
+    "word": "instead",
+    "patterns": [
+      "instead of A（Aの代わりに）",
+      "instead of doing（doする代わりに）",
+      "instead（副：代わりに）"
+    ],
+    "note": "instead は副詞（文末などで単独使用）、instead of A は前置詞句。後ろに動詞が来るなら instead of doing。",
+    "trap": "× instead of do（正：instead of doing）",
+    "quiz": {
+      "stem": "I stayed home instead [ ___ ] going out.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "from",
+        "to",
+        "for"
+      ],
+      "ja": "私は出かける代わりに家にいた。"
+    }
+  },
+  {
+    "word": "apart",
+    "patterns": [
+      "apart from A（Aは別にして・Aのほかは）"
+    ],
+    "note": "apart from A ＝ 「Aの他は」「Aはさておき」。aside from / except for と近い。",
+    "trap": "× apart A（正：apart from A）",
+    "quiz": {
+      "stem": "Apart [ ___ ] a few mistakes, the report was perfect.",
+      "answer": "from",
+      "choices": [
+        "from",
+        "of",
+        "to",
+        "with"
+      ],
+      "ja": "いくつかの誤りを別にすれば、その報告書は完璧だった。"
+    }
+  },
+  {
+    "word": "suggest",
+    "patterns": [
+      "suggest A（他：Aを提案する）",
+      "suggest doing（他：doすることを提案する）",
+      "suggest that SV（他：SVすることを提案する）",
+      "suggest C（他：(物事が)Cを示唆する）"
+    ],
+    "note": "「〜することを提案する」は suggest doing / suggest that S (should) do。suggest A to do は不可。",
+    "trap": "× suggest him to go（正：suggest that he (should) go / suggest his going）",
+    "quiz": {
+      "stem": "He suggested [ ___ ] a short break.",
+      "answer": "taking",
+      "choices": [
+        "taking",
+        "to take",
+        "take",
+        "took"
+      ],
+      "ja": "彼は少し休憩を取ることを提案した。"
+    }
+  },
+  {
+    "word": "avoid",
+    "patterns": [
+      "avoid A（他：Aを避ける）",
+      "avoid doing（他：doするのを避ける）"
+    ],
+    "note": "avoid の後ろは動名詞（不定詞は不可）。",
+    "trap": "× avoid to do（正：avoid doing）",
+    "quiz": {
+      "stem": "You should avoid [ ___ ] too much sugar.",
+      "answer": "eating",
+      "choices": [
+        "eating",
+        "to eat",
+        "eat",
+        "ate"
+      ],
+      "ja": "砂糖の取りすぎは避けるべきだ。"
+    }
+  },
+  {
+    "word": "consider",
+    "patterns": [
+      "consider A（他：Aを考慮する）",
+      "consider A C（他：AをCとみなす）",
+      "consider doing（他：doすることを検討する）",
+      "considering A（前：Aを考えると）"
+    ],
+    "note": "consider doing ＝ 〜することを検討する（不定詞不可）。consider A (to be) C ＝ AをCとみなす。",
+    "trap": "× consider to do（正：consider doing）",
+    "quiz": {
+      "stem": "We are considering [ ___ ] the old house.",
+      "answer": "buying",
+      "choices": [
+        "buying",
+        "to buy",
+        "buy",
+        "bought"
+      ],
+      "ja": "私たちはその古い家を買おうか検討している。"
+    }
+  },
+  {
+    "word": "imagine",
+    "patterns": [
+      "imagine A（他：Aを想像する）",
+      "imagine doing（他：doすることを想像する）",
+      "imagine A doing（他：Aがdoしているところを想像する）"
+    ],
+    "note": "imagine doing ＝ 〜することを想像する（不定詞不可）。",
+    "trap": "× imagine to do（正：imagine doing）",
+    "quiz": {
+      "stem": "I can't imagine [ ___ ] without my phone.",
+      "answer": "living",
+      "choices": [
+        "living",
+        "to live",
+        "live",
+        "lived"
+      ],
+      "ja": "スマホなしで暮らすことは想像できない。"
+    }
+  },
+  {
+    "word": "mind",
+    "patterns": [
+      "mind A（他：Aを気にする・嫌がる）",
+      "mind doing（他：doすることを嫌がる）",
+      "Would you mind doing?（〜していただけませんか）",
+      "mind if SV（他：SVしてもかまいませんか）"
+    ],
+    "note": "mind doing ＝ 〜するのを嫌がる。Would you mind doing? は「〜していただけますか」。",
+    "trap": "× Would you mind to open the window?（正：Would you mind opening the window?）",
+    "quiz": {
+      "stem": "Would you mind [ ___ ] the window?",
+      "answer": "opening",
+      "choices": [
+        "opening",
+        "to open",
+        "open",
+        "opened"
+      ],
+      "ja": "窓を開けていただけませんか。"
+    }
+  },
+  {
+    "word": "postpone",
+    "patterns": [
+      "postpone A（他：Aを延期する）",
+      "postpone doing（他：doするのを延期する）"
+    ],
+    "note": "postpone の後ろは動名詞。",
+    "trap": "× postpone to do（正：postpone doing）",
+    "quiz": {
+      "stem": "They decided to postpone [ ___ ] the meeting.",
+      "answer": "holding",
+      "choices": [
+        "holding",
+        "to hold",
+        "hold",
+        "held"
+      ],
+      "ja": "彼らは会議の開催を延期することにした。"
+    }
+  },
+  {
+    "word": "refuse",
+    "patterns": [
+      "refuse to do（他：doすることを拒否する）"
+    ],
+    "note": "refuse の後ろは不定詞。",
+    "trap": "× refuse doing（正：refuse to do）",
+    "quiz": {
+      "stem": "He refused [ ___ ] my offer.",
+      "answer": "to accept",
+      "choices": [
+        "to accept",
+        "accepting",
+        "accept",
+        "accepted"
+      ],
+      "ja": "彼は私の申し出を受け入れるのを断った。"
+    }
+  },
+  {
+    "word": "wish",
+    "patterns": [
+      "wish to do（他：doしたいと思う）",
+      "wish for A（他：Aを欲しがる）",
+      "wish (that) SV（他：SVならいいのにと思う）",
+      "wish A B（他：AにBを祈る）"
+    ],
+    "note": "wish to do ＝ 〜したい。wish that SV は仮定法（wish I were ...）。",
+    "trap": "× I wish I am a bird.（正：I wish I were a bird.）",
+    "quiz": {
+      "stem": "I wish I [ ___ ] a bird.",
+      "answer": "were",
+      "choices": [
+        "were",
+        "am",
+        "is",
+        "will be"
+      ],
+      "ja": "鳥だったらなあ。"
+    }
+  },
+  {
+    "word": "pretend",
+    "patterns": [
+      "pretend to do（他：doするふりをする）"
+    ],
+    "note": "pretend to do ＝ 〜するふりをする。",
+    "trap": "× pretend doing（正：pretend to do）",
+    "quiz": {
+      "stem": "He pretended [ ___ ] asleep.",
+      "answer": "to be",
+      "choices": [
+        "to be",
+        "being",
+        "be",
+        "been"
+      ],
+      "ja": "彼は眠っているふりをした。"
+    }
+  },
+  {
+    "word": "hesitate",
+    "patterns": [
+      "hesitate to do（自：doするのをためらう）"
+    ],
+    "note": "hesitate to do ＝ 〜するのをためらう。",
+    "trap": "× hesitate doing（正：hesitate to do）",
+    "quiz": {
+      "stem": "Don't hesitate [ ___ ] me if you need help.",
+      "answer": "to ask",
+      "choices": [
+        "to ask",
+        "asking",
+        "ask",
+        "asked"
+      ],
+      "ja": "助けが必要なら遠慮なく聞いてください。"
+    }
+  },
+  {
+    "word": "decide",
+    "patterns": [
+      "decide to do（他：doすることに決める）",
+      "decide on A（自：Aに決める）"
+    ],
+    "note": "decide to do ＝ 〜することに決める。decide on A も可。",
+    "trap": "× decide doing（正：decide to do）",
+    "quiz": {
+      "stem": "She decided [ ___ ] the new job.",
+      "answer": "to take",
+      "choices": [
+        "to take",
+        "taking",
+        "take",
+        "took"
+      ],
+      "ja": "彼女はその新しい仕事に就くことに決めた。"
+    }
+  },
+  {
+    "word": "learn",
+    "patterns": [
+      "learn A（他：Aを学ぶ）",
+      "learn to do（他：doできるようになる）"
+    ],
+    "note": "learn to do ＝ 〜できるようになる。",
+    "trap": "× learn doing（正：learn to do）",
+    "quiz": {
+      "stem": "She soon learned [ ___ ] the new computer.",
+      "answer": "to use",
+      "choices": [
+        "to use",
+        "using",
+        "use",
+        "used"
+      ],
+      "ja": "彼女はすぐにその新しいパソコンを使えるようになった。"
+    }
+  },
+  {
+    "word": "expect",
+    "patterns": [
+      "expect A to do（他：Aがdoすることを予期する・期待する）",
+      "expect A（他：Aを予期する・待つ）",
+      "expect A of B（他：BにAを期待する）"
+    ],
+    "note": "expect A to do ＝ Aがdoすることを予期する。expect A of B ＝ BにAを期待する。",
+    "trap": "× expect A doing（正：expect A to do）",
+    "quiz": {
+      "stem": "I expect him [ ___ ] tomorrow.",
+      "answer": "to come",
+      "choices": [
+        "to come",
+        "coming",
+        "come",
+        "came"
+      ],
+      "ja": "彼は明日来ると思う。"
+    }
+  },
+  {
+    "word": "encourage",
+    "patterns": [
+      "encourage A to do（他：Aにdoするよう励ます）"
+    ],
+    "note": "encourage A to do ＝ Aにdoするよう励ます。",
+    "trap": "× encourage A doing（正：encourage A to do）",
+    "quiz": {
+      "stem": "My teacher encouraged me [ ___ ] abroad.",
+      "answer": "to study",
+      "choices": [
+        "to study",
+        "studying",
+        "study",
+        "studied"
+      ],
+      "ja": "先生は私に海外留学するよう励ましてくれた。"
+    }
+  },
+  {
+    "word": "force",
+    "patterns": [
+      "force A to do（他：Aにdoするよう強いる）"
+    ],
+    "note": "force A to do ＝ Aに無理やりdoさせる。",
+    "trap": "× force A doing（正：force A to do）",
+    "quiz": {
+      "stem": "The storm forced us [ ___ ] the climb.",
+      "answer": "to give up",
+      "choices": [
+        "to give up",
+        "giving up",
+        "give up",
+        "gave up"
+      ],
+      "ja": "嵐のせいで私たちは登頂を断念させられた。"
+    }
+  },
+  {
+    "word": "require",
+    "patterns": [
+      "require A（他：Aを要求する）",
+      "require A to do（他：Aにdoするよう義務づける）",
+      "require doing（他：doされる必要がある）"
+    ],
+    "note": "require A to do ＝ Aにdoするよう義務づける。The room requires cleaning. ＝ 部屋は掃除が必要だ（受動の意味）。",
+    "trap": "× require A doing（正：require A to do）",
+    "quiz": {
+      "stem": "All students are required [ ___ ] an ID card.",
+      "answer": "to carry",
+      "choices": [
+        "to carry",
+        "carrying",
+        "carry",
+        "carried"
+      ],
+      "ja": "全生徒は身分証明書を携帯することを義務づけられている。"
+    }
+  },
+  {
+    "word": "let",
+    "patterns": [
+      "let A do（他：Aにdoさせる）",
+      "let in A（他：Aを中に入れる）"
+    ],
+    "note": "let A do（原形不定詞）。受動は be allowed to do。",
+    "trap": "× let A to do（正：let A do）",
+    "quiz": {
+      "stem": "Let me [ ___ ] you with that.",
+      "answer": "help",
+      "choices": [
+        "help",
+        "to help",
+        "helping",
+        "helped"
+      ],
+      "ja": "それを手伝わせてください。"
+    }
+  },
+  {
+    "word": "offer",
+    "patterns": [
+      "offer A to B（他：AをBに提供する）",
+      "offer to do（他：doすると申し出る）",
+      "offer A（他：Aを申し出る）"
+    ],
+    "note": "offer to do ＝ 〜すると申し出る。offer A to B ＝ AをBに差し出す。",
+    "trap": "× offer A for B（正：offer A to B）",
+    "quiz": {
+      "stem": "He offered [ ___ ] me to the station.",
+      "answer": "to drive",
+      "choices": [
+        "to drive",
+        "driving",
+        "drive",
+        "drove"
+      ],
+      "ja": "彼は私を駅まで車で送ると申し出てくれた。"
+    }
+  },
+  {
+    "word": "deny",
+    "patterns": [
+      "deny A（他：Aを否定する）",
+      "deny doing（他：doしたことを否定する）",
+      "deny A B（他：AにBを与えない）"
+    ],
+    "note": "deny doing ＝ 〜したことを否定する（不定詞不可）。",
+    "trap": "× deny to do（正：deny doing）",
+    "quiz": {
+      "stem": "He denied [ ___ ] the money.",
+      "answer": "stealing",
+      "choices": [
+        "stealing",
+        "to steal",
+        "steal",
+        "stole"
+      ],
+      "ja": "彼はそのお金を盗んだことを否定した。"
+    }
+  },
+  {
+    "word": "admit",
+    "patterns": [
+      "admit A（他：Aを認める）",
+      "admit doing（他：doしたことを認める）",
+      "admit A to be C（他：AをCと認める）"
+    ],
+    "note": "admit doing ＝ 〜したことを認める。",
+    "trap": "× admit to do（正：admit doing）",
+    "quiz": {
+      "stem": "She admitted [ ___ ] my dictionary without asking.",
+      "answer": "borrowing",
+      "choices": [
+        "borrowing",
+        "to borrow",
+        "borrow",
+        "borrowed"
+      ],
+      "ja": "彼女は私の辞書を断らずに借りたことを認めた。"
+    }
+  },
+  {
+    "word": "aware",
+    "patterns": [
+      "be aware of A（形：Aに気づいている・意識している）",
+      "be aware that SV（形：SVに気づいている）",
+      "be unaware of A（形：Aに気づいていない）"
+    ],
+    "note": "be aware of A ＝ Aに気づいている。aware that SV も可。",
+    "trap": "× be aware to A（正：be aware of A）",
+    "quiz": {
+      "stem": "We should be aware [ ___ ] the risks.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "to",
+        "for",
+        "with"
+      ],
+      "ja": "私たちはその危険を意識するべきだ。"
+    }
+  },
+  {
+    "word": "conscious",
+    "patterns": [
+      "be conscious of A（形：Aを意識している）",
+      "be unconscious of A（形：Aに気づかない）",
+      "be conscious that SV（形：SVを意識している）"
+    ],
+    "note": "be conscious of A ＝ Aを意識している。conscious that SV も可。",
+    "trap": "× be conscious to A（正：be conscious of A）",
+    "quiz": {
+      "stem": "He was conscious [ ___ ] being watched.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "to",
+        "with",
+        "for"
+      ],
+      "ja": "彼は見られていることを意識していた。"
+    }
+  },
+  {
+    "word": "capable",
+    "patterns": [
+      "be capable of A（形：Aできる・Aする能力がある）",
+      "be capable of doing（形：doできる）",
+      "be incapable of A（形：Aできない）"
+    ],
+    "note": "capable の後ろは of + 名詞/動名詞。",
+    "trap": "× be capable to do（正：be capable of doing）",
+    "quiz": {
+      "stem": "She is capable [ ___ ] doing the job.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "to",
+        "for",
+        "in"
+      ],
+      "ja": "彼女にはその仕事をする能力がある。"
+    },
+    "quizzes": [
+      {
+        "stem": "He is capable of [ ___ ] the problem.",
+        "answer": "solving",
+        "choices": [
+          "solving",
+          "to solve",
+          "solve",
+          "solved"
+        ],
+        "ja": "彼はその問題を解くことができる。"
+      }
+    ]
+  },
+  {
+    "word": "familiar",
+    "patterns": [
+      "be familiar with A（形：Aに精通している・Aをよく知っている）",
+      "be familiar to A（形：Aに知られている・なじみがある）"
+    ],
+    "note": "人が主語で「Aをよく知っている」→ be familiar with A。物が主語で「Aに知られている」→ be familiar to A。",
+    "trap": "× be familiar to A を「Aに精通している」と訳す（主語が人なら with）",
+    "quiz": {
+      "stem": "Are you familiar [ ___ ] this software?",
+      "answer": "with",
+      "choices": [
+        "with",
+        "to",
+        "of",
+        "for"
+      ],
+      "ja": "このソフトに詳しいですか。"
+    },
+    "quizzes": [
+      {
+        "stem": "This custom is familiar [ ___ ] Japanese people.",
+        "answer": "to",
+        "choices": [
+          "to",
+          "with",
+          "of",
+          "for"
+        ],
+        "ja": "この習慣は日本人にはなじみがある。"
+      }
+    ]
+  },
+  {
+    "word": "responsible",
+    "patterns": [
+      "be responsible for A（形：Aに責任がある・Aが原因である）"
+    ],
+    "note": "be responsible for A ＝ Aに責任がある（「Aが原因で〜が起こった」の意味もある）。",
+    "trap": "× be responsible of A（正：be responsible for A）",
+    "quiz": {
+      "stem": "Parents are responsible [ ___ ] their children's safety.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "of",
+        "to",
+        "with"
+      ],
+      "ja": "親は子どもの安全に責任がある。"
+    }
+  },
+  {
+    "word": "similar",
+    "patterns": [
+      "be similar to A（形：Aに似ている）",
+      "be similar in A（形：Aの点で似ている）"
+    ],
+    "note": "be similar to A ＝ Aに似ている。",
+    "trap": "× be similar with A（正：be similar to A）",
+    "quiz": {
+      "stem": "Her voice is similar [ ___ ] her mother's.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "with",
+        "from",
+        "as"
+      ],
+      "ja": "彼女の声は母親の声に似ている。"
+    }
+  },
+  {
+    "word": "content",
+    "patterns": [
+      "be content with A（形：Aに満足している）",
+      "be content to do（形：doすることに甘んじる）"
+    ],
+    "note": "be content with A ＝ Aに満足している。be content to do ＝ 進んでdoする・甘んじてdoする。",
+    "trap": "× be content of A（正：be content with A）",
+    "quiz": {
+      "stem": "She is content [ ___ ] her present job.",
+      "answer": "with",
+      "choices": [
+        "with",
+        "to",
+        "of",
+        "for"
+      ],
+      "ja": "彼女は今の仕事に満足している。"
+    }
+  },
+  {
+    "word": "particular",
+    "patterns": [
+      "be particular about A（形：Aに好みがうるさい・Aにこだわる）",
+      "be particular to A（形：Aに特有の）"
+    ],
+    "note": "be particular about A ＝ Aにうるさい・こだわる。",
+    "trap": "× be particular for A（正：be particular about A）",
+    "quiz": {
+      "stem": "My mother is particular [ ___ ] food.",
+      "answer": "about",
+      "choices": [
+        "about",
+        "for",
+        "with",
+        "of"
+      ],
+      "ja": "母は食べ物にうるさい。"
+    }
+  },
+  {
+    "word": "native",
+    "patterns": [
+      "be native to A（形：A(場所)が原産である・Aに本来備わっている）"
+    ],
+    "note": "be native to A ＝ A原産である・Aに固有である。",
+    "trap": "× be native in A（正：be native to A）",
+    "quiz": {
+      "stem": "This plant is native [ ___ ] Australia.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "in",
+        "of",
+        "from"
+      ],
+      "ja": "この植物はオーストラリア原産だ。"
+    }
+  },
+  {
+    "word": "unique",
+    "patterns": [
+      "be unique to A（形：Aに特有の）"
+    ],
+    "note": "be unique to A ＝ Aに特有の。unique 自体に「唯一の」の意味があるので very unique は避けるのが無難。",
+    "trap": "× be unique in A（正：be unique to A）",
+    "quiz": {
+      "stem": "This custom is unique [ ___ ] Japan.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "in",
+        "of",
+        "for"
+      ],
+      "ja": "この習慣は日本に特有のものだ。"
+    }
+  },
+  {
+    "word": "typical",
+    "patterns": [
+      "be typical of A（形：Aに典型的だ・いかにもAらしい）"
+    ],
+    "note": "be typical of A ＝ Aに典型的・いかにもAらしい。",
+    "trap": "× be typical for A（正：be typical of A）",
+    "quiz": {
+      "stem": "It is typical [ ___ ] him to be late.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "for",
+        "to",
+        "with"
+      ],
+      "ja": "遅刻するなんていかにも彼らしい。"
+    }
+  },
+  {
+    "word": "absent",
+    "patterns": [
+      "be absent from A（形：Aを欠席している）",
+      "in the absence of A（名：Aがないときに）"
+    ],
+    "note": "be absent from A ＝ Aを欠席している。名詞は absence。",
+    "trap": "× be absent in school（正：be absent from school）",
+    "quiz": {
+      "stem": "He was absent [ ___ ] school yesterday.",
+      "answer": "from",
+      "choices": [
+        "from",
+        "of",
+        "to",
+        "at"
+      ],
+      "ja": "彼は昨日学校を欠席した。"
+    }
+  },
+  {
+    "word": "fond",
+    "patterns": [
+      "be fond of A（形：Aが好きだ）",
+      "be fond of doing（形：doするのが好きだ）"
+    ],
+    "note": "be fond of A ＝ Aが好きだ。of は前置詞なので後ろは名詞か動名詞。",
+    "trap": "× be fond to do（正：be fond of doing）",
+    "quiz": {
+      "stem": "I'm fond [ ___ ] music.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "for",
+        "with",
+        "to"
+      ],
+      "ja": "私は音楽が好きだ。"
+    }
+  },
+  {
+    "word": "afraid",
+    "patterns": [
+      "be afraid of A（形：Aを恐れる）",
+      "be afraid to do（形：恐くてdoできない）",
+      "be afraid for A（形：Aを心配する）",
+      "be afraid that SV（形：SVではないかと思う）"
+    ],
+    "note": "be afraid of doing ＝ 〜するのを恐れる（してしまうかも）／be afraid to do ＝ 恐くて〜できない。",
+    "trap": "× be afraid to A（正：be afraid of A）",
+    "quiz": {
+      "stem": "She is afraid [ ___ ] snakes.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "for",
+        "with",
+        "from"
+      ],
+      "ja": "彼女はヘビが怖い。"
+    }
+  },
+  {
+    "word": "ready",
+    "patterns": [
+      "be ready for A（形：Aの準備ができている）",
+      "be ready to do（形：進んでdoする・喜んでdoする）"
+    ],
+    "note": "be ready for A ＝ Aの準備ができている。be ready to do ＝ 喜んで・進んでdoする。",
+    "trap": "× be ready to A（名詞）（正：be ready for A）",
+    "quiz": {
+      "stem": "Are you ready [ ___ ] the trip?",
+      "answer": "for",
+      "choices": [
+        "for",
+        "to",
+        "of",
+        "with"
+      ],
+      "ja": "旅行の準備はできましたか。"
+    }
+  },
+  {
+    "word": "late",
+    "patterns": [
+      "be late for A（形：Aに遅れる）",
+      "be late with A（形：Aが遅れている）"
+    ],
+    "note": "「Aに遅れる」は be late for A。",
+    "trap": "× be late to school（正：be late for school）",
+    "quiz": {
+      "stem": "Don't be late [ ___ ] school.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "to",
+        "at",
+        "in"
+      ],
+      "ja": "学校に遅刻しないでね。"
+    }
+  },
+  {
+    "word": "kind",
+    "patterns": [
+      "be kind to A（形：Aに親切にする）",
+      "be kind of A to do（Aがdoするのは親切だ）"
+    ],
+    "note": "be kind to A ＝ Aに親切にする。It is kind of A to do ＝ Aがdoするのは親切だ。",
+    "trap": "× be kind for A（正：be kind to A）",
+    "quiz": {
+      "stem": "Be kind [ ___ ] animals.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "with",
+        "at"
+      ],
+      "ja": "動物にやさしくしなさい。"
+    }
+  },
+  {
+    "word": "popular",
+    "patterns": [
+      "be popular with A（形：Aに人気がある）",
+      "be popular among A（形：Aの間で人気がある）"
+    ],
+    "note": "be popular with [among] A ＝ Aに人気がある。",
+    "trap": "× be popular to A（正：be popular with A）",
+    "quiz": {
+      "stem": "This song is popular [ ___ ] young people.",
+      "answer": "with",
+      "choices": [
+        "with",
+        "for",
+        "to",
+        "of"
+      ],
+      "ja": "この歌は若者に人気がある。"
+    }
+  },
+  {
+    "word": "necessary",
+    "patterns": [
+      "be necessary for A（形：Aに必要だ）",
+      "It is necessary (for A) to do（Aがdoするのに必要だ）"
+    ],
+    "note": "It is necessary for A to do の形が頻出。necessary は「〜する必要がある」の意味で must とは形が違う。",
+    "trap": "× You are necessary to read this book.（正：It is necessary for you to read this book.）",
+    "quiz": {
+      "stem": "It is necessary [ ___ ] you to read this book.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "of",
+        "to",
+        "with"
+      ],
+      "ja": "あなたはこの本を読む必要がある。"
+    }
+  },
+  {
+    "word": "possible",
+    "patterns": [
+      "It is possible for A to do（Aがdoすることは可能だ）",
+      "as soon as possible（できるだけ早く）",
+      "if possible（できれば）"
+    ],
+    "note": "It is possible for A to do の形。人を主語にして A is possible to do とは言わない。",
+    "trap": "× He is possible to win.（正：It is possible for him to win.）",
+    "quiz": {
+      "stem": "It is not possible [ ___ ] me to finish it today.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "of",
+        "to",
+        "with"
+      ],
+      "ja": "私が今日それを終えるのは無理だ。"
+    }
+  },
+  {
+    "word": "certain",
+    "patterns": [
+      "be certain of A（形：Aを確信している）",
+      "be certain that SV（形：SVだと確信している）",
+      "be certain to do（形：必ずdoする）"
+    ],
+    "note": "be certain of A ＝ Aを確信している。be certain to do ＝ 必ず〜する。",
+    "trap": "× be certain to A（名詞）（正：be certain of A）",
+    "quiz": {
+      "stem": "He is certain [ ___ ] success.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "to",
+        "for",
+        "with"
+      ],
+      "ja": "彼は成功を確信している。"
+    }
+  },
+  {
+    "word": "pride",
+    "patterns": [
+      "be proud of A（形：Aを誇りに思う）",
+      "take pride in A（名：Aに誇りをもっている）",
+      "pride oneself on A（他：Aを誇りにしている）"
+    ],
+    "note": "「Aを誇りに思う」は be proud of A / take pride in A。proud は形容詞、pride は名詞。",
+    "trap": "× be pride of A（正：be proud of A / take pride in A）",
+    "quiz": {
+      "stem": "He is proud [ ___ ] his son.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "for",
+        "in",
+        "with"
+      ],
+      "ja": "彼は息子を誇りに思っている。"
+    }
+  },
+  {
+    "word": "influence",
+    "patterns": [
+      "have an influence on A（名：Aに影響を与える）",
+      "under the influence of A（名：Aの影響を受けて）",
+      "influence A（他：Aに影響を及ぼす）"
+    ],
+    "note": "「Aに影響を与える」は have an influence on A。",
+    "trap": "× have an influence to A（正：have an influence on A）",
+    "quiz": {
+      "stem": "Parents have a great influence [ ___ ] their children.",
+      "answer": "on",
+      "choices": [
+        "on",
+        "to",
+        "for",
+        "with"
+      ],
+      "ja": "親は子どもに大きな影響を与える。"
+    }
+  },
+  {
+    "word": "effect",
+    "patterns": [
+      "have an effect on A（名：Aに効果・影響を与える）",
+      "take effect（効き目が表れる）",
+      "be in effect（効力がある）"
+    ],
+    "note": "「Aに効果を与える」は have an effect on A。",
+    "trap": "× have an effect to A（正：have an effect on A）",
+    "quiz": {
+      "stem": "Music can have a calming effect [ ___ ] patients.",
+      "answer": "on",
+      "choices": [
+        "on",
+        "to",
+        "for",
+        "with"
+      ],
+      "ja": "音楽は患者に落ち着かせる効果をもたらすことがある。"
+    }
+  },
+  {
+    "word": "impact",
+    "patterns": [
+      "have an impact on A（名：Aに大きな影響を与える）"
+    ],
+    "note": "「Aに大きな影響を与える」は have an impact on A。",
+    "trap": "× have an impact to A（正：have an impact on A）",
+    "quiz": {
+      "stem": "The Internet has had a huge impact [ ___ ] our lives.",
+      "answer": "on",
+      "choices": [
+        "on",
+        "to",
+        "for",
+        "with"
+      ],
+      "ja": "インターネットは私たちの生活に巨大な影響を与えてきた。"
+    }
+  },
+  {
+    "word": "insight",
+    "patterns": [
+      "an insight into A（名：Aについての洞察）",
+      "gain an insight into A（名：Aへの洞察を得る）"
+    ],
+    "note": "「Aへの洞察」は an insight into A。",
+    "trap": "× an insight to A（正：an insight into A）",
+    "quiz": {
+      "stem": "The book gave me an insight [ ___ ] Japanese culture.",
+      "answer": "into",
+      "choices": [
+        "into",
+        "to",
+        "for",
+        "on"
+      ],
+      "ja": "その本は私に日本文化への洞察を与えてくれた。"
+    }
+  },
+  {
+    "word": "attitude",
+    "patterns": [
+      "attitude toward A（名：Aに対する態度）",
+      "attitude to A（名：Aに対する態度）"
+    ],
+    "note": "「Aに対する態度」は attitude toward(s) A / attitude to A。",
+    "trap": "× attitude for A（正：attitude toward A）",
+    "quiz": {
+      "stem": "His attitude [ ___ ] his studies has changed.",
+      "answer": "toward",
+      "choices": [
+        "toward",
+        "for",
+        "with",
+        "at"
+      ],
+      "ja": "彼の勉強に対する態度が変わった。"
+    }
+  },
+  {
+    "word": "ability",
+    "patterns": [
+      "have the ability to do（名：doする能力がある）",
+      "be able to do（形：doできる）",
+      "be unable to do（形：doできない）"
+    ],
+    "note": "「doする能力」は the ability to do。",
+    "trap": "× the ability of doing（正：the ability to do）",
+    "quiz": {
+      "stem": "She has the ability [ ___ ] solve problems quickly.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "of",
+        "for",
+        "in"
+      ],
+      "ja": "彼女には問題を素早く解く能力がある。"
+    }
+  },
+  {
+    "word": "effort",
+    "patterns": [
+      "make an effort to do（名：doする努力をする）",
+      "make every effort to do（名：あらゆる努力をする）",
+      "spare no effort to do（名：努力を惜しまない）"
+    ],
+    "note": "「doする努力をする」は make an effort to do。",
+    "trap": "× make effort doing（正：make an effort to do）",
+    "quiz": {
+      "stem": "He made an effort [ ___ ] finish the work on time.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "of",
+        "for",
+        "in"
+      ],
+      "ja": "彼は時間通りに仕事を終えるよう努力した。"
+    }
+  },
+  {
+    "word": "attempt",
+    "patterns": [
+      "make an attempt to do（名：doしようと試みる）",
+      "attempt to do（他：doしようとする）",
+      "in an attempt to do（doしようとして）"
+    ],
+    "note": "attempt to do ＝ 〜しようとする。名詞では make an attempt to do。",
+    "trap": "× attempt doing（正：attempt to do）",
+    "quiz": {
+      "stem": "She made an attempt [ ___ ] break the record.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "of",
+        "for",
+        "at"
+      ],
+      "ja": "彼女は記録を破ろうと試みた。"
+    }
+  },
+  {
+    "word": "opportunity",
+    "patterns": [
+      "have an opportunity to do（名：doする機会がある）",
+      "an opportunity for A（名：Aの機会）"
+    ],
+    "note": "「doする機会」は an opportunity to do。",
+    "trap": "× an opportunity of doing（正：an opportunity to do）",
+    "quiz": {
+      "stem": "This is a good opportunity [ ___ ] practice English.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "of",
+        "for",
+        "in"
+      ],
+      "ja": "これは英語を練習するよい機会だ。"
+    }
+  },
+  {
+    "word": "risk",
+    "patterns": [
+      "the risk of doing（名：doする危険）",
+      "at risk（危険にさらされて）",
+      "take a risk（危険を冒す）",
+      "risk A（他：Aを危険にさらす）"
+    ],
+    "note": "「doする危険がある」は the risk of doing / there is a risk of doing。",
+    "trap": "× the risk to do（正：the risk of doing）",
+    "quiz": {
+      "stem": "There is a risk [ ___ ] losing all the data.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "to",
+        "for",
+        "in"
+      ],
+      "ja": "全データを失う危険がある。"
+    }
+  },
+  {
+    "word": "advantage",
+    "patterns": [
+      "take advantage of A（名：Aを利用する・Aにつけ込む）",
+      "have an advantage over A（名：Aより有利である）"
+    ],
+    "note": "「Aを利用する」は take advantage of A。",
+    "trap": "× take advantage for A（正：take advantage of A）",
+    "quiz": {
+      "stem": "We should take advantage [ ___ ] this opportunity.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "for",
+        "to",
+        "with"
+      ],
+      "ja": "私たちはこの機会を利用すべきだ。"
+    }
+  },
+  {
+    "word": "demand",
+    "patterns": [
+      "demand A（他：Aを要求する）",
+      "demand that SV（他：SVするよう要求する）",
+      "demand for A（名：Aへの需要）"
+    ],
+    "note": "動詞なら demand A（前置詞不要）。名詞なら a demand for A（Aへの需要）。",
+    "trap": "× demand for A を動詞として使う（正：demand A）",
+    "quiz": {
+      "stem": "There is a growing demand [ ___ ] organic food.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "of",
+        "to",
+        "on"
+      ],
+      "ja": "オーガニック食品への需要が高まっている。"
+    }
+  },
+  {
+    "word": "discuss",
+    "vtvi": "他動詞（前置詞不要）",
+    "patterns": [
+      "discuss A（他：Aについて話し合う）"
+    ],
+    "note": "discuss は他動詞で about は不要。名詞は discussion（have a discussion about A）。",
+    "trap": "× discuss about A（正：discuss A）",
+    "quiz": {
+      "stem": "We [ ___ ] the problem for an hour.",
+      "answer": "discussed",
+      "choices": [
+        "discussed",
+        "discussed about",
+        "talked",
+        "spoke"
+      ],
+      "ja": "私たちはその問題について1時間話し合った。"
+    }
+  },
+  {
+    "word": "mention",
+    "vtvi": "他動詞（前置詞不要）",
+    "patterns": [
+      "mention A（他：Aに言及する）",
+      "mention that SV（他：SVだと述べる）",
+      "mention A to B（他：BにAを言う）"
+    ],
+    "note": "mention は他動詞で about は付けない。mention A to B で「BにAを言う」。",
+    "trap": "× mention about A（正：mention A）",
+    "quiz": {
+      "stem": "「彼はその計画について言及した。」の正しい英文は？",
+      "answer": "He mentioned the plan.",
+      "choices": [
+        "He mentioned the plan.",
+        "He mentioned about the plan.",
+        "He mentioned to the plan.",
+        "He mentioned on the plan."
+      ],
+      "ja": "mention は他動詞で about は不要。"
+    }
+  },
+  {
+    "word": "enter",
+    "vtvi": "他動詞（前置詞不要）",
+    "patterns": [
+      "enter A（他：Aに入る）",
+      "enter into A（自：Aを始める・Aに加わる・契約を結ぶ）"
+    ],
+    "note": "「部屋に入る」は enter the room（into 不要）。enter into は「契約を結ぶ・議論を始める」など。",
+    "trap": "× enter into the room（正：enter the room）",
+    "quiz": {
+      "stem": "「彼は静かに部屋に入った。」の正しい英文は？",
+      "answer": "He entered the room quietly.",
+      "choices": [
+        "He entered the room quietly.",
+        "He entered into the room quietly.",
+        "He entered to the room quietly.",
+        "He entered in the room quietly."
+      ],
+      "ja": "enter は他動詞。enter into は「契約を結ぶ・始める」の意味。"
+    }
+  },
+  {
+    "word": "approach",
+    "vtvi": "他動詞（前置詞不要）",
+    "patterns": [
+      "approach A（他：Aに近づく・Aに取り組む）",
+      "an approach to A（名：Aへの取り組み・Aへの接近）"
+    ],
+    "note": "動詞 approach は他動詞（to 不要）。名詞は an approach to A。",
+    "trap": "× approach to the station（正：approach the station）",
+    "quiz": {
+      "stem": "「その列車は駅に近づいた。」の正しい英文は？",
+      "answer": "The train approached the station.",
+      "choices": [
+        "The train approached the station.",
+        "The train approached to the station.",
+        "The train approached at the station.",
+        "The train approached for the station."
+      ],
+      "ja": "動詞 approach は他動詞で前置詞は不要。"
+    }
+  },
+  {
+    "word": "resemble",
+    "vtvi": "他動詞（前置詞不要）",
+    "patterns": [
+      "resemble A（他：Aに似ている）"
+    ],
+    "note": "resemble は他動詞。like や to は不要。名詞は resemblance。",
+    "trap": "× resemble to A / resemble like A（正：resemble A）",
+    "quiz": {
+      "stem": "「彼は父親に似ている。」の正しい英文は？",
+      "answer": "He resembles his father.",
+      "choices": [
+        "He resembles his father.",
+        "He resembles to his father.",
+        "He resembles with his father.",
+        "He resembles like his father."
+      ],
+      "ja": "resemble は他動詞。"
+    }
+  },
+  {
+    "word": "explain",
+    "vtvi": "他動詞（explain A to B の語順）",
+    "patterns": [
+      "explain A to B（他：BにAを説明する）",
+      "explain that SV（他：SVだと説明する）"
+    ],
+    "note": "explain A to B の語順。「人に物を説明する」で explain B A とはしない。",
+    "trap": "× explain me the rule（正：explain the rule to me）",
+    "quiz": {
+      "stem": "「彼は私にそのルールを説明した。」の正しい英文は？",
+      "answer": "He explained the rules to me.",
+      "choices": [
+        "He explained the rules to me.",
+        "He explained me the rules.",
+        "He explained me to the rules.",
+        "He explained the rules at me."
+      ],
+      "ja": "explain A to B の語順。"
+    }
+  },
+  {
+    "word": "permit",
+    "patterns": [
+      "permit A to do（他：Aがdoするのを許す）",
+      "permit doing（他：doすることを許す）",
+      "weather permitting（天気が許せば）"
+    ],
+    "note": "permit A to do ＝ Aがdoするのを許す。permit doing も可。",
+    "trap": "× permit A doing（正：permit A to do）",
+    "quiz": {
+      "stem": "The rules do not permit visitors [ ___ ] photographs.",
+      "answer": "to take",
+      "choices": [
+        "to take",
+        "taking",
+        "take",
+        "took"
+      ],
+      "ja": "規則では見学者は写真を撮ることが許されていない。"
+    }
+  },
+  {
+    "word": "advise",
+    "patterns": [
+      "advise A to do（他：Aにdoするよう助言する）",
+      "advise doing（他：doすることを勧める）",
+      "advise that SV（他：SVするよう助言する）"
+    ],
+    "note": "advise A to do ＝ Aにdoするよう助言する。名詞は advice（不可算）。",
+    "trap": "× advise A doing（正：advise A to do）",
+    "quiz": {
+      "stem": "The doctor advised him [ ___ ] more exercise.",
+      "answer": "to take",
+      "choices": [
+        "to take",
+        "taking",
+        "take",
+        "took"
+      ],
+      "ja": "医者は彼にもっと運動するよう勧めた。"
+    }
+  },
+  {
+    "word": "enable",
+    "patterns": [
+      "enable A to do（他：Aがdoすることを可能にする）"
+    ],
+    "note": "enable A to do ＝ Aがdoできるようにする。",
+    "trap": "× enable A doing（正：enable A to do）",
+    "quiz": {
+      "stem": "The Internet enables us [ ___ ] information easily.",
+      "answer": "to get",
+      "choices": [
+        "to get",
+        "getting",
+        "get",
+        "got"
+      ],
+      "ja": "インターネットのおかげで私たちは簡単に情報を得られる。"
+    }
+  },
+  {
+    "word": "manage",
+    "patterns": [
+      "manage A（他：Aをやり遂げる・経営する）",
+      "manage to do（自：どうにかdoする）"
+    ],
+    "note": "manage to do ＝ どうにか〜する（うまくやり遂げる）。",
+    "trap": "× manage doing（正：manage to do）",
+    "quiz": {
+      "stem": "He managed [ ___ ] the heavy box alone.",
+      "answer": "to carry",
+      "choices": [
+        "to carry",
+        "carrying",
+        "carry",
+        "carried"
+      ],
+      "ja": "彼はその重い箱を一人で運ぶことができた。"
+    }
+  },
+  {
+    "word": "afford",
+    "patterns": [
+      "can afford to do（他：doする余裕がある）",
+      "afford A B（他：AにBを与える）"
+    ],
+    "note": "can afford to do ＝ 〜する余裕がある。名詞なら afford A。",
+    "trap": "× can afford doing（正：can afford to do）",
+    "quiz": {
+      "stem": "I can't afford [ ___ ] a new car.",
+      "answer": "to buy",
+      "choices": [
+        "to buy",
+        "buying",
+        "buy",
+        "bought"
+      ],
+      "ja": "私は新車を買う余裕がない。"
+    }
+  },
+  {
+    "word": "fail",
+    "patterns": [
+      "fail to do（自：doしそこなう・doしない）",
+      "fail in A（自：Aに失敗する）",
+      "don't fail to do（必ずdoする）"
+    ],
+    "note": "fail to do ＝ 〜しない・〜しそこなう（否定の意味に注意）。",
+    "trap": "× fail doing（正：fail to do）",
+    "quiz": {
+      "stem": "He failed [ ___ ] the exam again.",
+      "answer": "to pass",
+      "choices": [
+        "to pass",
+        "passing",
+        "pass",
+        "passed"
+      ],
+      "ja": "彼はまた試験に落ちた。"
+    }
+  },
+  {
+    "word": "forbid",
+    "patterns": [
+      "forbid A to do（他：Aがdoするのを禁じる）",
+      "forbid doing（他：doすることを禁じる）"
+    ],
+    "note": "forbid A to do ＝ Aがdoするのを禁じる。過去形 forbade、過去分詞 forbidden。",
+    "trap": "× forbid A doing（正：forbid A to do）",
+    "quiz": {
+      "stem": "The teacher forbade us [ ___ ] the room.",
+      "answer": "to leave",
+      "choices": [
+        "to leave",
+        "leaving",
+        "leave",
+        "left"
+      ],
+      "ja": "先生は私たちにその部屋を出ることを禁じた。"
+    }
+  },
+  {
+    "word": "allow",
+    "patterns": [
+      "allow A to do（他：Aがdoするのを許す）",
+      "allow A B（他：AにBを与える）",
+      "allow doing（他：doすることを許す）",
+      "allow for A（自：Aを考慮に入れる）"
+    ],
+    "note": "allow A to do ＝ Aがdoするのを許す。allow for A ＝ Aを考慮に入れる。",
+    "trap": "× allow A doing（正：allow A to do）",
+    "quiz": {
+      "stem": "His parents don't allow him [ ___ ] out at night.",
+      "answer": "to go",
+      "choices": [
+        "to go",
+        "going",
+        "go",
+        "went"
+      ],
+      "ja": "彼の両親は彼が夜出かけることを許さない。"
+    },
+    "quizzes": [
+      {
+        "stem": "We must allow [ ___ ] traffic delays.",
+        "answer": "for",
+        "choices": [
+          "for",
+          "to",
+          "of",
+          "with"
+        ],
+        "ja": "交通の遅れを考慮に入れなければならない。"
+      }
+    ]
+  },
+  {
+    "word": "tend",
+    "patterns": [
+      "tend to do（自：doする傾向がある）",
+      "tend to A（自：Aの世話をする）"
+    ],
+    "note": "tend to do ＝ 〜する傾向がある。tend to A は「Aの世話をする」。",
+    "trap": "× tend doing（正：tend to do）",
+    "quiz": {
+      "stem": "People tend [ ___ ] eat too much during the holidays.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "of",
+        "for",
+        "with"
+      ],
+      "ja": "人は休みの間に食べすぎる傾向がある。"
+    }
+  },
+  {
+    "word": "mean",
+    "patterns": [
+      "mean A（他：Aを意味する）",
+      "mean to do（他：doするつもりである）",
+      "mean that SV（他：SVという意味だ）"
+    ],
+    "note": "mean to do ＝ 〜するつもりだ。be meant to do ＝ 〜することになっている。",
+    "trap": "× mean doing を「doするつもりだ」と覚える（正：mean to do）",
+    "quiz": {
+      "stem": "I didn't mean [ ___ ] you.",
+      "answer": "to hurt",
+      "choices": [
+        "to hurt",
+        "hurting",
+        "hurt",
+        "hurts"
+      ],
+      "ja": "あなたを傷つけるつもりはなかった。"
+    }
+  },
+  {
+    "word": "leave",
+    "patterns": [
+      "leave A（他：Aを去る）",
+      "leave for A（自：Aに向けて出発する）",
+      "leave A B（他：AにBを残していく）",
+      "leave A C（他：AをCのままにしておく）",
+      "leave A doing（他：Aをdoさせたままにする）"
+    ],
+    "note": "leave for A ＝ Aへ向けて出発する。leave A C ＝ AをCのままにしておく（Cは形容詞など）。",
+    "trap": "× leave to Tokyo（正：leave for Tokyo）",
+    "quiz": {
+      "stem": "He left [ ___ ] Tokyo this morning.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "to",
+        "from",
+        "at"
+      ],
+      "ja": "彼は今朝東京へ向けて出発した。"
+    },
+    "quizzes": [
+      {
+        "stem": "Don't leave the door [ ___ ] when you go out.",
+        "answer": "open",
+        "choices": [
+          "open",
+          "opened",
+          "opening",
+          "to open"
+        ],
+        "ja": "出かけるときはドアを開けたままにしないで。"
+      }
+    ]
+  },
+  {
+    "word": "add",
+    "patterns": [
+      "add A to B（他：AをBに加える）",
+      "add to A（自：Aを増やす）"
+    ],
+    "note": "add A to B ＝ AをBに加える。",
+    "trap": "× add A in B（正：add A to B）",
+    "quiz": {
+      "stem": "Please add some salt [ ___ ] the soup.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "of",
+        "for",
+        "with"
+      ],
+      "ja": "スープに塩を少し加えてください。"
+    }
+  },
+  {
+    "word": "pay",
+    "patterns": [
+      "pay A for B（他：BにAを払う）",
+      "pay for A（自：Aの代金を払う）"
+    ],
+    "note": "「BにAを払う」は pay A for B。pay for A ＝ Aの代金を払う。",
+    "trap": "× pay the ticket（正：pay for the ticket）",
+    "quiz": {
+      "stem": "How much did you pay [ ___ ] the ticket?",
+      "answer": "for",
+      "choices": [
+        "for",
+        "to",
+        "of",
+        "with"
+      ],
+      "ja": "その切符にいくら払ったの？"
+    }
+  },
+  {
+    "word": "introduce",
+    "patterns": [
+      "introduce A to B（他：AをBに紹介する）",
+      "introduce A into B（他：AをBに導入する）",
+      "introduce A（他：Aを紹介する・導入する）"
+    ],
+    "note": "introduce A to B ＝ AをBに紹介する。introduce A into B ＝ AをBに導入する。",
+    "trap": "× introduce A for B（正：introduce A to B）",
+    "quiz": {
+      "stem": "Let me introduce you [ ___ ] my friend.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "with",
+        "of"
+      ],
+      "ja": "私の友達を紹介させてください。"
+    }
+  },
+  {
+    "word": "compare",
+    "patterns": [
+      "compare A with B（他：AをBと比較する）",
+      "compare A to B（他：AをBにたとえる・AをBと比べる）",
+      "compare with A（自：Aに匹敵する）"
+    ],
+    "note": "compare A with B ＝ AをBと比べる。compare A to B ＝ AをBにたとえる（比較の意味でも使う）。",
+    "trap": "× compare A and B（正：compare A with B）",
+    "quiz": {
+      "stem": "Compared [ ___ ] last year, the price has doubled.",
+      "answer": "with",
+      "choices": [
+        "with",
+        "from",
+        "for",
+        "at"
+      ],
+      "ja": "昨年と比べると価格は2倍になった。"
+    }
+  },
+  {
+    "word": "protect",
+    "patterns": [
+      "protect A from B（他：AをBから守る）",
+      "protect A（他：Aを保護する）"
+    ],
+    "note": "「AをBから守る」は protect A from B（against B も可）。",
+    "trap": "× protect A of B（正：protect A from B）",
+    "quiz": {
+      "stem": "Warm clothes protect you [ ___ ] the cold.",
+      "answer": "from",
+      "choices": [
+        "from",
+        "of",
+        "with",
+        "to"
+      ],
+      "ja": "暖かい服は寒さから体を守る。"
+    }
+  },
+  {
+    "word": "recover",
+    "patterns": [
+      "recover from A（自：Aから回復する）"
+    ],
+    "note": "「病気から回復する」は recover from A。",
+    "trap": "× recover A（病気）（正：recover from A）",
+    "quiz": {
+      "stem": "It took him a week to recover [ ___ ] the illness.",
+      "answer": "from",
+      "choices": [
+        "from",
+        "of",
+        "with",
+        "at"
+      ],
+      "ja": "彼が病気から回復するのに1週間かかった。"
+    }
+  },
+  {
+    "word": "graduate",
+    "patterns": [
+      "graduate from A（自：Aを卒業する）"
+    ],
+    "note": "「Aを卒業する」は graduate from A（米）／graduate at A（英）。",
+    "trap": "× graduate A（正：graduate from A）",
+    "quiz": {
+      "stem": "She graduated [ ___ ] Kyoto University last year.",
+      "answer": "from",
+      "choices": [
+        "from",
+        "of",
+        "at",
+        "in"
+      ],
+      "ja": "彼女は去年京都大学を卒業した。"
+    }
+  },
+  {
+    "word": "participate",
+    "patterns": [
+      "participate in A（自：Aに参加する）"
+    ],
+    "note": "「Aに参加する」は participate in A（＝ take part in A）。",
+    "trap": "× participate to A（正：participate in A）",
+    "quiz": {
+      "stem": "More than 100 students participated [ ___ ] the event.",
+      "answer": "in",
+      "choices": [
+        "in",
+        "to",
+        "at",
+        "on"
+      ],
+      "ja": "100人以上の生徒がその行事に参加した。"
+    }
+  },
+  {
+    "word": "concentrate",
+    "patterns": [
+      "concentrate on A（自：Aに集中する）"
+    ],
+    "note": "「Aに集中する」は concentrate on A。",
+    "trap": "× concentrate to A（正：concentrate on A）",
+    "quiz": {
+      "stem": "Please concentrate [ ___ ] your work.",
+      "answer": "on",
+      "choices": [
+        "on",
+        "to",
+        "in",
+        "at"
+      ],
+      "ja": "仕事に集中して。"
+    }
+  },
+  {
+    "word": "focus",
+    "patterns": [
+      "focus on A（自：Aに集中する・Aに焦点を合わせる）",
+      "focus A on B（他：AをBに集中させる）"
+    ],
+    "note": "「Aに焦点を合わせる・集中する」は focus on A。他動詞なら focus A on B。",
+    "trap": "× focus to A（正：focus on A）",
+    "quiz": {
+      "stem": "The company focuses [ ___ ] quality rather than price.",
+      "answer": "on",
+      "choices": [
+        "on",
+        "to",
+        "at",
+        "for"
+      ],
+      "ja": "その会社は価格よりも品質に重点を置いている。"
+    }
+  },
+  {
+    "word": "congratulate",
+    "patterns": [
+      "congratulate A on B（他：AのBを祝う）"
+    ],
+    "note": "「AのBを祝う」は congratulate A on B。",
+    "trap": "× congratulate A for B（正：congratulate A on B）",
+    "quiz": {
+      "stem": "I congratulated her [ ___ ] passing the exam.",
+      "answer": "on",
+      "choices": [
+        "on",
+        "for",
+        "of",
+        "with"
+      ],
+      "ja": "私は彼女の試験合格を祝った。"
+    }
+  },
+  {
+    "word": "warn",
+    "patterns": [
+      "warn A of B（他：AにBを警告する）",
+      "warn A against B（他：AにBをしないよう警告する）",
+      "warn A not to do（他：Aにdoしないよう警告する）"
+    ],
+    "note": "warn A of B ＝ AにBを警告する。warn A against doing ＝ doしないよう警告する。",
+    "trap": "× warn A for B（正：warn A of B）",
+    "quiz": {
+      "stem": "The guide warned us [ ___ ] the dangerous current.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "for",
+        "to",
+        "with"
+      ],
+      "ja": "ガイドは私たちに危険な流れについて警告した。"
+    }
+  },
+  {
+    "word": "charge",
+    "patterns": [
+      "charge A with B（他：AをBの罪で告発する）",
+      "be charged with A（Aの罪で起訴されている）",
+      "in charge of A（名：Aを任されている・Aの担当で）",
+      "charge A for B（他：Bの代金としてAに請求する）",
+      "free of charge（無料で）"
+    ],
+    "note": "「AをBの罪で告発する」は charge A with B。in charge of A ＝ Aを任されている。",
+    "trap": "× charge A of B（正：charge A with B）",
+    "quiz": {
+      "stem": "He was charged [ ___ ] murder.",
+      "answer": "with",
+      "choices": [
+        "with",
+        "of",
+        "for",
+        "to"
+      ],
+      "ja": "彼は殺人の罪で起訴された。"
+    },
+    "quizzes": [
+      {
+        "stem": "She is in charge [ ___ ] the class.",
+        "answer": "of",
+        "choices": [
+          "of",
+          "for",
+          "with",
+          "to"
+        ],
+        "ja": "彼女はそのクラスの担任だ。"
+      }
+    ]
+  },
+  {
+    "word": "suspect",
+    "patterns": [
+      "suspect A of B（他：AがBをしたと疑う）",
+      "suspect A（他：Aだと疑う）",
+      "suspect that SV（他：SVではないかと思う）"
+    ],
+    "note": "「AがBをしたと疑う」は suspect A of doing。",
+    "trap": "× suspect A for B（正：suspect A of B）",
+    "quiz": {
+      "stem": "The police suspected him [ ___ ] stealing the car.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "for",
+        "with",
+        "to"
+      ],
+      "ja": "警察は彼がその車を盗んだと疑った。"
+    }
+  },
+  {
+    "word": "operate",
+    "patterns": [
+      "operate on A（自：Aを手術する）",
+      "operate A（他：Aを操作する・経営する）"
+    ],
+    "note": "「Aを手術する」は operate on A。operate A は「Aを操作する・経営する」。",
+    "trap": "× operate A（手術）（正：operate on A）",
+    "quiz": {
+      "stem": "The doctors operated [ ___ ] her heart.",
+      "answer": "on",
+      "choices": [
+        "on",
+        "to",
+        "at",
+        "for"
+      ],
+      "ja": "医師たちは彼女の心臓を手術した。"
+    }
+  },
+  {
+    "word": "comment",
+    "patterns": [
+      "comment on A（自：Aについて意見を述べる）",
+      "make a comment on A（名：Aについて意見を述べる）"
+    ],
+    "note": "「Aについて意見を述べる」は comment on A。",
+    "trap": "× comment to A（正：comment on A）",
+    "quiz": {
+      "stem": "Would you like to comment [ ___ ] the news?",
+      "answer": "on",
+      "choices": [
+        "on",
+        "to",
+        "for",
+        "at"
+      ],
+      "ja": "そのニュースについて意見を述べていただけますか。"
+    }
+  },
+  {
+    "word": "stem",
+    "patterns": [
+      "stem from A（自：Aに由来する・Aから生じる）"
+    ],
+    "note": "「Aに由来する」は stem from A（＝ arise from A）。",
+    "trap": "× stem in A（正：stem from A）",
+    "quiz": {
+      "stem": "This custom stems [ ___ ] an ancient tradition.",
+      "answer": "from",
+      "choices": [
+        "from",
+        "of",
+        "to",
+        "in"
+      ],
+      "ja": "この風習は古い伝統に由来する。"
+    }
+  },
+  {
+    "word": "engage",
+    "patterns": [
+      "engage in A（自：Aに従事する）",
+      "be engaged in A（Aに従事している・Aに忙しい）",
+      "be engaged to A（Aと婚約している）"
+    ],
+    "note": "be engaged in A ＝ Aに従事している。be engaged to A ＝ Aと婚約している。",
+    "trap": "× be engaged with A（従事）（正：be engaged in A）",
+    "quiz": {
+      "stem": "He is engaged [ ___ ] research on cancer.",
+      "answer": "in",
+      "choices": [
+        "in",
+        "on",
+        "to",
+        "with"
+      ],
+      "ja": "彼はがんの研究に従事している。"
+    }
+  },
+  {
+    "word": "specialize",
+    "patterns": [
+      "specialize in A（自：Aを専門とする）"
+    ],
+    "note": "「Aを専門とする」は specialize in A。",
+    "trap": "× specialize on A（正：specialize in A）",
+    "quiz": {
+      "stem": "She specializes [ ___ ] ancient history.",
+      "answer": "in",
+      "choices": [
+        "in",
+        "on",
+        "at",
+        "for"
+      ],
+      "ja": "彼女は古代史を専門としている。"
+    }
+  },
+  {
+    "word": "provide",
+    "patterns": [
+      "provide A with B（他：AにBを供給する）",
+      "provide B for A（他：AにBを供給する）",
+      "provide for A（自：Aを養う・Aに備える）"
+    ],
+    "note": "provide A with B ＝ provide B for A（AにBを供給する）。",
+    "trap": "× provide A B（正：provide A with B / provide B for A）",
+    "quiz": {
+      "stem": "The school provides students [ ___ ] free textbooks.",
+      "answer": "with",
+      "choices": [
+        "with",
+        "to",
+        "for",
+        "of"
+      ],
+      "ja": "その学校は生徒に無料の教科書を提供している。"
+    }
+  },
+  {
+    "word": "owe",
+    "patterns": [
+      "owe A to B（他：AはBのおかげである）",
+      "owe A B（他：AにBを借りている）",
+      "owing to A（前：Aのために）"
+    ],
+    "note": "owe A to B ＝ AはBのおかげだ。owing to A ＝ Aのために。",
+    "trap": "× owe A for B（正：owe A to B）",
+    "quiz": {
+      "stem": "I owe my success [ ___ ] my parents.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "of",
+        "with"
+      ],
+      "ja": "私の成功は両親のおかげだ。"
+    }
+  },
+  {
+    "word": "sound",
+    "patterns": [
+      "sound C（自：Cのように聞こえる・思える）",
+      "sound like A（自：Aのように聞こえる）"
+    ],
+    "note": "sound / taste / smell / seem は後ろに形容詞（C）をとる。sound like A なら名詞。",
+    "trap": "× It sounds well.（正：It sounds good.）",
+    "quiz": {
+      "stem": "This soup tastes [ ___ ].",
+      "answer": "good",
+      "choices": [
+        "good",
+        "well",
+        "nicely",
+        "greatly"
+      ],
+      "ja": "このスープはおいしい。"
+    }
+  },
+  {
+    "word": "cost",
+    "patterns": [
+      "cost A B（他：AにBがかかる）",
+      "at the cost of A（名：Aを犠牲にして）"
+    ],
+    "note": "cost は他動詞で「（人）に（金額）がかかる」。The book cost me 1,000 yen. の語順。",
+    "trap": "× The book cost to me 1,000 yen.（正：The book cost me 1,000 yen.）",
+    "quiz": {
+      "stem": "This camera [ ___ ] me a lot of money.",
+      "answer": "cost",
+      "choices": [
+        "cost",
+        "spent",
+        "paid",
+        "took"
+      ],
+      "ja": "このカメラは私にたくさんのお金がかかった。"
+    }
+  },
+  {
+    "word": "praise",
+    "patterns": [
+      "praise A for B（他：AをBのことで褒める）"
+    ],
+    "note": "「AをBのことで褒める」は praise A for B。",
+    "trap": "× praise A of B（正：praise A for B）",
+    "quiz": {
+      "stem": "The teacher praised her [ ___ ] her good work.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "of",
+        "to",
+        "with"
+      ],
+      "ja": "先生は彼女の良い仕事ぶりを褒めた。"
+    }
+  },
+  {
+    "word": "scold",
+    "patterns": [
+      "scold A for B（他：AをBのことで叱る）"
+    ],
+    "note": "「AをBのことで叱る」は scold A for B。",
+    "trap": "× scold A of B（正：scold A for B）",
+    "quiz": {
+      "stem": "Mother scolded me [ ___ ] coming home late.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "of",
+        "with",
+        "to"
+      ],
+      "ja": "母は帰りが遅くなったことで私を叱った。"
+    }
+  },
+  {
+    "word": "divide",
+    "patterns": [
+      "divide A into B（他：AをBに分割する）",
+      "divide A by B（他：AをBで割る）"
+    ],
+    "note": "「AをBに分ける」は divide A into B。数学の「AをBで割る」は divide A by B。",
+    "trap": "× divide A to B（正：divide A into B）",
+    "quiz": {
+      "stem": "The teacher divided the class [ ___ ] four groups.",
+      "answer": "into",
+      "choices": [
+        "into",
+        "in",
+        "to",
+        "with"
+      ],
+      "ja": "先生はクラスを4つのグループに分けた。"
+    }
+  },
+  {
+    "word": "separate",
+    "patterns": [
+      "separate A from B（他：AをBと切り離す）",
+      "separate A into B（他：AをBに分ける）"
+    ],
+    "note": "「AをBから切り離す」は separate A from B。",
+    "trap": "× separate A with B（正：separate A from B）",
+    "quiz": {
+      "stem": "The river separates the town [ ___ ] the village.",
+      "answer": "from",
+      "choices": [
+        "from",
+        "with",
+        "of",
+        "to"
+      ],
+      "ja": "その川が町と村を隔てている。"
+    }
+  },
+  {
+    "word": "spend",
+    "patterns": [
+      "spend A doing（他：doすることにAを費やす）",
+      "spend A on B（他：BにAを使う）"
+    ],
+    "note": "「doすることに時間を費やす」は spend A doing。",
+    "trap": "× spend A to do（正：spend A doing）",
+    "quiz": {
+      "stem": "She spent the afternoon [ ___ ] her room.",
+      "answer": "cleaning",
+      "choices": [
+        "cleaning",
+        "to clean",
+        "clean",
+        "cleaned"
+      ],
+      "ja": "彼女は午後を部屋の掃除で過ごした。"
+    }
+  },
+  {
+    "word": "complain",
+    "patterns": [
+      "complain to A about B（自：BのことでAに不平を言う）",
+      "complain of A（自：Aの苦痛を訴える）"
+    ],
+    "note": "「AにBのことで不平を言う」は complain to A about B（A は人）。",
+    "trap": "× complain A about B（正：complain to A about B）",
+    "quiz": {
+      "stem": "He complained [ ___ ] the manager about the service.",
+      "answer": "to",
+      "choices": [
+        "to",
+        "for",
+        "with",
+        "at"
+      ],
+      "ja": "彼はサービスについて店長に苦情を言った。"
+    }
+  },
+  {
+    "word": "persuade",
+    "patterns": [
+      "persuade A to do（他：Aにdoするよう説得する）",
+      "persuade A of B（他：AにBを納得させる）",
+      "persuade A that SV"
+    ],
+    "note": "persuade A to do ＝ Aにdoするよう説得する。",
+    "trap": "× persuade A doing（正：persuade A to do）",
+    "quiz": {
+      "stem": "I persuaded him [ ___ ] his mind.",
+      "answer": "to change",
+      "choices": [
+        "to change",
+        "changing",
+        "change",
+        "changed"
+      ],
+      "ja": "私は彼を説得して気を変えさせた。"
+    }
+  },
+  {
+    "word": "convict",
+    "patterns": [
+      "convict A of B（他：AにBの有罪判決を下す）",
+      "be convicted of A（Aの罪で有罪になる）"
+    ],
+    "note": "「AをBの罪で有罪にする」は convict A of B。",
+    "trap": "× convict A for B（正：convict A of B）",
+    "quiz": {
+      "stem": "He was convicted [ ___ ] theft.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "for",
+        "with",
+        "to"
+      ],
+      "ja": "彼は窃盗の罪で有罪になった。"
+    }
+  },
+  {
+    "word": "approve",
+    "patterns": [
+      "approve of A（自：Aを認める・賛成する）",
+      "disapprove of A（自：Aに同意しない）"
+    ],
+    "note": "「Aに賛成する・認める」は approve of A（of が必要）。",
+    "trap": "× approve A（賛成する）（正：approve of A）",
+    "quiz": {
+      "stem": "Her parents didn't approve [ ___ ] the marriage.",
+      "answer": "of",
+      "choices": [
+        "of",
+        "to",
+        "for",
+        "with"
+      ],
+      "ja": "彼女の両親はその結婚に賛成しなかった。"
+    }
+  },
+  {
+    "word": "search",
+    "patterns": [
+      "search A for B（他：Bを求めてAを探す）",
+      "search for A（自：Aを探す）"
+    ],
+    "note": "search A for B ＝ Bを求めてA（場所・人）を探す。search for A ＝ Aを探す。",
+    "trap": "× search the missing money（正：search for the missing money）",
+    "quiz": {
+      "stem": "The police searched the house [ ___ ] the missing money.",
+      "answer": "for",
+      "choices": [
+        "for",
+        "of",
+        "to",
+        "with"
+      ],
+      "ja": "警察は行方不明のお金を求めて家を捜索した。"
+    }
+  }
+]
