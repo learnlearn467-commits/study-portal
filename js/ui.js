@@ -728,5 +728,74 @@
     render();
   };
 
+  /* ---------- 無料辞書API（dictionaryapi.dev・キー不要）で英英定義と例文を取得 ---------- */
+  UI.dictPosToJa = function (p) {
+    p = String(p || '').toLowerCase();
+    if (p === 'noun') return '名';
+    if (p === 'verb') return '他動';
+    if (p === 'adjective') return '形';
+    if (p === 'adverb') return '副';
+    return '';
+  };
+  UI.dictLookup = function (word) {
+    const q = String(word || '').trim();
+    if (!q) return Promise.resolve({ ok: false, reason: 'empty' });
+    if (typeof fetch !== 'function') return Promise.resolve({ ok: false, reason: 'offline' });
+    const url = 'https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(q);
+    return fetch(url).then(function (r) {
+      if (!r.ok) return { ok: false, reason: r.status === 404 ? 'notfound' : 'http' };
+      return r.json().then(function (data) {
+        if (!Array.isArray(data) || !data.length) return { ok: false, reason: 'notfound' };
+        const e = data[0] || {};
+        let def = '', example = '', posEn = '', posJa = '', phonetic = '';
+        const meanings = Array.isArray(e.meanings) ? e.meanings : [];
+        for (let i = 0; i < meanings.length && !def; i++) {
+          const m = meanings[i] || {};
+          const defs = Array.isArray(m.definitions) ? m.definitions : [];
+          if (defs.length) {
+            def = String((defs[0] && defs[0].definition) || '').trim();
+            posEn = String(m.partOfSpeech || '');
+            posJa = UI.dictPosToJa(posEn);
+            for (let j = 0; j < defs.length && !example; j++) {
+              if (defs[j] && defs[j].example) example = String(defs[j].example).trim();
+            }
+          }
+        }
+        if (!example && Array.isArray(e.meanings)) {
+          for (let i = 0; i < e.meanings.length && !example; i++) {
+            const defs = (e.meanings[i] && e.meanings[i].definitions) || [];
+            for (let j = 0; j < defs.length && !example; j++) {
+              if (defs[j] && defs[j].example) example = String(defs[j].example).trim();
+            }
+          }
+        }
+        if (Array.isArray(e.phonetics)) {
+          for (let i = 0; i < e.phonetics.length && !phonetic; i++) {
+            if (e.phonetics[i] && e.phonetics[i].text) phonetic = String(e.phonetics[i].text).trim();
+          }
+        }
+        if (!phonetic && e.phonetic) phonetic = String(e.phonetic).trim();
+        if (!def) return { ok: false, reason: 'notfound' };
+        return { ok: true, word: q, definition: def, example: example, posEn: posEn, posJa: posJa, phonetic: phonetic };
+      });
+    }).catch(function () { return { ok: false, reason: 'offline' }; });
+  };
+  /* 軽い注意ラベル用：定義文に答えの見出し語（または活用形・派生形）が含まれるか */
+  UI.dictLeaksWord = function (word, def) {
+    const w = String(word || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const d = String(def || '').toLowerCase().replace(/\s+/g, ' ');
+    if (!w || !d) return false;
+    if (w.indexOf(' ') >= 0 && d.indexOf(w) >= 0) return true;
+    const parts = w.match(/[a-z][a-z'\-]*/g) || [];
+    const tokens = d.match(/[a-z][a-z'\-]*/g) || [];
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (p.length < 3) continue;
+      if (p.length >= 4 && tokens.some(function (t) { return t.indexOf(p) === 0; })) return true;
+      if (tokens.indexOf(p) >= 0) return true;
+    }
+    return false;
+  };
+
   window.UI = UI;
 })();

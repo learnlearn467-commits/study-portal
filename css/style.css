@@ -2547,3 +2547,21 @@ html[data-theme="dark"]{--res-teal:#2dd4bf; --res-blue:#38bdf8; --res-rose:#e11d
   .res-btn{font-size:13px}
   .res-sub{grid-template-columns:1fr}
 }
+
+/* ============================================================
+   英英モード（ぼんたん・イディオム）＋辞書API自動取得
+   ============================================================ */
+.bb-qendef{font-size:clamp(18px,3.8vw,24px); font-weight:700; line-height:1.6; color:var(--ink); word-break:break-word}
+.bb-d-endef{font-size:14px; line-height:1.65; color:var(--ink-2); background:var(--surface-2); border:1px solid var(--line); border-left:3px solid var(--brand); border-radius:10px; padding:8px 12px; word-break:break-word}
+.bb-d-endef-block .bb-d-k{margin-bottom:4px}
+.bb-card-endef{margin-top:8px}
+.bb-wen{display:block; font-size:11.5px; color:var(--ink-mute); line-height:1.5; margin-top:2px; word-break:break-word}
+.ec-endef{margin-top:6px; font-size:14px; font-weight:600; line-height:1.6; color:var(--ink-soft); background:var(--surface); border-left:3px solid var(--brand); border-radius:8px; padding:6px 10px; word-break:break-word}
+.ec-prompt-def{font-size:clamp(17px,3.6vw,22px); font-weight:700; line-height:1.6; color:var(--ink); word-break:break-word}
+.id-endef{color:var(--brand-600, var(--brand)); font-weight:600}
+.id-card-endef{margin-top:6px; font-size:13.5px; line-height:1.55; color:var(--ink-soft); word-break:break-word}
+.plus-field-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.plus-field textarea{width:100%; min-height:64px; font-size:15px; line-height:1.5; font-family:inherit; padding:10px 12px; border-radius:12px; border:1.5px solid var(--line-strong); background:var(--surface); color:var(--ink); resize:vertical}
+.plus-fetch{flex:0 0 auto; border-radius:999px !important; white-space:nowrap}
+.plus-msg.warn{color:var(--warn)}
+@media (max-width:420px){ .bb-d-endef{font-size:13.5px} .plus-field-head{align-items:flex-start} }
